@@ -13,7 +13,7 @@ use std::{sync::Arc, time::Instant};
 
 use anyhow::anyhow;
 use image::DynamicImage;
-use koharu_scene::{Block, Edit, LayerId, Op, PageId, Project, Session};
+use koharu_scene::{Block, Content, Edit, LayerId, Op, PageId, Project, Session};
 use parking_lot::Mutex;
 use petgraph::stable_graph::NodeIndex;
 use serde_json::{Value, json};
@@ -65,9 +65,11 @@ impl Member {
         Ok(Some((project, image::load_from_memory(&bytes)?)))
     }
 
-    /// The blocks of `project`'s page the task works on, in reading order.
+    /// The blocks of `project`'s page the task works on, in reading order,
+    /// but those locked or in a locked layer, which a run leaves as they are.
     pub(crate) fn blocks<'p>(&self, project: &'p Project) -> Vec<(LayerId, &'p Block)> {
         let mut blocks = project.blocks(self.page).unwrap_or_default();
+        blocks.retain(|(id, _)| project.locked_at(*id).is_none());
         if let Some(only) = &self.blocks {
             blocks.retain(|(id, _)| only.contains(id));
         }
@@ -105,49 +107,17 @@ impl Member {
     }
 }
 
-/// Logs a per-stage digest of the page the stage committed when
-/// `KOHARU_PATCH_HASH` is set, to bisect the pipeline's PNG residue: identical
-/// digests across two runs prove the inference stages committed the same scene
-/// and pin any output-image difference on the render side, while a digest that
-/// starts differing names the stage.
-///
-/// The digest covers, for the page's blocks in reading order, the role, the
-/// source's text, its frame and transform, the translation's text, and the
-/// hash of the mask's and the clean-up's pixels, which the session takes from
-/// the tiles without reading them. Layer ids are excluded (they are generated
-/// per run); the page's place in the project keys its blocks.
-fn log_patch_hash(session: &Session, page: PageId, stage: Stage) {
-    use std::hash::{Hash, Hasher as _};
-
-    let project = session.project();
-    let Ok(blocks) = project.blocks(page) else {
-        tracing::warn!("PATCHHASH page {page} is gone");
-        return;
-    };
-    let mut hasher = std::hash::DefaultHasher::new();
-    format!("{stage:?}").hash(&mut hasher);
-    project
-        .pages()
-        .position(|candidate| candidate.id == page)
-        .hash(&mut hasher);
-    let mut entries = 0usize;
-    for (_, block) in blocks {
-        format!("{:?}", block.role).hash(&mut hasher);
-        block.source.content.text().hash(&mut hasher);
-        format!("{:?}", block.source.frame).hash(&mut hasher);
-        format!("{:?}", block.source.transform).hash(&mut hasher);
-        if let Some(translation) = &block.translation {
-            "translation".hash(&mut hasher);
-            translation.content.text().hash(&mut hasher);
-        }
-        for part in [block.mask.id, block.cleanup.id] {
-            if let Ok(hash) = session.tiles_hash(part) {
-                hash.hash(&mut hasher);
-            }
-            entries += 1;
-        }
+/// Block `id` as `project` holds it when a stage writes, if it's still there
+/// and neither it nor a layer it's in is locked: a lock can come on while the
+/// stage runs, and the scene refuses a page's whole edit for one locked write.
+pub(crate) fn writable(project: &Project, id: LayerId) -> Option<&Block> {
+    if project.locked_at(id).is_some() {
+        return None;
     }
-    tracing::info!(entries, "PATCHHASH {:016x}", hasher.finish());
+    match &project.layer(id).ok()?.content {
+        Content::Block(block) => Some(block),
+        _ => None,
+    }
 }
 
 /// A stage on one or more pages at once, recognition's on several, and what
