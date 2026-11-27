@@ -30,7 +30,9 @@ export function Updater() {
   const { t, i18n } = useTranslation()
   const [state, setState] = useState<UpdateState | null>(null)
 
+  // A dev build trails every release since its checkout, so only Help checks there.
   useEffect(() => {
+    if (process.env.NODE_ENV === 'development') return
     let active = true
     void check()
       .then((update) => {
