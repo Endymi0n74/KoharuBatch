@@ -5,7 +5,15 @@ import { toast } from '@koharu/ui/components/toast'
 
 import { toHex } from './color'
 import i18n from './i18n'
-import { pageKey, pagesKey, projectKey, queryClient, refresh, type ProjectView } from './queries'
+import {
+  pageKey,
+  pagesKey,
+  projectKey,
+  queryClient,
+  refresh,
+  showError,
+  type ProjectView,
+} from './queries'
 import {
   receiveCanvasSelection,
   receiveDownload,
