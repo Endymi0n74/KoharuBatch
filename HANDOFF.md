@@ -1,3 +1,32 @@
+Portage amont 0.103 (2/12/2026)
+================================
+Décision : reprendre de koharu-rs/koharu les correctifs de 0.93.0→0.103.1 qui servent ce fork (branche locale `port/upstream-0.103`), sans les fonctions dont les dépendances n'existent pas ici. 32 commits amont repris avec `cherry-pick -x` ; deux ont été retirés après essai, le reste est écarté ci-dessous.
+
+Repris : rendu (calques > 4096 px, upload unique par raster, bords d'une image réduite, vignettes ×2), pipeline (cache libtorch vidé au déchargement, blocs verrouillés laissés tels quels, tone de l'édition, masques LaMa, ancres de bulle, lecture d'un JSON entouré de prose + relance, masque de lettrage), ML (padding MPS de LaMa, hull exact d'une bulle déplacée, glyphes repris par les masques, lettrage contouré mesuré par ses glyphes), LLM local (réponse coupée à la limite de tokens), runtime (reprise d'un téléchargement Hugging Face interrompu, tours CUDA/ROCm entre llama.cpp, sd.cpp et libtorch), desktop (pages PDF en parallèle, touches d'un IME laissées au champ, clé des cookies dans le keychain propre), UI (Ctrl+X au caret, calques supprimés/déplacés une fois, type bar par cadre, préférences après échec, survol sans pointeur, commandes sans réseau), agent (propriétés vides), builds debug (tables de lignes seules).
+
+Retirés après essai :
+- `5369aa1e` (demander aux fournisseurs de ne pas stocker les réponses) et `596db8cd` (nom affiché sur la page de connexion ChatGPT) : leur API n'existe qu'avec rig 0.47, le fork épingle 0.46.
+- `d06891e6` est gardé, mais `json_in_text` est réécrit dans `koharu-llm` (rig 0.46 ne l'a pas) et `AssistantContent::concat_text` est remplacé par la concaténation des parties texte.
+
+Écartés, avec raison :
+- chaîne rig 0.47 (`dc74e90a`, `2870dc37`, `78c71514`, `3cf6b964`, `8d5b7cbe`, `eef34b09`, `b99856a9`) : l'API de conversation et de relance diffère en 0.46 ;
+- galerie / Kindle / reader (`4d261936`, `ed745a23`, `547fc5db`, `db9de2cd`) : absents du fork ;
+- format de projet 1.1/1.3 et typographie (ruby, gras/italique, vertical, styles de noyau, vietnamien) : `62d0ac25`, `962de5b7`, `e9243541`, `7955303e`, `e1011543`, `c784a404`, `83cd4d96`, `3745d870`, `fdd04065` ;
+- export PDF/JPEG/WebP (`2d882afc`, `62d4de9f`) : dépend de `koharu-extensions`/`krilla` et de l'`ExportRequest` 0.103 ;
+- UI liée au store 0.103 (`78d1c38c`, `3ff8214b`, `ceafd09f`), dialogue de mise à jour (`f723e798`), veille Linux (`3210ba9d`), vitesse de téléchargement (`c7d6fb85`), locale vi (`a2781ede`) ;
+- docs, CI, dépendances et releases : hors périmètre du fork.
+
+Vérifié :
+- `cargo check` : koharu-scene, renderer, canvas, llm, runtime, ml, pipeline, agent, desktop ; 0. Ninja manquait du PATH pour `cef-dll-sys` (CMake l'exige) ; ajouté depuis `%TEMP%` uniquement pour cette vérification.
+- `cargo test -p koharu-pipeline --lib stages::translate::turn` : 3 passés, dont la réponse en bloc de code.
+- `cargo clippy --lib -- -D warnings` sur les mêmes crates : 0. `--all-targets` échoue sur les exemples de `koharu-ml` qui exigent des features absentes (`koharu_llama`, `llguidance`, `encoding_rs`), avant ce portage.
+- `cargo fmt --all -- --check` : 0. `tsc -p packages/koharu/tsconfig.json --noEmit` : 0.
+
+Non exercé :
+- lancement de l'application et parcours UI ; comportements GPU (CUDA/ROCm/MPS).
+- aucun test de sortie modèle : les correctifs ML ne sont couverts que par compilation, et le pipeline par ses tests unitaires existants.
+- branche non poussée.
+
 Ménage code + branches (26/11/2026)
 ===================================
 Décisions : prune du store puis suppression du legacy 60 Go, suppression des 33 branches distantes, target et bench-profile nettoyés, dist conservé, doc commitée, HANDOFF/CLAUDE/.agents conservés.
