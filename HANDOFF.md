@@ -1,3 +1,15 @@
+Version de validation 0.103 (2/12/2026)
+=======================================
+Construite depuis `port/upstream-0.103` (35 commits d'avance sur `main`), version affichée inchangée : 0.93.0.
+
+Vérifié :
+- `bun run --filter @koharu/app build`, `bun run sidecar`, `cargo build --release -p koharu` : 0.
+- `koharu-batch.exe --version` : `koharu-batch 0.93.0`.
+- Démarrage contrôlé du paquet : fenêtre « KoharuBatch », Responding=True, fermée proprement.
+- Paquet `dist/KoharuBatch-0.93.0-port103-windows-x64-portable` et son `.zip` ; SHA-256 dans `dist/SHA256SUMS`.
+
+Non exercé : traduction réelle, chemins GPU, lot complet ; à valider dans l'application.
+
 Portage amont 0.103 (2/12/2026)
 ================================
 Décision : reprendre de koharu-rs/koharu les correctifs de 0.93.0→0.103.1 qui servent ce fork (branche locale `port/upstream-0.103`), sans les fonctions dont les dépendances n'existent pas ici. 32 commits amont repris avec `cherry-pick -x` ; deux ont été retirés après essai, le reste est écarté ci-dessous.
