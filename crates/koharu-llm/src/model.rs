@@ -9,9 +9,8 @@ use rig_core::{
     driver::DynModel,
     operation::Completion,
     providers::{chatgpt, deepseek, minimax, openrouter},
-    structured_output::json_in_text,
 };
-use serde::de::IgnoredAny;
+use serde::de::{DeserializeOwned, IgnoredAny};
 use serde_json::{Value, json};
 
 use crate::hosted::openai_compatible;
@@ -43,7 +42,14 @@ impl AgentHook for Whole {
         _ctx: &HookContext,
         event: ModelTurnFinished<'_>,
     ) -> ModelTurnAction {
-        let answer = AssistantContent::concat_text(event.content);
+        let answer: String = event
+            .content
+            .iter()
+            .filter_map(|part| match part {
+                AssistantContent::Text(text) => Some(text.text.as_str()),
+                _ => None,
+            })
+            .collect();
         if event.finish_reason == Some(&FinishReason::Length)
             && json_in_text::<IgnoredAny>(&answer).is_err()
         {
@@ -51,6 +57,27 @@ impl AgentHook for Whole {
         }
         ModelTurnAction::Continue
     }
+}
+
+/// The first JSON value of type `T` `text` holds, in a code fence or among
+/// prose: a model asked in its prompt can write either around an answer. rig
+/// 0.47 has this as `structured_output::json_in_text`.
+pub fn json_in_text<T: DeserializeOwned>(text: &str) -> serde_json::Result<T> {
+    for fenced in text.split("```").skip(1).step_by(2) {
+        let body = fenced.strip_prefix("json").unwrap_or(fenced);
+        if let Ok(value) = serde_json::from_str(body.trim()) {
+            return Ok(value);
+        }
+    }
+    if let Ok(value) = serde_json::from_str(text.trim()) {
+        return Ok(value);
+    }
+    if let (Some(first), Some(last)) = (text.find('{'), text.rfind('}'))
+        && first < last
+    {
+        return serde_json::from_str(&text[first..=last]);
+    }
+    serde_json::from_str(text.trim())
 }
 
 /// This stays per vendor because rig's catalog says DeepSeek's models keep to

@@ -114,14 +114,14 @@ impl Repository {
         let fetched = async {
             let path = (|| async {
                 Ok(client()
-                .await?
-                .repository(self.kind, owner, repository)
-                .download_file()
-                .filename(name)
-                .revision(self.commit)
-                .local_dir(folder.clone())
-                .progress(Arc::clone(&activity))
-                .send()
+                    .await?
+                    .repository(self.kind, owner, repository)
+                    .download_file()
+                    .filename(name)
+                    .revision(self.commit)
+                    .local_dir(folder.clone())
+                    .progress(Arc::clone(&activity))
+                    .send()
                     .await?)
             })
             .retry(BACKOFF)

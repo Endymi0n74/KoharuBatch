@@ -28,7 +28,7 @@ use koharu_llm::{
     profile::{self, Profile, Term},
     rig::{completion::Reasoning, driver::DynModel},
 };
-use koharu_scene::{Content, LayerId, Op, Project};
+use koharu_scene::{LayerId, Op, Project};
 use rayon::prelude::*;
 use serde::{Deserialize, Deserializer, Serialize, de::Error as _};
 use serde_json::json;

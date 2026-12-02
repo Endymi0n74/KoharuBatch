@@ -4,7 +4,7 @@ use std::future::IntoFuture;
 
 use anyhow::{Context as _, Result, anyhow, bail, ensure};
 use koharu_llm::{
-    PromptError,
+    PromptError, json_in_text,
     rig::{
         completion::{
             AssistantContent, GenerationOptions, Message, Reasoning, Usage,
@@ -12,7 +12,6 @@ use koharu_llm::{
         },
         driver::DynModel,
         operation::Completion,
-        structured_output::json_in_text,
     },
 };
 use serde_json::{Map, Value, json};
