@@ -46,7 +46,7 @@ async fn main() -> Result<()> {
     let pipeline = QwenImage::load(device).await?;
     let options = Options {
         negative_prompt: cli.negative_prompt,
-        true_cfg_scale: cli.true_cfg_scale,
+        true_cfg_scale: Some(cli.true_cfg_scale),
         width: cli.width,
         height: cli.height,
         seed: cli.seed,
