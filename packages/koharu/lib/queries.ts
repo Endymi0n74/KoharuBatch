@@ -288,7 +288,8 @@ export function useImportPages() {
   return { importPages: run, importing: busy }
 }
 
-/** Adds the clipboard's image as a page and shows it, as Photoshop shows what it pastes. */
+/** Adds the clipboard's image as a page and shows it, as Photoshop shows what it pastes.
+ * A paste shares the import mutation, so it waits for an import and lists as one. */
 export function usePaste() {
   return useCommand(
     ['import-pages'],

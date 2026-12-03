@@ -407,4 +407,18 @@ mod tests {
 
         fs::remove_dir_all(root).unwrap();
     }
+
+    #[test]
+    fn import_source_wire_shape() {
+        let paths: ImportSource = serde_json::from_str(r#"{"paths":["a.png","b.png"]}"#).unwrap();
+        match paths {
+            ImportSource::Paths(paths) => {
+                assert_eq!(paths, vec![PathBuf::from("a.png"), PathBuf::from("b.png")]);
+            }
+            other => panic!("expected paths, got {other:?}"),
+        }
+
+        let clipboard: ImportSource = serde_json::from_str(r#""clipboard""#).unwrap();
+        assert!(matches!(clipboard, ImportSource::Clipboard));
+    }
 }
