@@ -1,10 +1,10 @@
-> État actuel (4/12/2026, paquet local 0.103.2 avec le feedback et llama.cpp b12939) : exe `2ec4a600…`, sidecar `8af0845a…`, zip portable `9705aeff…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
+> État actuel (paquet local 0.103.2 avec le feedback et llama.cpp b12939) : exe `2ec4a600…`, sidecar `8af0845a…`, zip portable `9705aeff…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
 
 Frontière amont — vérifiée le 3/12/2026 (portage du 4/12/2026, 83164b6d → 3187dfdb)
 ====================================================================================
 - Avant le fetch, `upstream/main` local était `3187dfdbbba76feb2818b7b1f82a436f84d40b31` ; après `git fetch upstream --prune --force`, local et `git ls-remote upstream refs/heads/main` donnent toujours `3187dfdb` : aucune réécriture observée pendant la passe. Tags `0.107.0` et `0.107.1` récupérés ; `git rev-list --count 83164b6d..upstream/main` = **9**.
 - Les dates `4/12/2026` ci-dessous reprennent la date des commits amont (auteur +0900) ; la vérification locale est datée du `3/12/2026` (date de l'hôte).
-- `git rev-list --count 3187dfdb..upstream/main` = **0** : aucun commit postérieur à la frontière, donc aucun cherry-pick ni conflit. Les 7 commits de `dd544a5e..upstream/main` restent disposés comme ci-dessous.
+- `git rev-list --count 3187dfdb..upstream/main` = **0** : aucun commit postérieur à la frontière, donc aucun cherry-pick ni conflit. Les 7 commits de `dd544a5e..upstream/main` sont exactement `094b2e6b`, `e1e4517a`, `5a6d7119`, `aa8b90ea`, `e8c4b538`, `48d3a452` (porté en `b3ecd784`) et `3187dfdb` (les six autres écartés).
 - Point de reprise vérifié : `3187dfdb`.
 
 - `dd544a5e` → `1c9310b5` : glisser-déposer de fichiers et de dossiers sur la fenêtre, collage d'une image en nouvelle page, et raccourcis de l'éditeur après fermeture d'un menu. Conflits résolus en gardant les adaptations du fork :
