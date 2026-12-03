@@ -27,13 +27,12 @@ pub(super) type Region = (u32, u32, u32, u32);
 pub(super) fn references(images: &[DynamicImage]) -> Result<(Vec<RgbImage>, Option<Region>)> {
     if let [image] = images {
         let image = image.to_rgb8();
-        let image = if u64::from(image.width()) * u64::from(image.height())
-            > u64::from(REFERENCE_AREA)
-        {
-            resize_to_target_area(&image, REFERENCE_AREA)?
-        } else {
-            image
-        };
+        let image =
+            if u64::from(image.width()) * u64::from(image.height()) > u64::from(REFERENCE_AREA) {
+                resize_to_target_area(&image, REFERENCE_AREA)?
+            } else {
+                image
+            };
         let (width, height) = canvas_size(image.width(), image.height());
         let (canvas, region) = reflect_fill(&image, width, height);
         return Ok((vec![canvas], Some(region)));
