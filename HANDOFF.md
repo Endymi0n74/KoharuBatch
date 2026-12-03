@@ -1,17 +1,38 @@
 > État actuel (3/12/2026, version locale 0.103.2) : exe `dd1407a7…`, sidecar `c85fb2f8…`, zip portable `02ca81d6…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris (section en tête). Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
 
-Portage amont 0.104–0.106 (4/12/2026)
-=====================================
-Objectif : reprendre les correctifs amont publiés depuis 0.103, sans casser le lot validé.
+Portage amont 0.104–0.106.2 (4/12/2026)
+========================================
+Objectif : reprendre les correctifs amont publiés depuis 0.103, sans casser le lot validé. Référence utilisée : `upstream/main` = `3a78f7be` (0.106.2).
 
-Porté (10 commits, `upstream/main` à 0.106.1) :
-- Hy-MT3 : le catalogue expose 1.8B, 7B et 30B A3B ; `machine.rs` les classe (`hy-mt3-30b-a3b` derrière Index 35B, `hy-mt3-7b` derrière Hy-MT2 7B, `hy-mt3-1.8b` derrière Hy-MT2 1.8B). Mesure sur les 20 pages : Auto = `koharu/hy-mt3-7b:Q4_K_M` (5,6 GiB), 20 PNG miroir en **184,3 s** (187 s pour le processus, téléchargement du modèle compris) ; Hy-MT2 reste le défaut mesuré à 74,09 s dans l’app installée, donc Hy-MT3 reste derrière lui tant qu’aucune preuve de qualité ne le justifie.
-- llama.cpp `b12914` (runtime et bindings) ; les 20 pages ci-dessus tournent avec ce runtime.
-- Contexte entier du modèle local de l’agent (`8f83e96e`), retour à la ligne des toasts (`abe71eab`), tooltips (`25d73765`), pas de vérification de mise à jour au lancement en dev (`6f6ced3c`), i18n vietnamienne (`a2781ede`), CLI tauri 0755 (`57dc415c`), pin wgpu `fc73f40c` pour le crash des anciens GPU Intel (`b0214ae8`).
+Porté (`amont` → `local`) :
+- `a2781ede` → `179c0793` : i18n vietnamienne, réalignée sur le schéma de locales du fork (25 clés ajoutées, 116 clés d’une UI plus récente retirées).
+- `57dc415c` → `61ba3be6` : CLI tauri dont l’AppRun est 0755.
+- `8f83e96e` → `53351b09` : contexte entier du modèle local de l’agent.
+- `abe71eab` → `4ce32db1` : mots longs coupés dans les toasts.
+- `e37b6fc2` → `273529d4` : llama.cpp `b12914` (runtime et bindings).
+- `25d73765` → `9c695692` : tooltips longs et survol seul.
+- `97d21327` → `efa0317c` : Hy-MT3 1.8B, 7B, 30B A3B au catalogue ; `machine.rs` les classe (`hy-mt3-30b-a3b` derrière Index 35B, `hy-mt3-7b` derrière Hy-MT2 7B, `hy-mt3-1.8b` derrière Hy-MT2 1.8B). Mesure sur 20 pages : Auto = `koharu/hy-mt3-7b:Q4_K_M` (5,6 GiB), 20 PNG miroir en **184,3 s** (187 s pour le processus, téléchargement du modèle compris) ; Hy-MT2 reste le défaut mesuré à 74,09 s dans l’app installée, donc Hy-MT3 reste derrière lui tant qu’aucune preuve de qualité ne le justifie.
+- `b0214ae8` → `58411976` : pin wgpu `fc73f40c`, crash des anciens GPU Intel au lancement.
+- `6f6ced3c` → `adb98223` : pas de vérification de mise à jour au lancement en dev (adapté à `check()` du fork).
+- `cdf601e8` → `6cf6983e` : noms de modèles longs affichés entiers.
+- `ed4335db` → `0687945c`, `32a8cfb9` → `d8d86fc4` : exemple CLI `prompt` et son `--temperature`.
+- `8671154a` → `4e5fc4e2`, `780364e5` → `60847240`, `dae94eb9` → `0716363e` : alignement des dessins des modèles d’édition, courbes de ton, niveaux sur la luminance et ton des retraits (conflit résolu dans `inpaint/model.rs` : le wrapper `matched` disparaît, l’alignement et le ton passent par `redraw.rs`).
+- `c7d6fb85` → `faf78c84` : vitesse, quantité et temps restant des téléchargements (bloc « pages en cours » retiré, il vient de la galerie non portée).
+- `cec7c766` → `0d6ca391` : message d’erreur copiable depuis son toast (`showError`).
+- `8aeccf50` était déjà présent (`c27095eb`, même correctif de masque LaMa) : cherry-pick vide, rien à faire.
 
-Écarté pour cette passe, car ces commits reposent sur des refontes non portées (texte multi-orientations, export, pipeline inpaint, sd.cpp à setters chaînés) : `b18a8d99` et `fdd04065` (renderer), `62d4de9f` (JPEG/WebP), `8aeccf50`, `8671154a`, `780364e5`, `dae94eb9` (inpainting), `6403f346` (détections opt-in), `ec327281`, `a8856776`, `b64a7e45`, `b3256e16` (sd.cpp), `801bdfed` et `32a8cfb9` (MTP), `ed4335db` (exemple CLI), `c7d6fb85` (téléchargements), `cec7c766` (toast copiable, dépend de `showError`).
+Écarté, avec la refonte manquante à revisiter :
+- `b18a8d99` (texte vertical couché centré sur l’em box) : dépend de `962de5b7`, les spans à orientation et les marques d’emphase du format 1.3.0 ; le fork n’a ni `Orientation` dans `koharu-scene` ni `em_centre` dans le renderer.
+- `fdd04065` (mots vietnamiens non coupés) : dépend de la refonte du calcul de lignes qui note `inside_words` (`fit.rs`) et des fichiers `ruby.rs`/`emphasis.rs`, absents du fork ; le commit supprime d’ailleurs ces fichiers chez nous.
+- `62d4de9f` (JPEG/WebP avec qualité, CBZ des deux, PNG sans canaux inutiles) : dépend de `2d882afc`, l’export PDF et le format `ExportFormat`/`ImageFormat` structuré ; le fork n’a que `"png" | "psd" | "cbz"`.
+- `6403f346` (détections onomatopées/style opt-in, dilatation, seuils sous Advanced) : dépend de `7955303e`, la lecture de style par `YuzuMarkerFontDetection` ; le modèle et ses noyaux n’existent pas dans le fork.
+- `b64a7e45` (sd.cpp `master-1171`), puis `ec327281` (setters chaînés), `a8856776` (journal des erreurs sd.cpp) et `b3256e16` (denoisers INT8) : dépendent des bindings sd.cpp de `master-1171`, absents de `koharu-diffusion-sys`.
+- `801bdfed` (brouillon par couches MTP) : dépend de `f10adb26`, le découpage du moteur local en chargement, réutilisation de préfixe et choix de token ; le moteur du fork n’est pas découpé ainsi.
+- Les releases `97e1ce1e` et `3a78f7be` et les montées de dépendances n’ont pas de contenu fonctionnel.
 
-Contrôles : `cargo check -p koharu-llm -p koharu-agent` 0 ; `cargo test -p koharu-batch` 23/23 ; `tsc --noEmit -p packages/koharu` 0. Le paquet installé reste celui de 0.103.2 : l’app de `D:\Codex\KoharuBatch` n’a pas été reconstruite dans cette passe.
+Contrôles : `cargo test -p koharu-pipeline -p koharu-llm` (47 + 38) et `cargo check -p koharu-llm --examples` 0 ; `cargo test -p koharu-batch` 23/23 ; `tsc --noEmit -p packages/koharu` 0 ; `vitest` 40/40 ; `oxfmt --check` passe sur les fichiers changés (le contrôle sur tout `packages` signale 29 fichiers déjà non formatés avant ce portage, hors périmètre). Le paquet installé reste celui de 0.103.2 : l’app de `D:\Codex\KoharuBatch` n’a pas été reconstruite dans cette passe, et la comparaison Hy-MT3/Hy-MT2 reste à refaire.
+
+Validation du paquet 0.103.2 par sa commande de dialogue (3/12/2026)
 
 Validation du paquet 0.103.2 par sa commande de dialogue (3/12/2026)
 ====================================================================
