@@ -90,7 +90,8 @@ pub struct Showing(Screen);
 
 impl Screen {
     /// Counts a page the interface asked to show as on its way, until the
-    /// guard drops.
+    /// guard drops. The fork has no reader, but a page can still change
+    /// while the interface lays out; the guard keeps the upstream overlap.
     pub fn showing(&self) -> Showing {
         self.change(|main| main.lockstep.showing += 1);
         Showing(self.clone())
