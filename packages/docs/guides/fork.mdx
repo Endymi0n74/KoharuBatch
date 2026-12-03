@@ -4,7 +4,7 @@ description: 'Install a local build, understand the runtime store, pick a model 
 icon: 'code-fork'
 ---
 
-This page covers the `Endymi0n74/KoharuBatch` fork: how a local build is installed without code signing, where the runtime store lives, how to choose a translation model for a consumer GPU with 8 GB of VRAM (an RTX 3070, say), and how to translate a chapter from the command line.
+This page covers the `Endymi0n74/KoharuBatch` fork: how a local build is installed without code signing, where the runtime store lives, how to choose a translation model for a consumer GPU with 8 GB of VRAM (an RTX 3070, say), how much VRAM FLUX.3 Klein inpainting needs on the same card, and how to translate a chapter from the command line.
 
 ## What this fork changes
 
@@ -77,6 +77,12 @@ Measurements on the reference RTX 3070, with a realistic 8-segment Japanese→Fr
 | gemma4-12b-it         | Q4_K_XL      | 7.7 GiB (estimated, text only)                |
 
 The batch CLI translates text only; the vision projector figures above come from runs of the app's pipeline, which offers vision to the same models. On a larger card, name a stronger model explicitly — the automatic ladder deliberately stops at the 8 GB class.
+
+## Inpainting with FLUX.3 Klein
+
+FLUX.3 Klein runs on stable-diffusion.cpp, which this fork pins to the `master-1175-ca21536` release. On the reference RTX 3070, the FLUX.3 Klein pass alone measured **about 6.9 GiB** at its peak for generations of up to 1 MP: 6901 MiB with a 512 px reference, 6947–6974 MiB with a 1024 px one, and 6947 MiB with a 2048 px one (16 steps, fixed seed). An 8 GB card holds it, but with little headroom: with another application already holding about 2 GiB of the GPU, a 1 MP pass fails, reporting `need 2405.19 MB device / 1381.19 MB budget, available 1003.07 MB device`. Close GPU-heavy applications — a browser with hardware acceleration, a game, another diffusion run — or use LaMa instead.
+
+References above 1 MP now work. The reference is scaled down to fit 1 MP before padding, so a 2048 px (4 MP) reference — which stopped during weight preparation on the previous 1106 build — completes and returns a 1024×1024 result. The cap keeps the peak flat: a reference over 1 MP costs the same as a 1 MP one.
 
 ## Batch mode (`koharu-batch`)
 
