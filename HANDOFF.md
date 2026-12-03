@@ -294,11 +294,11 @@ Retirés après essai :
 - `d06891e6` est gardé, mais `json_in_text` est réécrit dans `koharu-llm` (rig 0.46 ne l'a pas) et `AssistantContent::concat_text` est remplacé par la concaténation des parties texte.
 
 Écartés, avec raison :
-- chaîne rig 0.47 (`dc74e90a`, `2870dc37`, `78c71514`, `3cf6b964`, `8d5b7cbe`, `eef34b09`, `b99856a9`) : l'API de conversation et de relance diffère en 0.46 ;
+- chaîne rig 0.47 (`dc74e90a`, `2870c37b`, `78c71514`, `3cf6b964`, `8d5b7cbe`, `eef34b09`, `b99856a9`) : l'API de conversation et de relance diffère en 0.46 ;
 - galerie / Kindle / reader (`4d261936`, `ed745a23`, `547fc5db`, `db9de2cd`) : absents du fork ;
 - format de projet 1.1/1.3 et typographie (ruby, gras/italique, vertical, styles de noyau, vietnamien) : `62d0ac25`, `962de5b7`, `e9243541`, `7955303e`, `e1011543`, `c784a404`, `83cd4d96`, `3745d870`, `fdd04065` ;
 - export PDF/JPEG/WebP (`2d882afc`, `62d4de9f`) : dépend de `koharu-extensions`/`krilla` et de l'`ExportRequest` 0.103 ;
-- UI liée au store 0.103 (`78d1c38c`, `3ff8214b`, `ceafd09f`), dialogue de mise à jour (`f723e798`), veille Linux (`3210ba9d`), vitesse de téléchargement (`c7d6fb85`), locale vi (`a2781ede`) ;
+- UI liée au store 0.103 (`78d1c38c`, `3ff8214b`, `ceafd09f`), dialogue de mise à jour (`f723e798`), veille Linux (`3210ba9d`), vitesse de téléchargement (`c7d6fb85`) et locale vi (`a2781ede`), depuis portées en 0.104–0.106.2 ;
 - docs, CI, dépendances et releases : hors périmètre du fork.
 
 Vérifié :
