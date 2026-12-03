@@ -11,7 +11,6 @@
     "downloadingFiles": "Đang tải {{count}} tệp",
     "downloadingFiles_one": "Đang tải {{count}} tệp",
     "downloadingFiles_other": "Đang tải {{count}} tệp",
-    "loadingPages": "Đã tải {{loaded}}/{{total}} trang",
     "modelDownload": "Tải mô hình",
     "processing": "Đang xử lý",
     "processingFailed": "Xử lý thất bại.",
@@ -39,6 +38,20 @@
     "using": "Đang dùng {{tool}}",
     "working": "Đang thực hiện…"
   },
+  "batch": {
+    "choose": "Choose…",
+    "description": "Translate every page of a folder with koharu-batch, outside any project.",
+    "done": "Batch finished",
+    "folder": "Folder to translate",
+    "model": "Model",
+    "modelAuto": "Auto",
+    "noneSelected": "None selected",
+    "output": "Output folder",
+    "progress": "{{done}}/{{total}} steps",
+    "start": "Start",
+    "starting": "Starting…",
+    "title": "Batch translate a folder"
+  },
   "canvas": {
     "empty": "Chọn một trang để bắt đầu.",
     "notice": {
@@ -64,12 +77,6 @@
     "fatalTitle": "Koharu không thể tiếp tục",
     "tryAgain": "Thử lại",
     "unknown": "Ứng dụng gặp lỗi chưa xác định."
-  },
-  "export": {
-    "export": "Xuất",
-    "imageFormat": "Định dạng ảnh",
-    "quality": "Chất lượng",
-    "title": "Xuất {{format}}"
   },
   "feedback": {
     "addScreenshot": "Thêm ảnh chụp màn hình",
@@ -115,36 +122,10 @@
     "removeFavorite": "Bỏ {{name}} khỏi mục yêu thích",
     "search": "Tìm phông chữ"
   },
-  "gallery": {
-    "back": "Quay lại",
-    "chapters": "{{count}} chương",
-    "chapters_one": "{{count}} chương",
-    "chapters_other": "{{count}} chương",
-    "latest": "Mới nhất",
-    "library": "Tủ truyện",
-    "locked": "Đã khóa",
-    "noResults": "Không tìm thấy kết quả cho “{{query}}”",
-    "noSeries": "Chưa có bộ truyện nào",
-    "noSeriesHint": "Tìm tên truyện ở trên hoặc dán đường dẫn truyện.",
-    "onShelf": "Đã có trong tủ truyện",
-    "ongoing": "Đang ra",
-    "popular": "Phổ biến",
-    "removeAction": "Gỡ bộ truyện",
-    "removeDescription": "“{{title}}” sẽ được gỡ khỏi tủ truyện. Các dự án của từng chương vẫn được lưu trong Koharu.",
-    "removeLabel": "Gỡ {{title}}",
-    "removeTitle": "Gỡ bộ truyện này?",
-    "search": "Tìm kiếm",
-    "searchPlaceholder": "Tìm tên truyện hoặc dán đường dẫn",
-    "searching": "Đang tìm…",
-    "seeAll": "Xem tất cả",
-    "title": "Thư viện truyện",
-    "yourSeries": "Truyện của bạn"
-  },
   "history": {
     "close": "Đóng lịch sử",
     "opened": "Đã mở",
     "steps": {
-      "add_layer": "Tạo lớp",
       "add_text": "Thêm chữ",
       "delete_layers": "Xóa lớp",
       "delete_pages": "Xóa trang",
@@ -166,9 +147,7 @@
       "set_text": "Sửa văn bản",
       "set_visibility": "Hiện hoặc ẩn",
       "translate": "Dịch văn bản",
-      "update_layer": "Sửa lớp",
-      "update_style": "Cập nhật kiểu chữ",
-      "use_default_styles": "Dùng kiểu chữ mặc định"
+      "update_layer": "Sửa lớp"
     },
     "title": "Lịch sử"
   },
@@ -216,40 +195,15 @@
     "borderWidth": "Độ dày viền",
     "chooseBorderWidth": "Chọn độ dày viền",
     "chooseFontSize": "Chọn cỡ chữ",
-    "emphasis": "Dấu nhấn",
-    "emphasisMarks": {
-      "circle": "Tròn đặc",
-      "dot": "Chấm đặc",
-      "double_circle": "Tròn kép đặc",
-      "none": "Không dùng",
-      "open_circle": "Tròn rỗng",
-      "open_dot": "Chấm rỗng",
-      "open_double_circle": "Tròn kép rỗng",
-      "open_sesame": "Hạt mè rỗng",
-      "open_triangle": "Tam giác rỗng",
-      "sesame": "Hạt mè đặc",
-      "triangle": "Tam giác đặc"
-    },
     "font": "Phông chữ",
     "fontSize": "Cỡ chữ",
     "fontStyles": {
-      "bold": "Đậm",
-      "fauxBold": "Đậm giả lập",
-      "fauxItalic": "Nghiêng giả lập",
       "italic": "Nghiêng",
       "oblique": "Xiên"
     },
     "fontWeight": "Độ đậm",
     "horizontal": "Ngang",
     "opacity": "Độ mờ đục",
-    "orientation": "Hướng ký tự",
-    "orientations": {
-      "sideways": "Xoay ngang",
-      "tate_chu_yoko": "Chữ ngang trong dòng dọc",
-      "upright": "Thẳng đứng"
-    },
-    "removeRuby": "Xóa chữ chú âm",
-    "ruby": "Chữ chú âm",
     "selectPage": "Chọn một trang để xem các lớp.",
     "source": "Văn bản gốc",
     "text": "Văn bản",
@@ -295,14 +249,12 @@
   },
   "menu": {
     "about": "Giới thiệu",
-    "checkForUpdates": "Kiểm tra bản cập nhật",
     "closeProject": "Đóng dự án",
     "delete": "Xóa mục đã chọn",
     "discord": "Discord",
     "donate": "Ủng hộ",
     "edit": "Chỉnh sửa",
     "export": "Xuất dự án",
-    "exportSelected": "Xuất các trang đã chọn",
     "feedback": "Gửi phản hồi",
     "file": "Tệp",
     "fit": "Vừa cửa sổ",
@@ -310,14 +262,11 @@
     "help": "Trợ giúp",
     "history": "Lịch sử",
     "import": "Nhập trang",
-    "original": "Hiện bản gốc",
     "redo": "Làm lại",
-    "saveDefaultStyles": "Lưu kiểu chữ làm mặc định",
     "selectAllLayers": "Chọn tất cả các lớp",
     "settings": "Cài đặt",
     "undo": "Hoàn tác",
     "unloadModels": "Gỡ mô hình khỏi bộ nhớ",
-    "useDefaultStyles": "Dùng kiểu chữ mặc định",
     "view": "Hiển thị"
   },
   "model": {
@@ -355,7 +304,8 @@
       "translate": "Dịch"
     },
     "selected": "Đã chọn {{count}}",
-    "translated": "Đã dịch {{translated}}/{{total}}"
+    "translated": "Đã dịch {{translated}}/{{total}}",
+    "importFolderBatch": "Batch translate folder"
   },
   "outputPicker": {
     "noResults": "Không tìm thấy ngôn ngữ phù hợp.",
@@ -379,18 +329,6 @@
     "background": "Nền",
     "cleanup": "Nền đã xóa chữ",
     "outline": "Đường viền"
-  },
-  "reader": {
-    "coverAlone": "Hiện riêng trang bìa",
-    "edit": "Chỉnh sửa",
-    "loadFailed": "Không tải được chương",
-    "ltr": "Từ trái sang phải",
-    "mode": "Chế độ",
-    "next": "Trang sau",
-    "noPages": "Chưa có trang nào",
-    "previous": "Trang trước",
-    "read": "Đọc",
-    "rtl": "Từ phải sang trái"
   },
   "reasoning": {
     "high": "Cao",
@@ -416,16 +354,6 @@
       "title": "Giao diện"
     },
     "backToEditor": "Về trình biên tập",
-    "gallery": {
-      "accounts": "Tài khoản",
-      "description": "Đăng nhập để đọc truyện bằng tài khoản của bạn, kể cả những chương bạn đã mua.",
-      "noSignIn": "Không cần tài khoản",
-      "signIn": "Đăng nhập",
-      "signOut": "Đăng xuất",
-      "signOutLabel": "Đăng xuất khỏi {{site}}",
-      "signedIn": "Đã đăng nhập với tên {{name}}",
-      "title": "Thư viện truyện"
-    },
     "loading": "Đang tải cài đặt…",
     "pipeline": {
       "description": "Chọn mô hình và tùy chọn cho từng bước xử lý trang.",
@@ -493,21 +421,25 @@
     },
     "tabs": {
       "appearance": "Giao diện",
-      "gallery": "Thư viện truyện",
       "pipeline": "Quy trình xử lý",
       "providers": "Nhà cung cấp",
       "typesetting": "Phông chữ cho bản dịch"
     },
     "title": "Cài đặt",
     "typesetting": {
+      "addFallback": "Add a fallback",
+      "addFamily": "Add font family",
       "description": "Chọn phông cho các dự án mới. Muốn dùng những phông này trong dự án đang mở, vào Tệp → Dùng kiểu chữ mặc định.",
+      "empty": "No default families. KoharuBatch will use the system fallback.",
+      "fallbacks": "Fallbacks",
+      "fallbacksDescription": "Used in order for characters the primary lacks. Drag to reorder, or onto Primary to swap.",
+      "familyLabel": "Default font family {{index}}",
+      "fontFallback": "Preferred fonts",
+      "fontFallbackDescription": "KoharuBatch uses the first available family that supports the text.",
       "loadError": "Chưa tải được danh sách phông chữ. Bạn vẫn dùng được những phông đã chọn.",
-      "restore": "Đặt lại phông chữ",
-      "restoreDescription": "Các lựa chọn phông ở đây sẽ trở về mặc định của Koharu. Các dự án đã tạo vẫn giữ kiểu chữ riêng.",
-      "restoreTitle": "Đặt lại phông chữ cho mọi loại chữ viết?",
-      "script": "Chữ viết",
-      "styles": "Phông cho từng kiểu chữ",
-      "stylesDescription": "Nếu bản gốc dùng chữ viết tay, Koharu sẽ dùng phông ở dòng “Chữ viết tay” cho bản dịch. Kiểu nào chưa chọn phông sẽ dùng phông ở dòng “Kiểu cơ bản (Antique)” của cùng loại chữ viết.",
+      "loadingFonts": "Loading fonts…",
+      "primary": "Primary",
+      "removeFamily": "Remove {{family}}",
       "title": "Phông chữ cho bản dịch"
     }
   },
@@ -527,12 +459,12 @@
     "noResults": "Không tìm thấy dự án phù hợp.",
     "projectKind": "Dự án Koharu",
     "projectList": "Dự án",
+    "openFolder": "Open a folder…",
     "projectName": "Tên dự án",
     "projectNamePlaceholder": "Dự án mới của tôi",
     "search": "Tìm dự án",
     "storageHint": "Các dự án được lưu trên máy tính này.",
     "title": "Dự án",
-    "views": "Hiển thị",
     "yourProjects": "Dự án của bạn"
   },
   "startup": {
@@ -550,44 +482,7 @@
     "title": "Lời thoại",
     "translate": "Dịch {{name}}"
   },
-  "styles": {
-    "clearOverrides": "Xóa định dạng riêng",
-    "default": "Dùng phông cơ bản ({{name}})",
-    "defaultWeight": "Mặc định",
-    "font": "Chọn phông cho {{name}}",
-    "groups": {
-      "brush": "Các kiểu chữ bút lông",
-      "design": "Các kiểu chữ cách điệu",
-      "mincho": "Các kiểu chữ in và chữ sách"
-    },
-    "italic": "Viết nghiêng {{name}}",
-    "kernel": "Kiểu chữ",
-    "kernels": {
-      "antique": "Kiểu cơ bản (Antique)",
-      "brush": "Nét bút lông",
-      "decorative": "Chữ trang trí",
-      "design": "Chữ cách điệu",
-      "fangsong": "Kiểu Tống (Fangsong)",
-      "gothic": "Chữ không chân (Gothic)",
-      "gyokai": "Nét viết nối nhẹ",
-      "gyosho": "Nét viết nối liền",
-      "handwriting": "Chữ viết tay",
-      "kaisho": "Chữ viết rõ từng nét",
-      "kointai": "Chữ khắc dấu cổ (Kointai)",
-      "mincho": "Chữ có chân (Mincho)",
-      "pop": "Chữ nổi bật (Pop)",
-      "reisho": "Nét ngang xòe ở cuối",
-      "rounded": "Chữ bo tròn",
-      "sosho": "Chữ viết liền tay",
-      "tensho": "Chữ dùng khắc con dấu",
-      "textbook": "Chữ trong sách giáo khoa",
-      "weibei": "Chữ khắc bia góc cạnh"
-    },
-    "updateToMatch": "Cập nhật {{name}} theo định dạng hiện tại",
-    "weight": "Độ đậm của {{name}}"
-  },
   "tools": {
-    "block": "Khối chữ",
     "brushSize": "Cỡ cọ",
     "brushSizeInput": "Cỡ cọ",
     "brushSizePixels": "Cỡ cọ: {{size}} pixel",
@@ -620,10 +515,6 @@
       "title": "Cập nhật thất bại"
     },
     "later": "Để sau",
-    "latest": {
-      "description": "Koharu <strong>{{version}}</strong> là phiên bản mới nhất",
-      "title": "Bạn đang dùng bản mới nhất"
-    },
     "noNotes": "Không có ghi chú phát hành.",
     "retry": "Thử lại",
     "update": "Cập nhật"

@@ -37,8 +37,11 @@ const BUDGET_MARGIN: f64 = 0.8;
 /// general model's reasoning.
 const PREFERENCE: &[&str] = &[
     "index-translate-35b-a3b-preview",
+    "hy-mt3-30b-a3b",
     "index-translate-9b",
     "hy-mt2-7b",
+    "hy-mt3-7b",
+    "hy-mt3-1.8b",
     "index-translate-2b",
     "hy-mt2-1.8b",
 ];

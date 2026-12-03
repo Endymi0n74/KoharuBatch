@@ -1,5 +1,18 @@
 > État actuel (3/12/2026, version locale 0.103.2) : exe `dd1407a7…`, sidecar `c85fb2f8…`, zip portable `02ca81d6…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris (section en tête). Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
 
+Portage amont 0.104–0.106 (4/12/2026)
+=====================================
+Objectif : reprendre les correctifs amont publiés depuis 0.103, sans casser le lot validé.
+
+Porté (10 commits, `upstream/main` à 0.106.1) :
+- Hy-MT3 : le catalogue expose 1.8B, 7B et 30B A3B ; `machine.rs` les classe (`hy-mt3-30b-a3b` derrière Index 35B, `hy-mt3-7b` derrière Hy-MT2 7B, `hy-mt3-1.8b` derrière Hy-MT2 1.8B). Mesure sur les 20 pages : Auto = `koharu/hy-mt3-7b:Q4_K_M` (5,6 GiB), 20 PNG miroir en **184,3 s** (187 s pour le processus, téléchargement du modèle compris) ; Hy-MT2 reste le défaut mesuré à 74,09 s dans l’app installée, donc Hy-MT3 reste derrière lui tant qu’aucune preuve de qualité ne le justifie.
+- llama.cpp `b12914` (runtime et bindings) ; les 20 pages ci-dessus tournent avec ce runtime.
+- Contexte entier du modèle local de l’agent (`8f83e96e`), retour à la ligne des toasts (`abe71eab`), tooltips (`25d73765`), pas de vérification de mise à jour au lancement en dev (`6f6ced3c`), i18n vietnamienne (`a2781ede`), CLI tauri 0755 (`57dc415c`), pin wgpu `fc73f40c` pour le crash des anciens GPU Intel (`b0214ae8`).
+
+Écarté pour cette passe, car ces commits reposent sur des refontes non portées (texte multi-orientations, export, pipeline inpaint, sd.cpp à setters chaînés) : `b18a8d99` et `fdd04065` (renderer), `62d4de9f` (JPEG/WebP), `8aeccf50`, `8671154a`, `780364e5`, `dae94eb9` (inpainting), `6403f346` (détections opt-in), `ec327281`, `a8856776`, `b64a7e45`, `b3256e16` (sd.cpp), `801bdfed` et `32a8cfb9` (MTP), `ed4335db` (exemple CLI), `c7d6fb85` (téléchargements), `cec7c766` (toast copiable, dépend de `showError`).
+
+Contrôles : `cargo check -p koharu-llm -p koharu-agent` 0 ; `cargo test -p koharu-batch` 23/23 ; `tsc --noEmit -p packages/koharu` 0. Le paquet installé reste celui de 0.103.2 : l’app de `D:\Codex\KoharuBatch` n’a pas été reconstruite dans cette passe.
+
 Validation du paquet 0.103.2 par sa commande de dialogue (3/12/2026)
 ====================================================================
 Objectif : prouver sur le paquet lui-même, pas sur un binaire de debug, que le modèle choisi dans le dialogue arrive au moteur et que 20 pages hétérogènes tiennent sous 5 minutes. Détail et tableau par page : `docs/proof/batch-0.103.2/RESULTS.md`.
