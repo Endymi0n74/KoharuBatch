@@ -1,4 +1,14 @@
-> État actuel (3/12/2026, version locale 0.103.2) : exe `dd1407a7…`, sidecar `c85fb2f8…`, zip portable `02ca81d6…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris (section en tête). Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
+> État actuel (3/12/2026, paquet local 0.103.2 avec le portage amont 0.104–0.106.2) : exe `7d2dd319…`, sidecar `e2d1c0e7…`, zip portable `9a7acbf6…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
+
+Paquet reconstruit avec le portage amont (3/12/2026)
+====================================================
+Objectif : livrer le paquet qui contient les correctifs 0.104–0.106.2 déjà commités, l’installer à la place du 0.103.2 précédent et vérifier le vrai dialogue.
+
+- Build : `bun run build` (`cargo tauri build --no-bundle`), `BUILD_EXIT=0` en 573 s ; côté `koharu-batch`, 4 min 00 s. Nouvel exe `koharu.exe` `7d2dd319e45b9a35c5e9e8ac634539ea96a850033d61132832919665533e8860`, sidecar `koharu-batch.exe` `e2d1c0e723669cefd6ec97d1ecb4702fe2fccf263ab33adb3c20506c0e2f9609` (`koharu-batch 0.103.2`).
+- Paquet : `dist/KoharuBatch-0.103.2-port103-windows-x64-portable/` et son `.zip` (273 704 995 octets, SHA-256 `9a7acbf64cc42e330f9548d9f1df64d3c23826fed8babeb9a24efa1952a28da6`) ; `dist/SHA256SUMS` régénéré (237 entrées) et `sha256sum -c` passe.
+- Installation : binaires précédents (`dd1407a7…`, `c85fb2f8…`) sauvegardés dans `D:\Codex\KoharuBatch\_backup-2026-12-03-pre-0.106-port/` avec `SHA256SUMS-backup.txt` ; nouveaux binaires installés et leurs hashs vérifiés.
+- Vérifié : app lancée depuis `D:\Codex\KoharuBatch` (CDP prêt en 4 s), vrai dialogue `Fichier` → `Batch translate folder`, deux sélecteurs natifs sur `.tmp-validation/install-check/in` et `…/out`, `Démarrer` cliqué → dialogue fermé en **63 033 ms** pour **3 pages**, 3 PNG miroir (`003.png`, `ch01/001.png`, `hors série/épilogue.png`), sortie différente de sa source (`582c75b4…` → `48b9b2a7…`), app fermée sans processus restant. Captures `docs/proof/batch-0.103.2/install-check-ready.png` et `install-check-done.png` ; chrono dans `.tmp-validation/install-check/timing.json`.
+- Non couvert : le lot de 20 pages et l’export dans le même dossier sur ce paquet, et la comparaison Hy-MT3/Hy-MT2.
 
 Portage amont 0.104–0.106.2 (4/12/2026)
 ========================================
