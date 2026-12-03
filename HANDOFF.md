@@ -1,5 +1,21 @@
 > État actuel (4/12/2026, paquet local 0.103.2 avec le feedback et llama.cpp b12939) : exe `2ec4a600…`, sidecar `8af0845a…`, zip portable `9705aeff…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
 
+Portage amont du 4/12/2026 (83164b6d → e8c4b538)
+=================================================
+- Référence : `git fetch upstream --prune` (tag `0.107.0` récupéré) ; `upstream/main` = `e8c4b5386dc93d0345fb28a5d97ee36a581733f4`, identique à `git ls-remote upstream refs/heads/main`. `git rev-list --count 83164b6d..upstream/main` = **7**.
+- `dd544a5e` → `1c9310b5` : glisser-déposer de fichiers et de dossiers sur la fenêtre, collage d'une image en nouvelle page, et raccourcis de l'éditeur après fermeture d'un menu. Conflits résolus en gardant les adaptations du fork :
+  - `import.rs` : `ImportSource::Paths`/`Clipboard`, `page_files` par chemin, tri par chemin complet et `add` qui rend la première page ; `open_folder` et la découpe webtoon (`strip::pages`) sont conservés, et `open_folder` trie aussi par chemin complet.
+  - `protocol.ts` régénéré par `cargo run -p koharu-desktop --bin ipc` (diff 7/3), sans oxfmt : le fichier suivi est la sortie brute du générateur.
+  - `usePaste` appelle `commands.show(page)`, le fork n'ayant pas le `facing` amont ; `TitleBar` garde Batch et l'export et reçoit seulement Coller ; `CanvasWorkspace` reçoit `besideMenus` et le raccourci Coller, sans `key` ni `setOriginal`, absents du fork ; les 13 locales reçoivent `menu.paste`, `navigator.emptyDescription` vient du pick et `original` n'est pas ajouté.
+  - Docs `projects.mdx` EN/JA/ZH fusionnées sans conflit. Trailer `(cherry picked from commit dd544a5e…)`.
+- Écartés :
+  - `094b2e6b` (release 0.107.0) : version workspace, `Cargo.lock`, manifeste release-please et changelog upstream ; le fork garde 0.103.2 et son packaging, aucun code produit.
+  - `63897894` (@sentry/nextjs 11.20 → 11.21), `e1e4517a` (lucide-react 1.79 → 1.84), `5a6d7119` (windows 0.62.2 → 0.101.0), `aa8b90ea` (mint 4.3.97 → 4.3.101), `e8c4b538` (oxlint 1.95 → 1.96) : montées de dépendances sans contenu fonctionnel, comme la politique déjà consignée pour 0.104–0.106.2. Le fork reste sur son jeu de dépendances 0.103.x ; le saut majeur `windows` toucherait l’API Windows sans code amont qui l’exige.
+- `a76f3a89` : reformatage rustfmt de la branche de plafond 1 MP (`processor.rs`), seule dérive du formateur restante sur la branche ; aucun changement de comportement.
+- Contrôles : `cargo check --workspace --all-targets` 0 ; `cargo fmt --all -- --check` 0 ; `cargo test -p koharu-batch -p koharu-pipeline -p koharu-llm` 23/23, 47/47, 38/38 ; `bun x tsc --noEmit -p packages/koharu/tsconfig.json`, `-p packages/ui/tsconfig.json` et `-p packages/ipc/tsconfig.json` 0 ; `bun run test` 40/40 (13 fichiers) ; `bun run --filter @koharu/app lint` 0 avec 1 avertissement préexistant (`showError` inutilisé dans `lib/events.ts`) ; `mint validate` « build passed / validation passed ».
+- Non couvert : le glisser-déposer et le collage n'ont pas été exercés dans l'app (aucune souris ni presse-papiers simulés) ; le paquet installé reste celui de 0.103.2.
+- Point de reprise : `e8c4b538` ; au prochain tour, `git fetch upstream --prune` puis `git rev-list --count e8c4b538..upstream/main`.
+
 Fenêtre amont close (4/12/2026)
 ===============================
 - `git fetch upstream --prune` puis `git fetch upstream --tags` : `upstream/main` = `820fe99c420ee8f8fb863a8cecd3c35759f7e327`, identique à `git ls-remote upstream refs/heads/main`.
