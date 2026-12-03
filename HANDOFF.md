@@ -1,13 +1,24 @@
 > État actuel (3/12/2026, paquet local 0.103.2 avec le portage amont 0.104–0.106.2) : exe `7d2dd319…`, sidecar `e2d1c0e7…`, zip portable `9a7acbf6…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
 
-Point de reprise amont (3/12/2026)
-==================================
+Portage amont du 4/12/2026 (3a78f7be → ae2bb9c0)
+================================================
+- Référence : `git fetch upstream --prune` puis `git fetch upstream --tags` (tags du fork déjà présents refusés, sans écrasement) ; `upstream/main` = `ae2bb9c0d3a35352107c91dadf8775e900991725`, identique à `git ls-remote upstream refs/heads/main`.
+- `8ec75deb` (sd.cpp master-1175) **écarté** : il passe `koharu-diffusion-sys` de master-1171 à master-1175 et ajoute `sd_device_memory` au header. Le fork est pinné `master-1106-532d2c1.4` et aucun port bindings 1171 n’a été intégré ; appliquer seulement le header et `RELEASE` changerait l’ABI attendue sans runtime 1175 ni consommateur, et les commits bindings 1171 restent écartés. À reprendre si le fork monte de runtime sd.cpp.
+- `ae2bb9c0` → `0ae1cda0` : capture de la fenêtre déplacée de `debug` vers `canvas` (disponible en release, attachée au feedback Sentry), options capture/highlight retirées du formulaire, six clés `feedback.*` retirées des locales, `enableScreenshot: false`, touches du formulaire isolées des raccourcis.
+  - Adaptation : `annotate_typing`/`RubyEdit` absents du fork, seul `capture` a été ajouté ; imports `useIsMutating`/`useMutation` inutilisés dans notre `TitleBar`, remplacés par `invoke`.
+  - Locales : les 13 locales reçoivent la suppression ; le `vi` réaligné du fork est conservé.
+- Contrôles : `cargo test -p koharu-batch -p koharu-pipeline -p koharu-llm` 23/23, 47/47, 38/38 ; `cargo fmt --all -- --check` OK ; `bun x tsc --noEmit` OK ; `bun run test` 40/40 ; `bun run build` `BUILD_EXIT=0` en 69 s avec sidecar.
+- App : démarrage en 2 s, dialogue Batch affiche `Auto`, `Hy-MT3 7B` listé et sélectionnable, `capture` renvoie un PNG de 130 237 octets en build release ; `models` → `auto koharu/hy-mt2-7b:Q4_K_M`, run explicite Hy-MT3 7B d’une page en 15,7 s.
+- Point de reprise : `ae2bb9c0` ; au prochain tour, `git fetch upstream --prune` puis `git rev-list --count ae2bb9c0..upstream/main`.
+
+Contrôles amont du 3/12/2026 (historique)
+==========================================
 - `git fetch --all --prune --tags` : le fetch global s’arrête sur un conflit de tags du fork (`v0.88.2`, `v0.88.3`, `v0.89.0` déjà présents, refusés sans écrasement) ; `git fetch upstream --prune` confirme `upstream/main` = `3a78f7be` (0.106.2), identique à `git ls-remote upstream refs/heads/main`.
 - Écart `3a78f7be..upstream/main` = **0 commit** : rien à cherry-picker, aucun conflit, aucun commit écarté ce tour.
 - Contrôles : `cargo test -p koharu-batch -p koharu-pipeline -p koharu-llm` 23/23, 47/47, 38/38 ; `cargo fmt --all -- --check` OK ; `bun x tsc --noEmit` OK ; `bun run test` 40/40 (13 fichiers) ; `bun run build` `BUILD_EXIT=0` en 65 s, sidecar reconstruit et exe produit.
 - Défaut Auto : `koharu-batch models` → `auto koharu/hy-mt2-7b:Q4_K_M` ; Hy-MT3 7B explicite : 1 page en 15,1 s (16 s processus), 1 PNG.
 - App (exe du build, CDP) : démarrage en 2 s, dialogue Batch affiche `Auto`, sélecteur listant `Hy-MT2 7B` et `Hy-MT3 7B`, sélection de `Hy-MT3 7B` affichée ; instance fermée ensuite.
-- Point de reprise : au prochain tour, `git fetch upstream --prune` puis `git rev-list --count 3a78f7be..upstream/main` ; porter les nouveaux commits dans l’ordre et mettre à jour la référence.
+- Référence alors en tête : `3a78f7be` ; section conservée pour l’historique.
 
 Paquet reconstruit avec le portage amont (3/12/2026)
 ====================================================
