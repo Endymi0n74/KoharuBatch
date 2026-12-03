@@ -1,4 +1,4 @@
-> État actuel (paquet local 0.103.2 avec le feedback et llama.cpp b12939) : exe `2ec4a600…`, sidecar `8af0845a…`, zip portable `9705aeff…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
+> État actuel (paquet local 0.103.2 avec le feedback et llama.cpp b12939) : exe `932c98bc…`, sidecar `9ed07523…`, zip portable `9ec6ba15…` ; l’app et le sidecar sont reconstruits ensemble, le paquet portable et `D:\Codex\KoharuBatch` portent ces binaires. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
 
 Frontière amont — vérifiée le 3/12/2026 (portage du 4/12/2026, 83164b6d → 3187dfdb)
 ====================================================================================
@@ -6,6 +6,12 @@ Frontière amont — vérifiée le 3/12/2026 (portage du 4/12/2026, 83164b6d →
 - Les dates `4/12/2026` ci-dessous reprennent la date des commits amont (auteur +0900) ; la vérification locale est datée du `3/12/2026` (date de l'hôte).
 - `git rev-list --count 3187dfdb..upstream/main` = **0** : aucun commit postérieur à la frontière, donc aucun cherry-pick ni conflit. Les 7 commits de `dd544a5e..upstream/main` sont exactement `094b2e6b`, `e1e4517a`, `5a6d7119`, `aa8b90ea`, `e8c4b538`, `48d3a452` (porté en `b3ecd784`) et `3187dfdb` (les six autres écartés).
 - Point de reprise vérifié : `3187dfdb`.
+
+Build et paquet de release — 3/12/2026
+=====================================
+- `bun run build` (`cargo tauri build --no-bundle`) : exit 0 ; `koharu.exe` et `koharu-batch.exe` répondent `0.103.2`. Exe `932c98bc4cea63a18e12a371c20d87f244be87627e7743310ce8a49a22a8f8c2`, sidecar `9ed0752338fd475cccc4b8c7e08bc13313dc661a08e7c9f4788f302a160a9c31`.
+- Paquet `dist/KoharuBatch-0.103.2-port103-windows-x64-portable/` (236 fichiers) et zip `KoharuBatch-0.103.2-port103-windows-x64-portable.zip` (273 907 923 octets, SHA-256 `9ec6ba1576f40972aa5cd564c7b7f74ac828405853b12ab012249851fc09fea3`). `dist/SHA256SUMS` a 237 entrées et `sha256sum -c` passe ; les deux exécutables extraits du zip ont les hashes ci-dessus.
+- Installation `D:\Codex\KoharuBatch` : anciens binaires `2ec4a600…`/`8af0845a…` sauvegardés dans `_backup-20261204-001529-pre-0.103.2-release/` (`SHA256SUMS-backup.txt`) ; nouveaux exe et sidecar installés et vérifiés.
 
 - `dd544a5e` → `1c9310b5` : glisser-déposer de fichiers et de dossiers sur la fenêtre, collage d'une image en nouvelle page, et raccourcis de l'éditeur après fermeture d'un menu. Conflits résolus en gardant les adaptations du fork :
   - `import.rs` : `ImportSource::Paths`/`Clipboard`, `page_files` par chemin, tri par chemin complet et `add` qui rend la première page ; `open_folder` et la découpe webtoon (`strip::pages`) sont conservés, et `open_folder` trie aussi par chemin complet.
