@@ -30,7 +30,7 @@ use tauri::{State, Window};
 use tauri_runtime_cef::CefRuntime;
 
 use super::Result;
-use crate::app::App;
+use crate::{app::App, strip};
 
 #[derive(Clone, Copy, Debug, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
@@ -119,7 +119,11 @@ fn read_pages(paths: &[PathBuf]) -> anyhow::Result<Vec<Vec<u8>>> {
             let read = reader(path).with_context(|| {
                 format!("{} isn't an image, an archive, or a PDF", path.display())
             })?;
-            read(path)
+            let mut pages = Vec::new();
+            for image in read(path)? {
+                pages.extend(strip::pages(image)?);
+            }
+            Ok(pages)
         })
         .collect::<anyhow::Result<Vec<_>>>()?
         .into_iter()

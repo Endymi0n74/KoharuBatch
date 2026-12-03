@@ -6,6 +6,7 @@ mod commands;
 mod events;
 mod library;
 mod screen;
+mod strip;
 
 use std::sync::Arc;
 
