@@ -114,6 +114,18 @@ fn page_files(path: PathBuf) -> io::Result<Vec<PathBuf>> {
         .collect())
 }
 
+/// The page files `paths` name, each folder's direct pages included, sorted by
+/// the whole path so two folders' pages don't interleave.
+fn ordered_page_files(paths: Vec<PathBuf>) -> io::Result<Vec<PathBuf>> {
+    let mut files = paths
+        .into_iter()
+        .map(page_files)
+        .collect::<io::Result<Vec<_>>>()?
+        .concat();
+    alphanumeric_sort::sort_path_slice(&mut files);
+    Ok(files)
+}
+
 /// The pages `paths` holds, an archive's or a PDF's own pages included, read
 /// side by side.
 fn read_pages(paths: &[PathBuf]) -> anyhow::Result<Vec<Vec<u8>>> {
@@ -191,13 +203,7 @@ pub async fn import(
     };
     let app = Arc::clone(&app);
     Ok(tokio::task::spawn_blocking(move || -> anyhow::Result<_> {
-        let mut paths = picked
-            .into_iter()
-            .map(page_files)
-            .collect::<io::Result<Vec<_>>>()?
-            .concat();
-        // By the whole path, so two folders' pages don't interleave.
-        alphanumeric_sort::sort_path_slice(&mut paths);
+        let paths = ordered_page_files(picked)?;
         let pages = read_pages(&paths)?;
         add(&app, pages)
     })
@@ -223,14 +229,13 @@ pub(crate) async fn open_folder(
             let name = app.library.folder_name(&folder);
             let session = app.library.create(&name)?;
             app.open(name.clone(), session)?;
-            let mut paths = page_files(folder.clone())?;
-            alphanumeric_sort::sort_path_slice(&mut paths);
+            let paths = ordered_page_files(vec![folder.clone()])?;
             if paths.is_empty() {
                 app.library.delete(&name)?;
                 bail!("{} holds no pages", folder.display());
             }
             let pages = read_pages(&paths)?;
-            add(&app, pages)?;
+            let _ = add(&app, pages)?;
             Ok(name)
         })
         .await??,
