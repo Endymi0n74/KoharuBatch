@@ -6817,7 +6817,7 @@ dependencies = [
 [[package]]
 name = "naga"
 version = "30.0.2"
-source = "git+https://github.com/mayocream/wgpu?rev=d1a03ed3a2fe5a670d467bae23279372daf66da6#d1a03ed3a2fe5a670d467bae23279372daf66da6"
+source = "git+https://github.com/mayocream/wgpu?rev=fc73f40c628a5d8cbd150f73dda0e9a68054ce64#fc73f40c628a5d8cbd150f73dda0e9a68054ce64"
 dependencies = [
  "arrayvec",
  "bit-set 0.10.0",
@@ -6854,7 +6854,7 @@ dependencies = [
 [[package]]
 name = "naga-types"
 version = "30.0.2"
-source = "git+https://github.com/mayocream/wgpu?rev=d1a03ed3a2fe5a670d467bae23279372daf66da6#d1a03ed3a2fe5a670d467bae23279372daf66da6"
+source = "git+https://github.com/mayocream/wgpu?rev=fc73f40c628a5d8cbd150f73dda0e9a68054ce64#fc73f40c628a5d8cbd150f73dda0e9a68054ce64"
 dependencies = [
  "hashbrown 0.17.1",
  "indexmap 2.14.2",
@@ -12654,7 +12654,7 @@ dependencies = [
 [[package]]
 name = "wgpu"
 version = "30.0.2"
-source = "git+https://github.com/mayocream/wgpu?rev=d1a03ed3a2fe5a670d467bae23279372daf66da6#d1a03ed3a2fe5a670d467bae23279372daf66da6"
+source = "git+https://github.com/mayocream/wgpu?rev=fc73f40c628a5d8cbd150f73dda0e9a68054ce64#fc73f40c628a5d8cbd150f73dda0e9a68054ce64"
 dependencies = [
  "arrayvec",
  "bitflags 2.13.2",
@@ -12683,7 +12683,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core"
 version = "30.0.2"
-source = "git+https://github.com/mayocream/wgpu?rev=d1a03ed3a2fe5a670d467bae23279372daf66da6#d1a03ed3a2fe5a670d467bae23279372daf66da6"
+source = "git+https://github.com/mayocream/wgpu?rev=fc73f40c628a5d8cbd150f73dda0e9a68054ce64#fc73f40c628a5d8cbd150f73dda0e9a68054ce64"
 dependencies = [
  "arrayvec",
  "bit-set 0.10.0",
@@ -12716,7 +12716,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-apple"
 version = "30.0.2"
-source = "git+https://github.com/mayocream/wgpu?rev=d1a03ed3a2fe5a670d467bae23279372daf66da6#d1a03ed3a2fe5a670d467bae23279372daf66da6"
+source = "git+https://github.com/mayocream/wgpu?rev=fc73f40c628a5d8cbd150f73dda0e9a68054ce64#fc73f40c628a5d8cbd150f73dda0e9a68054ce64"
 dependencies = [
  "wgpu-hal",
 ]
@@ -12724,7 +12724,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-emscripten"
 version = "30.0.2"
-source = "git+https://github.com/mayocream/wgpu?rev=d1a03ed3a2fe5a670d467bae23279372daf66da6#d1a03ed3a2fe5a670d467bae23279372daf66da6"
+source = "git+https://github.com/mayocream/wgpu?rev=fc73f40c628a5d8cbd150f73dda0e9a68054ce64#fc73f40c628a5d8cbd150f73dda0e9a68054ce64"
 dependencies = [
  "wgpu-hal",
 ]
@@ -12732,7 +12732,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-windows-linux-android"
 version = "30.0.2"
-source = "git+https://github.com/mayocream/wgpu?rev=d1a03ed3a2fe5a670d467bae23279372daf66da6#d1a03ed3a2fe5a670d467bae23279372daf66da6"
+source = "git+https://github.com/mayocream/wgpu?rev=fc73f40c628a5d8cbd150f73dda0e9a68054ce64#fc73f40c628a5d8cbd150f73dda0e9a68054ce64"
 dependencies = [
  "wgpu-hal",
 ]
@@ -12740,7 +12740,7 @@ dependencies = [
 [[package]]
 name = "wgpu-hal"
 version = "30.0.2"
-source = "git+https://github.com/mayocream/wgpu?rev=d1a03ed3a2fe5a670d467bae23279372daf66da6#d1a03ed3a2fe5a670d467bae23279372daf66da6"
+source = "git+https://github.com/mayocream/wgpu?rev=fc73f40c628a5d8cbd150f73dda0e9a68054ce64#fc73f40c628a5d8cbd150f73dda0e9a68054ce64"
 dependencies = [
  "android_system_properties",
  "arrayvec",
@@ -12795,7 +12795,7 @@ dependencies = [
 [[package]]
 name = "wgpu-naga-bridge"
 version = "30.0.2"
-source = "git+https://github.com/mayocream/wgpu?rev=d1a03ed3a2fe5a670d467bae23279372daf66da6#d1a03ed3a2fe5a670d467bae23279372daf66da6"
+source = "git+https://github.com/mayocream/wgpu?rev=fc73f40c628a5d8cbd150f73dda0e9a68054ce64#fc73f40c628a5d8cbd150f73dda0e9a68054ce64"
 dependencies = [
  "naga 30.0.2",
  "wgpu-types",
@@ -12804,7 +12804,7 @@ dependencies = [
 [[package]]
 name = "wgpu-types"
 version = "30.0.2"
-source = "git+https://github.com/mayocream/wgpu?rev=d1a03ed3a2fe5a670d467bae23279372daf66da6#d1a03ed3a2fe5a670d467bae23279372daf66da6"
+source = "git+https://github.com/mayocream/wgpu?rev=fc73f40c628a5d8cbd150f73dda0e9a68054ce64#fc73f40c628a5d8cbd150f73dda0e9a68054ce64"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
