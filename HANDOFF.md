@@ -15,7 +15,8 @@ Portage amont du 4/12/2026 (83164b6d → e8c4b538)
 - `a76f3a89` : reformatage rustfmt de la branche de plafond 1 MP (`processor.rs`), seule dérive du formateur restante sur la branche ; aucun changement de comportement.
 - Contrôles : `cargo check --workspace --all-targets` 0 ; `cargo fmt --all -- --check` 0 ; `cargo test -p koharu-batch -p koharu-pipeline -p koharu-llm` 23/23, 47/47, 38/38 ; `cargo test -p koharu-desktop` 7/7 (dont le tri de deux dossiers et la forme IPC de `Paths`/`Clipboard`) ; `bun x tsc --noEmit -p packages/koharu/tsconfig.json`, `-p packages/ui/tsconfig.json` et `-p packages/ipc/tsconfig.json` 0 ; `bun run test` 40/40 (13 fichiers) ; `bun run --filter @koharu/app lint` 0 avec 1 avertissement préexistant (`showError` inutilisé dans `lib/events.ts`) ; `mint validate` « build passed / validation passed ».
 - Non couvert : le glisser-déposer et le collage n'ont pas été exercés dans l'app (aucune souris ni presse-papiers simulés) ; le paquet installé reste celui de 0.103.2.
-- Point de reprise : `e8c4b538` ; au prochain tour, `git fetch upstream --prune` puis `git rev-list --count e8c4b538..upstream/main`.
+- Audit par patches (3/12/2026) : `git merge-base HEAD upstream/main` est vide (histoires sans ancêtre commun) ; `git cherry HEAD upstream/main` donne 2793 équivalents et 201 `+` ; le dernier port est `dd544a5e` → `1c9310b5`, et les 5 suivants sont la release 0.107.0 et quatre montées de dépendances, tous écartés. Détail et disposition des 196 `+` antérieurs : `docs/porting/upstream-patch-audit-2026-12-03.md`.
+- Point de reprise : `e8c4b538` ; au prochain tour, `git fetch upstream --prune`, `git ls-remote upstream refs/heads/main`, puis `git cherry HEAD upstream/main` et `git log dd544a5e..upstream/main` (le compte `e8c4b538..upstream/main` est trivialement vide).
 
 Fenêtre amont close (4/12/2026)
 ===============================
@@ -34,7 +35,8 @@ Paquet avec feedback et llama.cpp b12939 (4/12/2026)
 Release 0.106.3 écartée (4/12/2026)
 ==================================
 - Référence : `git fetch upstream --prune` puis `git fetch upstream --tags` (tag `0.106.3` récupéré ; tags du fork déjà présents refusés, sans écrasement) ; `upstream/main` = `820fe99c420ee8f8fb863a8cecd3c35759f7e327`, identique à `git ls-remote upstream refs/heads/main`.
-- Un seul commit : `820fe99c` (release 0.106.3), **écarté** : version workspace 0.106.3, `Cargo.lock`, manifeste release-please et changelog upstream, dont l’entrée cite `8ec75deb` (bindings sd.cpp 1175) qui reste écarté. Le fork garde sa version 0.103.2 et son packaging ; aucun code produit par ce commit.
+- Un seul commit : `820fe99c` (release 0.106.3), **écarté** : version workspace 0.106.3, `Cargo.lock`, manifeste release-please et changelog upstream, dont l’entrée cite `8ec75deb` (bindings sd.cpp 1175), depuis porté en `89da360c` (voir note ci-dessous). Le fork garde sa version 0.103.2 et son packaging ; aucun code produit par ce commit.
+- Note (3/12/2026) : `8ec75deb` est porté en `89da360c` (trailer) et `koharu-diffusion-sys` expose `RELEASE = "master-1175-ca21536"` ; les mentions « reste écarté » des sections 0.106.3 et 0.106 sont historiques.
 - Aucun doublon : les trailers de `0335d65f` → `8f525f92`, `e9cec9c9` → `d63fe779` et `ae2bb9c0` → `0ae1cda0` sont toujours présents.
 - Contrôles : `cargo test -p koharu-batch -p koharu-pipeline -p koharu-llm` 23/23, 47/47, 38/38 ; `cargo fmt --all -- --check` OK ; `bun x tsc --noEmit` OK ; `bun run test` 40/40 (13 fichiers) ; `bun run build` `BUILD_EXIT=0` en 23 s avec sidecar.
 - App : démarrage en 3 s, dialogue Batch affiche `Auto`, `Hy-MT3 7B` listé et sélectionnable ; `models` → `auto koharu/hy-mt2-7b:Q4_K_M`, run explicite Hy-MT3 7B d’une page en 13,8 s (15 s processus).
