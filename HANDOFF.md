@@ -9,7 +9,7 @@ Portage amont du 4/12/2026 (83164b6d → 3187dfdb)
   - `usePaste` appelle `commands.show(page)`, le fork n'ayant pas le `facing` amont ; `TitleBar` garde Batch et l'export et reçoit seulement Coller ; `CanvasWorkspace` reçoit `besideMenus` et le raccourci Coller, sans `key` ni `setOriginal`, absents du fork ; les 13 locales reçoivent `menu.paste`, `navigator.emptyDescription` vient du pick et `original` n'est pas ajouté.
   - Docs `projects.mdx` EN/JA/ZH fusionnées sans conflit. Trailer `(cherry picked from commit dd544a5e…)`.
 - `48d3a452` → `b3ecd784` : ouverture/fermeture et changement de page sans flash noir, spread non écrasé ou tardif, zoom non périmé. Le fork n'a pas le lecteur : `Reader.tsx` supprimé, `facing`/`alone`, `show_alone` et `Canvas::face` non introduits ; `pages::show` garde `Screen::showing`. `Lockstep` et `Pacer` ajoutés, viewport et caméra nullables, `protocol.ts` régénéré. Conflits résolus dans `pages.rs`, `screen/mod.rs`, `CanvasWorkspace.tsx`, `ContextBar.tsx`, `store.ts` et `protocol.ts` ; trailer conservé, avec la note d'omission du lecteur dans le message.
-- `88e478cc` : la caméra du store est effacée quand le projet n'a plus de page, et la barre contextuelle relit le parent qu'elle a capturé au lieu de le rechercher à chaque mesure.
+- `88e478cc` : la caméra du store est effacée quand le projet n'a plus de page, y compris si la dernière page est supprimée sans quitter l'éditeur.
 - `b5c56fae` : `ordered_page_files` partage le tri par chemin complet entre l'import et `open_folder`.
 - Écartés :
   - `3187dfdb` (release 0.107.1) : version workspace, `Cargo.lock`, `CHANGELOG.md` et manifeste release-please, aucun code produit ; le fork garde 0.103.2 et son packaging.
