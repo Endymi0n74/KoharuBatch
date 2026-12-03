@@ -1,5 +1,14 @@
 > État actuel (3/12/2026, paquet local 0.103.2 avec le portage amont 0.104–0.106.2) : exe `7d2dd319…`, sidecar `e2d1c0e7…`, zip portable `9a7acbf6…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
 
+Point de reprise amont (3/12/2026)
+==================================
+- `git fetch --all --prune --tags` : le fetch global s’arrête sur un conflit de tags du fork (`v0.88.2`, `v0.88.3`, `v0.89.0` déjà présents, refusés sans écrasement) ; `git fetch upstream --prune` confirme `upstream/main` = `3a78f7be` (0.106.2), identique à `git ls-remote upstream refs/heads/main`.
+- Écart `3a78f7be..upstream/main` = **0 commit** : rien à cherry-picker, aucun conflit, aucun commit écarté ce tour.
+- Contrôles : `cargo test -p koharu-batch -p koharu-pipeline -p koharu-llm` 23/23, 47/47, 38/38 ; `cargo fmt --all -- --check` OK ; `bun x tsc --noEmit` OK ; `bun run test` 40/40 (13 fichiers) ; `bun run build` `BUILD_EXIT=0` en 65 s, sidecar reconstruit et exe produit.
+- Défaut Auto : `koharu-batch models` → `auto koharu/hy-mt2-7b:Q4_K_M` ; Hy-MT3 7B explicite : 1 page en 15,1 s (16 s processus), 1 PNG.
+- App (exe du build, CDP) : démarrage en 2 s, dialogue Batch affiche `Auto`, sélecteur listant `Hy-MT2 7B` et `Hy-MT3 7B`, sélection de `Hy-MT3 7B` affichée ; instance fermée ensuite.
+- Point de reprise : au prochain tour, `git fetch upstream --prune` puis `git rev-list --count 3a78f7be..upstream/main` ; porter les nouveaux commits dans l’ordre et mettre à jour la référence.
+
 Paquet reconstruit avec le portage amont (3/12/2026)
 ====================================================
 Objectif : livrer le paquet qui contient les correctifs 0.104–0.106.2 déjà commités, l’installer à la place du 0.103.2 précédent et vérifier le vrai dialogue.
