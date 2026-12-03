@@ -1,5 +1,11 @@
 > État actuel (4/12/2026, paquet local 0.103.2 avec le feedback et llama.cpp b12939) : exe `2ec4a600…`, sidecar `8af0845a…`, zip portable `9705aeff…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
 
+Fenêtre amont close (4/12/2026)
+===============================
+- `git fetch upstream --prune` puis `git fetch upstream --tags` : `upstream/main` = `820fe99c420ee8f8fb863a8cecd3c35759f7e327`, identique à `git ls-remote upstream refs/heads/main`.
+- `git rev-list --count 820fe99c..upstream/main` = **0** : aucun commit à porter, aucun conflit, aucun code modifié. Les trailers des picks précédents sont intacts (`0335d65f`, `e9cec9c9`, `ae2bb9c0`).
+- Point de reprise inchangé : `820fe99c`.
+
 Paquet avec feedback et llama.cpp b12939 (4/12/2026)
 ====================================================
 - Binaires du build `bun run build` du tour précédent (exit 0, 23 s, sidecar inclus) : exe `2ec4a60053bb889d32af60d946526d58aa0468a977cf3f98033bb24e2c6daab7`, sidecar `8af0845a0eac7304e6a0e2f4053c6424618fc2b65a410c383242fd199786b6b9` (`koharu-batch 0.103.2`).
