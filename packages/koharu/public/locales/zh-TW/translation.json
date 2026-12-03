@@ -46,9 +46,8 @@
     "model": "模型",
     "modelAuto": "自動",
     "noneSelected": "未選擇",
-    "output": "輸出專案",
+    "output": "輸出資料夾",
     "progress": "{{done}}/{{total}} 步",
-    "sameFolder": "輸入資料夾和輸出資料夾必須不同。",
     "start": "開始",
     "starting": "正在啟動…",
     "title": "批次翻譯資料夾"

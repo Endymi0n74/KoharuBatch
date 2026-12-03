@@ -2,7 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query'
 import { ChevronDown } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Choice } from '@/components/controls/Choice'
@@ -29,8 +29,9 @@ import { toast } from '@koharu/ui/components/toast'
 const STAGE = /^\w+ done on \S+$/
 const QUEUED = /^(\d+) page stages to run$/
 
-/** Lets the user pick a source folder, an output project, and options, then
- * runs `koharu-batch` over the folder. */
+/** Lets the user pick a source folder, an output folder, and options, then
+ * runs `koharu-batch` over the folder. The output may be the source folder:
+ * the run writes its rendered pages under an `image` prefix. */
 export function BatchDialog({
   open,
   onOpenChange,
@@ -47,12 +48,6 @@ export function BatchDialog({
   const [translator, setTranslator] = useState('')
   const [modelOpen, setModelOpen] = useState(false)
   const [steps, setSteps] = useState<{ done: number; total: number } | null>(null)
-
-  // A folder cannot be both the source and the output: a state restored from
-  // an earlier pick may hold the same one twice.
-  useEffect(() => {
-    if (open && source && output && source === output) setOutput(null)
-  }, [open, source, output])
 
   // The saved target, so the dialog and the editor translate into the same
   // language; a fresh install starts on the CLI's own French default.
@@ -77,8 +72,7 @@ export function BatchDialog({
   const picked = translator ? models.data?.find((model) => model.reference === translator) : auto
 
   // A failed start shows its reason through the mutation cache's toast; a run
-  // that ends opens the project it wrote, then fires the done toast so the user
-  // sees it after the editor switches to the new project.
+  // that ends fires the done toast with the folder that now holds the images.
   const start = useMutation({
     mutationFn: () => {
       setSteps(null)
@@ -93,35 +87,28 @@ export function BatchDialog({
       })
       return commands.startBatch(source ?? '', output ?? '', target, translator || null, channel)
     },
-    onSuccess: async (projectPath) => {
-      if (projectPath && typeof projectPath === 'string') {
-        await commands.openProjectPath(projectPath)
-      }
+    onSuccess: () => {
       toast.add({ type: 'success', title: t('batch.done'), description: output ?? undefined })
       onOpenChange(false)
     },
   })
 
-  const ready = Boolean(source && output && source !== output) && !start.isPending
+  const ready = Boolean(source && output) && !start.isPending
 
   // A failed pick shows its reason through the mutation cache's toast.
   const pickSource = useMutation({
     mutationFn: (setPath: (path: string) => void) =>
       commands.pickBatchFolder().then((path) => {
-        if (!path) return
-        if (path === output) throw new Error(t('batch.sameFolder'))
-        setPath(path)
+        if (path) setPath(path)
       }),
   })
 
-  // `koharu-batch` writes the project into the chosen folder; when one is
-  // already there, `start_batch` backs it up and passes `--overwrite`.
+  // `koharu-batch` writes rendered images into the chosen folder; its working
+  // project stays in a temporary folder.
   const pickOutput = useMutation({
     mutationFn: (setPath: (path: string) => void) =>
       commands.pickBatchOutput().then((path) => {
-        if (!path) return
-        if (path === source) throw new Error(t('batch.sameFolder'))
-        setPath(path)
+        if (path) setPath(path)
       }),
   })
 

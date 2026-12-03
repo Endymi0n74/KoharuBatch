@@ -111,6 +111,27 @@ pub fn run(context: tauri::Context<CefRuntime>) -> Result<()> {
                 .join(&context.config().identifier)
                 .join("cef-debug"),
         );
+    // A shipped build clears Chromium's command line and pins CDP off. This
+    // opt-in turns it on for verification, on a profile of its own; when the
+    // variable is unset the shipped behaviour is unchanged.
+    #[cfg(not(debug_assertions))]
+    let cef = match std::env::var("KOHARU_REMOTE_DEBUGGING_PORT")
+        .ok()
+        .and_then(|port| port.parse::<u16>().ok())
+    {
+        Some(port) => cef
+            .remote_debugging(tauri_runtime_cef::RemoteDebugging::Port {
+                port,
+                allowed_origins: Vec::new(),
+            })
+            .root_cache_path(
+                dirs::cache_dir()
+                    .context("the user's cache directory is unknown")?
+                    .join(&context.config().identifier)
+                    .join("cef-debug"),
+            ),
+        None => cef,
+    };
 
     tauri::Builder::<CefRuntime>::new()
         .runtime(cef)

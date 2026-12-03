@@ -46,9 +46,8 @@
     "model": "모델",
     "modelAuto": "자동",
     "noneSelected": "선택 안 함",
-    "output": "출력 프로젝트",
+    "output": "출력 폴더",
     "progress": "{{done}}/{{total}} 단계",
-    "sameFolder": "입력 폴더와 출력 폴더는 달라야 합니다.",
     "start": "시작",
     "starting": "시작 중…",
     "title": "폴더 일괄 번역"

@@ -33,7 +33,7 @@ use rayon::prelude::*;
 use serde::{Deserialize, Deserializer, Serialize, de::Error as _};
 use serde_json::json;
 use tokio::sync::OwnedMutexGuard;
-use tracing::{Instrument as _, info_span};
+use tracing::{Instrument as _, info_span, warn};
 
 pub(crate) use self::conversation::{Conversation, Conversations};
 pub use self::placement::placement;
@@ -174,7 +174,14 @@ pub(crate) async fn translate(
         let source = language.as_ref().map(name).transpose()?;
         let target = name(&translator.target)?;
         let learned = tokio::select! {
-            learned = profile::learn(&model, &texts, source.as_deref(), &target) => learned?,
+            learned = profile::learn(&model, &texts, source.as_deref(), &target) => {
+                // The dossier keeps renderings consistent across the chapter;
+                // a model that can't describe it still translates its pages.
+                learned.unwrap_or_else(|error| {
+                    warn!("skipped the chapter's dossier: {error:#}");
+                    None
+                })
+            }
             () = member.cancel.cancelled() => return Err(Stopped.into()),
         };
         let mut dossier = learned.unwrap_or_default();

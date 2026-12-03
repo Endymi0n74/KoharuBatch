@@ -1,10 +1,12 @@
 //! `koharu-batch`: one chapter, end to end, from a terminal.
 
 mod cli;
-mod preset;
+mod export;
+mod machine;
 mod prune;
 mod report;
 mod run;
+mod source;
 
 use anyhow::Result;
 use clap::Parser;
@@ -24,6 +26,10 @@ async fn main() -> Result<()> {
     let arguments = cli::Arguments::parse();
     match arguments.command {
         Command::Run(run) => run::run(&run).await,
+        Command::Models(models) => {
+            let budget = models.vram_budget.map(|mebibytes| mebibytes * 1024 * 1024);
+            machine::report(&models.target, budget).await
+        }
         Command::Report(report) => report::report(&report),
         Command::Prune(prune) => prune::prune(&prune).await,
     }

@@ -1,4 +1,5 @@
-//! The command line: a chapter in, a project out, a report about either.
+//! The command line: a chapter in, rendered page images out, the models this
+//! machine fits, a report about a project.
 
 use std::path::PathBuf;
 
@@ -16,6 +17,8 @@ pub struct Arguments {
 pub enum Command {
     /// Translate a chapter: a folder of page images, one image, or a `.cbz`.
     Run(Box<Run>),
+    /// List the translation models this machine fits, and what `auto` picks.
+    Models(Models),
     /// Write what a project holds: Markdown, and JSON when asked.
     Report(Report),
     /// List what the store holds for nothing, and delete it with `--delete`.
@@ -25,29 +28,22 @@ pub enum Command {
 #[derive(Debug, Args)]
 pub struct Run {
     /// A folder of page images, in name order, an image, or a `.cbz`.
-    /// Required to create a project; ignored when `--overwrite` opens one.
     #[arg(short, long, value_name = "PATH")]
-    pub input: Option<PathBuf>,
-    /// The project file to write, such as `chapter.khr`; it must not exist
-    /// unless `--overwrite` resumes it.
+    pub input: PathBuf,
+    /// The folder that receives one rendered PNG per page, named after its
+    /// source; it may be the input folder.
     #[arg(short, long, value_name = "PATH")]
     pub output: PathBuf,
     /// The target language, as a tag CLDR names: `fr-FR`, `en-US`, `ja-JP`.
     #[arg(long, default_value = "fr-FR")]
     pub target: String,
-    /// The translation model, `vendor/model` with an optional `:QUANTIZATION`,
-    /// or `auto` for the strongest local one a VRAM budget holds (8 GiB when
-    /// none is given).
-    #[arg(long, default_value = "koharu/hy-mt2-7b:Q4_K_M")]
+    /// The translation model, `vendor/model` with an optional `:QUANTIZATION`;
+    /// `auto` picks the best one this machine's GPU fits.
+    #[arg(long, default_value = "auto")]
     pub translator: String,
-    /// The VRAM a run may use, in MiB: a model whose estimated peak is larger
-    /// is refused before any page is read.
+    /// The VRAM a run may use, in MiB; `auto` uses a share of the card.
     #[arg(long, value_name = "MIB")]
     pub vram_budget: Option<u64>,
-    /// Re-translate the pages of an existing project instead of refusing it;
-    /// without `--stages`, translation alone runs.
-    #[arg(long)]
-    pub overwrite: bool,
     /// Translate greedily (temperature 0), so rerunning the same pages renders
     /// the same text on every run.
     #[arg(long)]
@@ -69,8 +65,7 @@ pub struct Run {
     #[arg(long, value_name = "SOURCE=TARGET")]
     pub glossary: Vec<String>,
     /// The stages to run, in the order a page runs them: `detect,recognize,
-    /// inpaint,translate`. All four for a new project; translation alone when
-    /// `--overwrite` resumes one, unless this names stages.
+    /// inpaint,translate`; all four unless this names stages.
     #[arg(long, value_name = "STAGES", value_delimiter = ',')]
     pub stages: Vec<String>,
     /// Pages to work on, 1-based in reading order, as `1-10,15`.
@@ -79,6 +74,16 @@ pub struct Run {
     /// How long to wait for the run before reporting it as it is, in seconds.
     #[arg(long, default_value_t = 3_600)]
     pub wait: u64,
+}
+
+#[derive(Debug, Args)]
+pub struct Models {
+    /// The target language the models must translate into.
+    #[arg(long, default_value = "fr-FR")]
+    pub target: String,
+    /// The VRAM to fit them into, in MiB; a share of the card when unset.
+    #[arg(long, value_name = "MIB")]
+    pub vram_budget: Option<u64>,
 }
 
 #[derive(Debug, Args)]

@@ -1,0 +1,10 @@
+{
+  "requested": "auto",
+  "done": true,
+  "ok": false,
+  "lines": [],
+  "started": 1796282573103,
+  "ms": 1,
+  "result": null,
+  "error": "koharu-batch.exe was not found; build it with `cargo build --release -p koharu-batch` or point KOHARU_BATCH_BIN at it"
+}

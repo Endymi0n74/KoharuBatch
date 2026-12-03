@@ -11,7 +11,7 @@ This page covers the `Endymi0n74/KoharuBatch` fork: how a local build is install
 On top of upstream Koharu, this fork adds:
 
 - **Qwen-Image 2.1 inpainting** — three generative inpainters beside LaMa and FLUX.3 Klein: `qwen-image`, `qwen-image-base`, and `qwen-image-uncensored`, which drops the base checkpoint's content refusals while sharing its text encoder.
-- **Batch CLI (`koharu-batch`)** — a chapter from a folder of images, a `.cbz`/`.zip`, or a single image, translated end to end from a terminal: one project folder out, with stage selection, page ranges, term pairs, deterministic sampling, and a VRAM guard (see *Batch mode* below).
+- **Batch CLI (`koharu-batch`)** — a chapter from a folder of images, a `.cbz`/`.zip`, or a single image, translated end to end from a terminal: one folder of rendered images out, with stage selection, page ranges, term pairs, deterministic sampling, and a VRAM guard (see _Batch mode_ below).
 - **Chapter dossier** — the translator describes the chapter once (names, tone, recurring terms) and keeps that dossier for every page, so a name's rendering holds from page 1 to page 30; `--glossary` pairs override it.
 - **Download integrity validation** — a Hugging Face file is checked against the size and SHA-256 the Hub lists before it enters the store, and native packages are checked against their published digests.
 - **llama.cpp log surfacing** — the most recent llama.cpp and ggml warnings and errors are appended to the failure a native call reports.
@@ -57,7 +57,7 @@ store\
 
 Hugging Face files resolve by exact repository, revision, and filename. Downloads are streamed, then verified against the repository metadata — size, and the SHA-256 the Hub keeps for LFS files — before they are published. A truncated or corrupt file is rejected instead of deployed, and a file with the wrong size is re-downloaded on the next launch.
 
-The store can grow to tens of gigabytes. Deleting it forces every model and runtime to be re-downloaded (several hours on a typical connection), so keep it intact when reinstalling. Entries no model in the code references any more — removed catalog entries, probe runs, runtime releases older than the pinned one — can be listed and removed with `koharu-batch prune` (see *Store housekeeping* below).
+The store can grow to tens of gigabytes. Deleting it forces every model and runtime to be re-downloaded (several hours on a typical connection), so keep it intact when reinstalling. Entries no model in the code references any more — removed catalog entries, probe runs, runtime releases older than the pinned one — can be listed and removed with `koharu-batch prune` (see _Store housekeeping_ below).
 
 ## Choosing a translation model for 8 GB of VRAM
 
@@ -69,33 +69,33 @@ Larger catalog models — `gemma4-*`, `qwen3.5-*`, `index-translate-9b` — stay
 
 Measurements on the reference RTX 3070, with a realistic 8-segment Japanese→French prompt:
 
-| Model | Quantization | VRAM peak, whole pipeline |
-|---|---|---|
-| **hy-mt2-7b** | **Q4_K_M** | **5.6 GiB** (measured, text only) |
-| qwen3.5-4b-uncensored | Q4_K_M | 4.9 GiB (measured, with the vision projector) |
-| gemma4-e4b-uncensored | Q4_K_P | 6.3 GiB (measured, with the vision projector) |
-| gemma4-12b-it | Q4_K_XL | 7.7 GiB (estimated, text only) |
+| Model                 | Quantization | VRAM peak, whole pipeline                     |
+| --------------------- | ------------ | --------------------------------------------- |
+| **hy-mt2-7b**         | **Q4_K_M**   | **5.6 GiB** (measured, text only)             |
+| qwen3.5-4b-uncensored | Q4_K_M       | 4.9 GiB (measured, with the vision projector) |
+| gemma4-e4b-uncensored | Q4_K_P       | 6.3 GiB (measured, with the vision projector) |
+| gemma4-12b-it         | Q4_K_XL      | 7.7 GiB (estimated, text only)                |
 
 The batch CLI translates text only; the vision projector figures above come from runs of the app's pipeline, which offers vision to the same models. On a larger card, name a stronger model explicitly — the automatic ladder deliberately stops at the 8 GB class.
 
 ## Batch mode (`koharu-batch`)
 
-`koharu-batch` translates a whole chapter in one unattended command. It reuses the same local pipeline as the desktop app and writes a project folder that the app can open: `project.khr` plus one rendered PNG per page (`page1.png`, `page2.png`, …).
+`koharu-batch` translates a whole chapter in one unattended command. It reuses the same local pipeline as the desktop app and writes one rendered PNG per page into the output folder (`image1.png`, `image2.png`, …). Its working project stays in a temporary folder and is not left beside the images.
 
-The desktop app offers the same run under **File → Batch translate folder**, with the folder to translate, the output project folder, the target language, and an optional model; the run appears in the activity center while Koharu stays usable. The app looks for `koharu-batch` beside itself, then in the workspace's `target\release` or `target\debug`, and `KOHARU_BATCH_BIN` overrides both.
+The desktop app offers the same run under **File → Batch translate folder**, with the folder to translate, the output folder, the target language, and an optional model; the input and output folders may be the same. The run appears in the activity center while Koharu stays usable. The app looks for `koharu-batch` beside itself, then in the workspace's `target\release` or `target\debug`, and `KOHARU_BATCH_BIN` overrides both.
 
 ### Commands
 
-| Command | What it does |
-|---|---|
-| `koharu-batch run` | Import a chapter and run stages over it, writing the project folder. |
-| `koharu-batch report` | Write what a project holds: Markdown to stdout, JSON when asked. |
-| `koharu-batch prune` | List store folders nothing references, and delete them with `--delete`. |
+| Command               | What it does                                                            |
+| --------------------- | ----------------------------------------------------------------------- |
+| `koharu-batch run`    | Import a chapter, run stages over it, and write the rendered images.    |
+| `koharu-batch report` | Write what a project holds: Markdown to stdout, JSON when asked.        |
+| `koharu-batch prune`  | List store folders nothing references, and delete them with `--delete`. |
 
 ### `run`
 
 ```bash
-# A folder of scans, translated to French, page images written beside the project
+# A folder of scans, translated to French, rendered images written into the output folder
 koharu-batch run --input ./chapter-12 --output ./chapter-12-fr
 
 # A CBZ, letting the tool pick the model for the GPU
@@ -106,19 +106,16 @@ koharu-batch run --input ./chapter-12 --output ./chapter-12-fr \
   --translator koharu/qwen3.5-4b-uncensored:Q4_K_M \
   --pages 1-10,15 --glossary "ルフィ=Luffy"
 
-# Resume: rerun translation alone on the project already in the output folder
-koharu-batch run --output ./chapter-12-fr --overwrite
 ```
 
 - **Input** — a folder of page images, one image, or a `.cbz`/`.zip`. Page order is natural, so `page2.png` sorts before `page10.png`; png, jpg, jpeg, and webp count as pages, and only files directly in a folder are imported.
-- **Output** — a folder, created if missing; it receives `project.khr` and one PNG per page. Existing pages are re-rendered from the project at the end of every run.
-- **Resume** — `--overwrite` opens the `project.khr` already in the output folder instead of importing again, and without `--stages` runs translation alone. The app backs up an existing project before passing `--overwrite`.
+- **Output** — a folder, created if missing; it receives one PNG per page, named `image1.png`, `image2.png`, and so on. The working project stays in a temporary folder outside the output folder, so no `.khr` or `.khr-wal` is left beside the images. A `project.khr` from an older run is ignored and left untouched. When the input and output folders are the same, the `image` prefix keeps the rendered pages distinct from the source images.
 - **Stages** — `--stages detect,recognize,inpaint,translate` selects stages; all four run for a new project, in that order.
 - **Pages** — `--pages 1-10,15` works on these 1-based pages in reading order.
 - **Translation** — `--target` is a CLDR tag such as `fr-FR` (default) or `en-US`; `--instructions` adds rules the model follows; each `--glossary SOURCE=TARGET` pair fixes a recurring term and wins over the chapter's dossier; `--deterministic` samples at temperature 0 so a rerun renders the same text.
 - **Models** — `--detector` (default `koharu-layout-highres`), `--ocr` (default `hayai-ocr`), and `--inpainting` (default `lama`; the Qwen-Image 2.1 inpainters are `qwen-image`, `qwen-image-base`, and `qwen-image-uncensored`) name the other stages' models by configuration name.
 - **VRAM** — `--vram-budget` gives the run's budget in MiB; an explicit translator above it is refused before any page is read.
-- **Wait** — `--wait` bounds how long the command waits for the run, in seconds (default 3600), and reports the run as unfinished when it elapses; the project stays on disk.
+- **Wait** — `--wait` bounds how long the command waits for the run, in seconds (default 3600), and reports the run as unfinished when it elapses; images written so far stay in the output folder.
 
 Exit codes: `0` when every page stage finished, non-zero when a stage failed, the run stopped, the wait elapsed, or the command line was rejected.
 

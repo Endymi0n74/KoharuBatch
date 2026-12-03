@@ -1,0 +1,111 @@
+{
+  "requested": "auto",
+  "done": true,
+  "ok": true,
+  "lines": [
+    {
+      "at": 639,
+      "line": "machine NVIDIA GeForce RTX 3070"
+    },
+    {
+      "at": 639,
+      "line": "budget 6.4 GiB of the 8.0 GiB card"
+    },
+    {
+      "at": 639,
+      "line": "translator koharu/hy-mt2-7b:Q4_K_M at 6.2 GiB; koharu/index-translate-9b:Q4_K_M is 7.3 GiB and doesn't fit"
+    },
+    {
+      "at": 650,
+      "line": "20 page stages to run"
+    },
+    {
+      "at": 1896,
+      "line": "detect done on 01a23ac1-85c6-74be-bc7f-b5359921c1f7"
+    },
+    {
+      "at": 2171,
+      "line": "detect done on 01a23ac1-85c6-74be-bc7f-b5335eaca3b1"
+    },
+    {
+      "at": 2575,
+      "line": "detect done on 01a23ac1-85c6-74be-bc7f-b534234d60b8"
+    },
+    {
+      "at": 2939,
+      "line": "inpaint done on 01a23ac1-85c6-74be-bc7f-b5335eaca3b1"
+    },
+    {
+      "at": 2940,
+      "line": "recognize done on 01a23ac1-85c6-74be-bc7f-b5335eaca3b1"
+    },
+    {
+      "at": 3139,
+      "line": "recognize done on 01a23ac1-85c6-74be-bc7f-b5359921c1f7"
+    },
+    {
+      "at": 3386,
+      "line": "recognize done on 01a23ac1-85c6-74be-bc7f-b534234d60b8"
+    },
+    {
+      "at": 3930,
+      "line": "inpaint done on 01a23ac1-85c6-74be-bc7f-b534234d60b8"
+    },
+    {
+      "at": 4196,
+      "line": "inpaint done on 01a23ac1-85c6-74be-bc7f-b5359921c1f7"
+    },
+    {
+      "at": 4533,
+      "line": "detect done on 01a23ac1-85c6-74be-bc7f-b53685b16925"
+    },
+    {
+      "at": 4831,
+      "line": "detect done on 01a23ac1-85c6-74be-bc7f-b5378e12be8d"
+    },
+    {
+      "at": 4980,
+      "line": "recognize done on 01a23ac1-85c6-74be-bc7f-b53685b16925"
+    },
+    {
+      "at": 4985,
+      "line": "inpaint done on 01a23ac1-85c6-74be-bc7f-b53685b16925"
+    },
+    {
+      "at": 5169,
+      "line": "recognize done on 01a23ac1-85c6-74be-bc7f-b5378e12be8d"
+    },
+    {
+      "at": 5174,
+      "line": "inpaint done on 01a23ac1-85c6-74be-bc7f-b5378e12be8d"
+    },
+    {
+      "at": 11918,
+      "line": "translate done on 01a23ac1-85c6-74be-bc7f-b5335eaca3b1"
+    },
+    {
+      "at": 14833,
+      "line": "translate done on 01a23ac1-85c6-74be-bc7f-b534234d60b8"
+    },
+    {
+      "at": 16599,
+      "line": "translate done on 01a23ac1-85c6-74be-bc7f-b5359921c1f7"
+    },
+    {
+      "at": 17456,
+      "line": "translate done on 01a23ac1-85c6-74be-bc7f-b53685b16925"
+    },
+    {
+      "at": 18318,
+      "line": "translate done on 01a23ac1-85c6-74be-bc7f-b5378e12be8d"
+    },
+    {
+      "at": 19253,
+      "line": "5 pages in 19.1s; images at D:/Codex/koharu/docs/proof/batch-0.103.2/tree-out-old-exe"
+    }
+  ],
+  "started": 1796282090301,
+  "ms": 20286,
+  "result": "D:/Codex/koharu/docs/proof/batch-0.103.2/tree-out-old-exe",
+  "error": null
+}

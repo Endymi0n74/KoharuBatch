@@ -82,7 +82,7 @@ fn batch_binary() -> Result<String> {
 }
 
 /// Translates a folder with `koharu-batch` as a child process. Blocks until
-/// the child exits, then reports the project file it wrote, or a failure;
+/// the child exits, then reports the output folder, or a failure;
 /// `on_progress` hears each line the run prints, so a long chapter says where
 /// it is.
 #[tauri::command]
@@ -99,52 +99,35 @@ pub(crate) async fn start_batch(
     }
     let binary = batch_binary()?;
 
+    // Ensure KOHARU_STORE is propagated to the child process so koharu-batch
+    // can find its store folder (portable install or configured path).
+    let mut env = std::env::vars().collect::<Vec<_>>();
+    // Remove any existing KOHARU_STORE so we set it explicitly below
+    env.retain(|(k, _)| k != "KOHARU_STORE");
+    env.push((
+        "KOHARU_STORE".to_owned(),
+        std::env::var_os("KOHARU_STORE")
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+    ));
+
+    // No model picked is `auto`: the batch fits the model to this machine's
+    // card itself.
+    let translator = translator.unwrap_or_else(|| "auto".to_owned());
     let mut command = tokio::process::Command::new(&binary);
     command
-        .arg("run")
-        .arg("--input")
-        .arg(&input)
-        .arg("--output")
-        .arg(&output)
-        .arg("--target")
-        .arg(&lang);
-    // Re-run on a folder that already holds a project: the CLI makes a new
-    // project there otherwise. Keep the version being replaced, so a run that
-    // goes wrong can be recovered; the `-wal` file holds the commits the
-    // project has not checkpointed yet, so it is copied with the file.
-    let project = Path::new(&output).join("project.khr");
-    if project.exists() {
-        let backup = Path::new(&output).join("project.khr.bak");
-        std::fs::copy(&project, &backup).map_err(|error| {
-            anyhow::anyhow!(
-                "could not back up {} to {}: {error}",
-                project.display(),
-                backup.display()
-            )
-        })?;
-        let wal = Path::new(&output).join("project.khr-wal");
-        let wal_backup = Path::new(&output).join("project.khr-wal.bak");
-        if wal.exists() {
-            std::fs::copy(&wal, &wal_backup).map_err(|error| {
-                anyhow::anyhow!(
-                    "could not back up {} to {}: {error}",
-                    wal.display(),
-                    wal_backup.display()
-                )
-            })?;
-        } else if wal_backup.exists() {
-            std::fs::remove_file(&wal_backup).map_err(|error| {
-                anyhow::anyhow!("could not remove {}: {error}", wal_backup.display())
-            })?;
-        }
-        command.arg("--overwrite");
-    }
-    if let Some(translator) = translator.as_deref()
-        && !translator.is_empty()
-    {
-        command.arg("--translator").arg(translator);
-    }
-    command
+        .args([
+            "run",
+            "--input",
+            &input,
+            "--output",
+            &output,
+            "--target",
+            &lang,
+            "--translator",
+            &translator,
+        ])
+        .envs(env)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -183,8 +166,7 @@ pub(crate) async fn start_batch(
 
     let status = child.wait().await?;
     if status.success() {
-        let project_path = Path::new(&output).join("project.khr");
-        Ok(project_path.to_string_lossy().into_owned())
+        Ok(output)
     } else {
         let detail = failure.unwrap_or_else(|| match status.code() {
             Some(code) => format!("koharu-batch exited with code {code}"),

@@ -46,9 +46,8 @@
     "model": "Modèle",
     "modelAuto": "Auto",
     "noneSelected": "Aucun",
-    "output": "Projet de sortie",
+    "output": "Dossier de sortie",
     "progress": "{{done}}/{{total}} étapes",
-    "sameFolder": "Les dossiers d’entrée et de sortie doivent être différents.",
     "start": "Démarrer",
     "starting": "Démarrage…",
     "title": "Traduire un dossier par lot"

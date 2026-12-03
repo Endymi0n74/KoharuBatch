@@ -103,6 +103,12 @@ impl Repository {
         self.path(name).is_file()
     }
 
+    /// Where the store keeps `name`, whether or not it was downloaded.
+    #[must_use]
+    pub fn local_path(&self, name: &str) -> PathBuf {
+        self.path(name)
+    }
+
     /// Fetches `name` into `folder` through the Hub's client and returns where
     /// it put it, once it matches `expected`. The client's local-folder
     /// download follows the Hub's redirect before it reads the Xet hash on it,

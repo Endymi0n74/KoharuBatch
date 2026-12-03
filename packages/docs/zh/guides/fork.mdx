@@ -11,7 +11,7 @@ icon: 'code-fork'
 在原生 Koharu 之上，此分支增加了：
 
 - **Qwen-Image 2.1 修补** — 除 LaMa 与 FLUX.3 Klein 之外的三个生成式修补模型：`qwen-image`、`qwen-image-base` 和 `qwen-image-uncensored`，后者共用基础模型的文本编码器，并去掉了内容拒答。
-- **批量 CLI（`koharu-batch`）** — 从终端一次性翻译整章：图片文件夹、`.cbz`/`.zip` 或单张图片，输出一个项目文件夹，并支持阶段选择、页面范围、术语对、确定性采样和显存保护（见下文*批量模式*）。
+- **批量 CLI（`koharu-batch`）** — 从终端一次性翻译整章：图片文件夹、`.cbz`/`.zip` 或单张图片，输出一个包含渲染图片的文件夹，并支持阶段选择、页面范围、术语对、确定性采样和显存保护（见下文*批量模式*）。
 - **章节档案** — 翻译模型会先描述整章一次（人名、语气、反复出现的术语），并在每一页沿用这份档案，因此一个名字的译法从第 1 页到第 30 页保持一致；`--glossary` 的术语对优先于它。
 - **下载完整性校验** — Hugging Face 文件在进入存储之前，会对照 Hub 给出的大小和 SHA-256 校验；原生包则对照公开发布的摘要校验。
 - **llama.cpp 日志透出** — 最近的 llama.cpp 与 ggml 警告和错误会附加到原生调用的失败信息中。
@@ -69,33 +69,33 @@ Hugging Face 文件按仓库、修订版本和文件名精确解析。下载采�
 
 参考 RTX 3070 上的实测（现实的日译法 8 段提示词）：
 
-| 模型 | 量化 | 显存峰值（整页流水线） |
-|---|---|---|
-| **hy-mt2-7b** | **Q4_K_M** | **5.6 GiB**（实测，纯文本） |
-| qwen3.5-4b-uncensored | Q4_K_M | 4.9 GiB（实测，含视觉投影器） |
-| gemma4-e4b-uncensored | Q4_K_P | 6.3 GiB（实测，含视觉投影器） |
-| gemma4-12b-it | Q4_K_XL | 7.7 GiB（估算，纯文本） |
+| 模型                  | 量化       | 显存峰值（整页流水线）        |
+| --------------------- | ---------- | ----------------------------- |
+| **hy-mt2-7b**         | **Q4_K_M** | **5.6 GiB**（实测，纯文本）   |
+| qwen3.5-4b-uncensored | Q4_K_M     | 4.9 GiB（实测，含视觉投影器） |
+| gemma4-e4b-uncensored | Q4_K_P     | 6.3 GiB（实测，含视觉投影器） |
+| gemma4-12b-it         | Q4_K_XL    | 7.7 GiB（估算，纯文本）       |
 
 批量 CLI 只翻译文本；上表含视觉投影器的数值来自应用流水线的运行，那里可以把页面图像交给同样的模型。显卡更大时请显式指定更强的模型——自动候选有意停在 8 GB 级别。
 
 ## 批量模式（`koharu-batch`）
 
-`koharu-batch` 用一条无人值守的命令翻译整章。它复用桌面应用的本地流水线，写出的项目文件夹可以直接在应用里打开：`project.khr` 加上每页渲染的一张 PNG（`page1.png`、`page2.png`、……）。
+`koharu-batch` 用一条无人值守的命令翻译整章。它复用桌面应用的本地流水线，把每页渲染的一张 PNG（`image1.png`、`image2.png`、……）写入输出文件夹。工作项目保存在临时文件夹中，不会留在图片旁边。
 
-桌面应用在**文件 → Batch translate folder** 中提供同样的运行：选择要翻译的文件夹、输出的项目文件夹、目标语言和可选的模型；运行会显示在活动中心，期间 Koharu 仍可使用。应用会先在自己旁边查找 `koharu-batch`，再在工作区的 `target\release` 或 `target\debug` 中查找，`KOHARU_BATCH_BIN` 会覆盖这两者。
+桌面应用在**文件 → Batch translate folder** 中提供同样的运行：选择要翻译的文件夹、输出文件夹、目标语言和可选的模型；输入和输出文件夹可以相同。运行会显示在活动中心，期间 Koharu 仍可使用。应用会先在自己旁边查找 `koharu-batch`，再在工作区的 `target\release` 或 `target\debug` 中查找，`KOHARU_BATCH_BIN` 会覆盖这两者。
 
 ### 命令
 
-| 命令 | 作用 |
-|---|---|
-| `koharu-batch run` | 导入一章、运行阶段，并写出项目文件夹。 |
+| 命令                  | 作用                                                     |
+| --------------------- | -------------------------------------------------------- |
+| `koharu-batch run`    | 导入一章、运行阶段，并写出渲染图片。                     |
 | `koharu-batch report` | 导出项目内容：Markdown 输出到标准输出，需要时输出 JSON。 |
-| `koharu-batch prune` | 列出存储中无人引用的文件夹，`--delete` 时删除。 |
+| `koharu-batch prune`  | 列出存储中无人引用的文件夹，`--delete` 时删除。          |
 
 ### `run`
 
 ```bash
-# 扫描文件夹译为法语，页面图片写在项目旁边
+# 扫描文件夹译为法语，渲染图片写入输出文件夹
 koharu-batch run --input ./chapter-12 --output ./chapter-12-fr
 
 # CBZ，让工具为显卡挑选模型
@@ -106,19 +106,16 @@ koharu-batch run --input ./chapter-12 --output ./chapter-12-fr \
   --translator koharu/qwen3.5-4b-uncensored:Q4_K_M \
   --pages 1-10,15 --glossary "ルフィ=Luffy"
 
-# 续跑：只对输出文件夹里已有的项目重新翻译
-koharu-batch run --output ./chapter-12-fr --overwrite
 ```
 
 - **输入** — 页面图片文件夹、单张图片，或 `.cbz`/`.zip`。页面按自然顺序排列，`page2.png` 排在 `page10.png` 之前；png、jpg、jpeg、webp 计为页面，且只导入文件夹顶层的文件。
-- **输出** — 一个文件夹（不存在时创建），接收 `project.khr` 和每页一张 PNG。已有的页面图片会在每次运行结束时从项目重新渲染。
-- **续跑** — `--overwrite` 打开输出文件夹里已有的 `project.khr` 而不重新导入；未指定 `--stages` 时只运行翻译。应用在传入 `--overwrite` 前会备份现有项目。
+- **输出** — 一个文件夹（不存在时创建），接收每页一张 PNG，文件名是 `image1.png`、`image2.png` 等。工作项目保存在输出文件夹之外的临时文件夹中，因此图片旁边不会留下 `.khr` 或 `.khr-wal`。旧运行留下的 `project.khr` 会被忽略且不会被修改。输入和输出文件夹相同时，`image` 前缀可把渲染结果与原始图片区分开。
 - **阶段** — `--stages detect,recognize,inpaint,translate` 选择阶段；新项目会按此顺序运行全部四个阶段。
 - **页面** — `--pages 1-10,15` 按阅读顺序处理这些从 1 开始的页面。
 - **翻译** — `--target` 是 `fr-FR`（默认）或 `en-US` 这样的 CLDR 标签；`--instructions` 增加模型遵循的规则；每个 `--glossary SOURCE=TARGET` 固定一个反复出现的术语，并优先于章节档案；`--deterministic` 以温度 0 采样，重跑会得到相同文本。
 - **模型** — `--detector`（默认 `koharu-layout-highres`）、`--ocr`（默认 `hayai-ocr`）、`--inpainting`（默认 `lama`；Qwen-Image 2.1 修补模型为 `qwen-image`、`qwen-image-base`、`qwen-image-uncensored`）按配置名指定其他阶段的模型。
 - **显存** — `--vram-budget` 以 MiB 给出本次运行的预算；显式指定的翻译模型超出预算时，会在读取任何页面之前被拒绝。
-- **等待** — `--wait` 限制命令等待运行的秒数（默认 3600）；超时后报告为未完成，项目仍保留在磁盘上。
+- **等待** — `--wait` 限制命令等待运行的秒数（默认 3600）；超时后报告为未完成，已经写出的图片仍保留在输出文件夹中。
 
 退出码：所有页面阶段都完成时为 `0`；阶段失败、运行被停止、等待超时或命令行被拒绝时为非零。
 

@@ -46,9 +46,8 @@
     "model": "モデル",
     "modelAuto": "自動",
     "noneSelected": "未選択",
-    "output": "出力プロジェクト",
+    "output": "出力フォルダー",
     "progress": "{{done}}/{{total}} ステップ",
-    "sameFolder": "入力フォルダーと出力フォルダーは別にしてください。",
     "start": "開始",
     "starting": "開始中…",
     "title": "フォルダーを一括翻訳"

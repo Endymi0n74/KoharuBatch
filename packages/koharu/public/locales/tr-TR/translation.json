@@ -46,9 +46,8 @@
     "model": "Model",
     "modelAuto": "Otomatik",
     "noneSelected": "Seçilmedi",
-    "output": "Çıktı projesi",
+    "output": "Çıktı klasörü",
     "progress": "{{done}}/{{total}} adım",
-    "sameFolder": "Giriş ve çıkış klasörleri farklı olmalıdır.",
     "start": "Başlat",
     "starting": "Başlatılıyor…",
     "title": "Klasörü toplu çevir"

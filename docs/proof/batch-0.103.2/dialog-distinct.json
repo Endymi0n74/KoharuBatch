@@ -1,0 +1,351 @@
+{
+  "requested": "auto",
+  "done": true,
+  "ok": true,
+  "lines": [
+    {
+      "at": 2936,
+      "line": "machine NVIDIA GeForce RTX 3070"
+    },
+    {
+      "at": 2936,
+      "line": "budget 6.4 GiB of the 8.0 GiB card"
+    },
+    {
+      "at": 2936,
+      "line": "translator koharu/hy-mt2-7b:Q4_K_M at 6.2 GiB; koharu/index-translate-9b:Q4_K_M is 7.3 GiB and doesn't fit"
+    },
+    {
+      "at": 2951,
+      "line": "80 page stages to run"
+    },
+    {
+      "at": 3959,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60dcefa6c0c3"
+    },
+    {
+      "at": 4266,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60dd1b9c13f9"
+    },
+    {
+      "at": 4641,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60dcefa6c0c3"
+    },
+    {
+      "at": 4644,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60dcefa6c0c3"
+    },
+    {
+      "at": 5019,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60deda0e44c1"
+    },
+    {
+      "at": 5132,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60dd1b9c13f9"
+    },
+    {
+      "at": 5138,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60dd1b9c13f9"
+    },
+    {
+      "at": 5336,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60deda0e44c1"
+    },
+    {
+      "at": 5341,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60deda0e44c1"
+    },
+    {
+      "at": 5751,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60df95c820fd"
+    },
+    {
+      "at": 5999,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60e0e3be5132"
+    },
+    {
+      "at": 6097,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60df95c820fd"
+    },
+    {
+      "at": 6449,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60df95c820fd"
+    },
+    {
+      "at": 6636,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60e0e3be5132"
+    },
+    {
+      "at": 6641,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60e0e3be5132"
+    },
+    {
+      "at": 7026,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60e1477cc3b4"
+    },
+    {
+      "at": 7241,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60e231eb737b"
+    },
+    {
+      "at": 7446,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60e1477cc3b4"
+    },
+    {
+      "at": 7447,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60e231eb737b"
+    },
+    {
+      "at": 7450,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60e231eb737b"
+    },
+    {
+      "at": 7717,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60e1477cc3b4"
+    },
+    {
+      "at": 8107,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60e3358425a7"
+    },
+    {
+      "at": 8456,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60e40553df11"
+    },
+    {
+      "at": 8584,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60e3358425a7"
+    },
+    {
+      "at": 8909,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60e3358425a7"
+    },
+    {
+      "at": 9145,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60e40553df11"
+    },
+    {
+      "at": 9494,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60e40553df11"
+    },
+    {
+      "at": 9857,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60e5405d2561"
+    },
+    {
+      "at": 10167,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60e6e8da0b31"
+    },
+    {
+      "at": 10270,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60e5405d2561"
+    },
+    {
+      "at": 10540,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60e5405d2561"
+    },
+    {
+      "at": 10705,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60e6e8da0b31"
+    },
+    {
+      "at": 11050,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60e6e8da0b31"
+    },
+    {
+      "at": 11457,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60e7ad970300"
+    },
+    {
+      "at": 11762,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60e8cf72ceb2"
+    },
+    {
+      "at": 11934,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60e7ad970300"
+    },
+    {
+      "at": 12057,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60e7ad970300"
+    },
+    {
+      "at": 12185,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60e8cf72ceb2"
+    },
+    {
+      "at": 12353,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60e8cf72ceb2"
+    },
+    {
+      "at": 12753,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60e99747f906"
+    },
+    {
+      "at": 13034,
+      "line": "detect done on 01a23ab7-1612-7327-8bb0-60ea79dfefc7"
+    },
+    {
+      "at": 13243,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60e99747f906"
+    },
+    {
+      "at": 13255,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60e99747f906"
+    },
+    {
+      "at": 13600,
+      "line": "detect done on 01a23ab7-1613-7170-94f2-8c69cf4524a0"
+    },
+    {
+      "at": 13686,
+      "line": "recognize done on 01a23ab7-1612-7327-8bb0-60ea79dfefc7"
+    },
+    {
+      "at": 13689,
+      "line": "inpaint done on 01a23ab7-1612-7327-8bb0-60ea79dfefc7"
+    },
+    {
+      "at": 13913,
+      "line": "recognize done on 01a23ab7-1613-7170-94f2-8c69cf4524a0"
+    },
+    {
+      "at": 13923,
+      "line": "inpaint done on 01a23ab7-1613-7170-94f2-8c69cf4524a0"
+    },
+    {
+      "at": 14265,
+      "line": "detect done on 01a23ab7-1613-7170-94f2-8c6aebbd861e"
+    },
+    {
+      "at": 14622,
+      "line": "detect done on 01a23ab7-1613-7170-94f2-8c6baa2099f4"
+    },
+    {
+      "at": 14781,
+      "line": "recognize done on 01a23ab7-1613-7170-94f2-8c6aebbd861e"
+    },
+    {
+      "at": 15085,
+      "line": "inpaint done on 01a23ab7-1613-7170-94f2-8c6aebbd861e"
+    },
+    {
+      "at": 15328,
+      "line": "recognize done on 01a23ab7-1613-7170-94f2-8c6baa2099f4"
+    },
+    {
+      "at": 15338,
+      "line": "inpaint done on 01a23ab7-1613-7170-94f2-8c6baa2099f4"
+    },
+    {
+      "at": 15675,
+      "line": "detect done on 01a23ab7-1613-7170-94f2-8c6c4458bd88"
+    },
+    {
+      "at": 16070,
+      "line": "detect done on 01a23ab7-1613-7170-94f2-8c6dfd41db2a"
+    },
+    {
+      "at": 16244,
+      "line": "recognize done on 01a23ab7-1613-7170-94f2-8c6c4458bd88"
+    },
+    {
+      "at": 16255,
+      "line": "inpaint done on 01a23ab7-1613-7170-94f2-8c6c4458bd88"
+    },
+    {
+      "at": 16490,
+      "line": "recognize done on 01a23ab7-1613-7170-94f2-8c6dfd41db2a"
+    },
+    {
+      "at": 16502,
+      "line": "inpaint done on 01a23ab7-1613-7170-94f2-8c6dfd41db2a"
+    },
+    {
+      "at": 58523,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60dcefa6c0c3"
+    },
+    {
+      "at": 61297,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60dd1b9c13f9"
+    },
+    {
+      "at": 65164,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60deda0e44c1"
+    },
+    {
+      "at": 70348,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60df95c820fd"
+    },
+    {
+      "at": 73875,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60e0e3be5132"
+    },
+    {
+      "at": 81638,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60e1477cc3b4"
+    },
+    {
+      "at": 81638,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60e231eb737b"
+    },
+    {
+      "at": 92531,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60e3358425a7"
+    },
+    {
+      "at": 106796,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60e40553df11"
+    },
+    {
+      "at": 113948,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60e5405d2561"
+    },
+    {
+      "at": 122385,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60e6e8da0b31"
+    },
+    {
+      "at": 138880,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60e7ad970300"
+    },
+    {
+      "at": 144845,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60e8cf72ceb2"
+    },
+    {
+      "at": 161401,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60e99747f906"
+    },
+    {
+      "at": 162085,
+      "line": "translate done on 01a23ab7-1612-7327-8bb0-60ea79dfefc7"
+    },
+    {
+      "at": 176421,
+      "line": "translate done on 01a23ab7-1613-7170-94f2-8c69cf4524a0"
+    },
+    {
+      "at": 189314,
+      "line": "translate done on 01a23ab7-1613-7170-94f2-8c6aebbd861e"
+    },
+    {
+      "at": 207936,
+      "line": "translate done on 01a23ab7-1613-7170-94f2-8c6baa2099f4"
+    },
+    {
+      "at": 224926,
+      "line": "translate done on 01a23ab7-1613-7170-94f2-8c6c4458bd88"
+    },
+    {
+      "at": 257099,
+      "line": "translate done on 01a23ab7-1613-7170-94f2-8c6dfd41db2a"
+    },
+    {
+      "at": 258839,
+      "line": "20 pages in 256.4s; images at D:/Codex/koharu/docs/proof/batch-0.103.2/distinct-out"
+    }
+  ],
+  "started": 1796281404046,
+  "ms": 259917,
+  "result": "D:/Codex/koharu/docs/proof/batch-0.103.2/distinct-out",
+  "error": null
+}

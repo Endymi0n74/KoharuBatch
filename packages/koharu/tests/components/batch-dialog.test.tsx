@@ -71,22 +71,24 @@ describe('BatchDialog', () => {
     expect(start.mock.calls[0]?.[2]).toBe('fr-FR')
   })
 
-  it('refuses the input folder as the output folder', async () => {
+  it('accepts the input folder as the output folder', async () => {
     vi.spyOn(commands, 'pickBatchFolder').mockResolvedValue('C:/pages')
     vi.spyOn(commands, 'pickBatchOutput').mockResolvedValue('C:/pages')
-    const add = vi.spyOn(toast, 'add').mockImplementation(() => 'toast')
+    const start = vi.spyOn(commands, 'startBatch').mockResolvedValue('C:/pages')
 
     renderDialog()
     const [source, output] = screen.getAllByRole('button', { name: 'Choose…' })
     fireEvent.click(source)
     await waitFor(() => expect(screen.getAllByRole('textbox')[0]).toHaveValue('C:/pages'))
     fireEvent.click(output)
+    await waitFor(() => expect(screen.getAllByRole('textbox')[1]).toHaveValue('C:/pages'))
 
+    const startButton = screen.getByRole('button', { name: 'Start' })
+    expect(startButton).toBeEnabled()
+    fireEvent.click(startButton)
     await waitFor(() =>
-      expect(add).toHaveBeenCalledWith(expect.objectContaining({ type: 'error' })),
+      expect(start).toHaveBeenCalledWith('C:/pages', 'C:/pages', 'en', null, expect.anything()),
     )
-    expect(screen.getAllByRole('textbox')[1]).toHaveValue('')
-    expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled()
   })
 
   it('counts the run’s page stages instead of showing its lines', async () => {

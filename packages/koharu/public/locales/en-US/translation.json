@@ -46,9 +46,8 @@
     "model": "Model",
     "modelAuto": "Auto",
     "noneSelected": "None selected",
-    "output": "Output project",
+    "output": "Output folder",
     "progress": "{{done}}/{{total}} steps",
-    "sameFolder": "The input and output folders must be different.",
     "start": "Start",
     "starting": "Starting…",
     "title": "Batch translate a folder"

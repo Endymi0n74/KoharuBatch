@@ -1,14 +1,159 @@
+> État actuel (3/12/2026, version locale 0.103.2) : exe `dd1407a7…`, sidecar `c85fb2f8…`, zip portable `02ca81d6…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris (section en tête). Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
+
+Validation du paquet 0.103.2 par sa commande de dialogue (3/12/2026)
+====================================================================
+Objectif : prouver sur le paquet lui-même, pas sur un binaire de debug, que le modèle choisi dans le dialogue arrive au moteur et que 20 pages hétérogènes tiennent sous 5 minutes. Détail et tableau par page : `docs/proof/batch-0.103.2/RESULTS.md`.
+
+Méthode : le paquet est lancé depuis son dossier avec `KOHARU_REMOTE_DEBUGGING_PORT=9333` (opt-in du build release) ; `run-dialog.ts` (Bun, CDP) exécute `window.__TAURI_INTERNALS__.invoke("start_batch", {input, output, lang, translator, onProgress: "__CHANNEL__:<id>"})`, la commande et le canal de progression du dialogue. Aucune souris ni clavier réels.
+
+Mesuré :
+- Auto, 20 pages synthétiques : `machine NVIDIA GeForce RTX 3070`, `budget 6.4 GiB of the 8.0 GiB card`, `translator koharu/hy-mt2-7b:Q4_K_M at 6.2 GiB; koharu/index-translate-9b:Q4_K_M is 7.3 GiB and doesn't fit` ; `20 pages in 134.8s` (135,9 s pour l’invoke), 20 PNG `p01.png`…`p20.png`, noms et dimensions des sources respectés (`p02.jpg` → `p02.png`).
+- Choix explicite `koharu/index-translate-9b:Q4_K_M`, 3 pages : `translator koharu/index-translate-9b:Q4_K_M`, `3 pages in 106.7s`, 3 PNG. Ce modèle raisonne (~25–35 s/page) et reste hors budget Auto.
+- Pages : 900×1300 à 1600×2400, 0 à 20 bulles, couleur et N&B, une page blanche (`generate-pages.ps1`) ; traduction par page 0,0 s (blanche) à 16,1 s (p20, la plus chargée), 18,1 s pour la première (chargement du modèle), 13,8 s d’étapes d’image pour les 20.
+- Export, trois lots de plus sur le même paquet : destination distincte `distinct-out` (20 pages, 256,4 s à froid puis 125,1 s, 20 PNG, sources à 20 fichiers et 20 hashs inchangés) ; arborescence `tree-in` (`cover.png`, `ch1/001.png`, `ch1/002.jpg`, `ch2/001.png`, `ch2/002.jpg`) → `tree-out` reflète `cover.png`, `ch1/001.png`, `ch1/002.png`, `ch2/001.png`, `ch2/002.png`, sans écrasement (hashs deux à deux différents), 60,3 s ; même dossier `same-folder` → `001-translated.png`, `002.png`, `003-translated.png`, scans intacts, 38,9 s.
+- App et sidecar reconstruits ensemble (`bun run build`, `BUILD_EXIT=0`) : exe `dd1407a7…` (`koharu 0.103.2`), sidecar `c85fb2f8…`, zip `02ca81d6…` ; `dist/SHA256SUMS` couvre les 236 fichiers du dossier et le zip (237 entrées, hors lui-même), `sha256sum -c` passe, exe et sidecar extraits du zip identiques à ceux du dossier.
+- Paquet 0.103.2 installé dans `D:\Codex\KoharuBatch` (aucun fichier du paquet manquant ; binaires précédents, `19c5b8e7…` et `24168271…`, sauvegardés dans `_backup-2026-12-03-pre-0.103.2/` avec `SHA256SUMS-backup.txt`). L’app installée démarre depuis ce dossier (fenêtre `KoharuBatch`, CDP à l’écoute) et un lot Auto de 5 pages piloté par `start_batch` y écrit ses 5 PNG miroir en 29,0 s (`docs/proof/batch-0.103.2/installed-app-out`) ; app fermée, aucun processus restant. Parcours souris refait par le vrai dialogue de l’app installée (`Fichier` → `Batch translate folder`, deux sélecteurs natifs remplis par message de fenêtre, `Démarrer` cliqué) : `tree-in` → `dialog-app-out`, 5 PNG miroir, dialogue fermé en 25 s ; captures `dialog-picked.png` et `dialog-done.png`, conducteur `drive-ui.ts`.
+- Lot de 20 pages par ce même dialogue (3/12) : `dialog20/tree-in` (20 pages, 5 sous-dossiers, PNG+JPG, « 002 scan.jpg », « hors série/épilogue.png ») → `dialog20/out-different`, `Démarrer` cliqué → dialogue fermé en **71,67 s**, 20 PNG miroir ; mêmes 20 pages vers `tree-in` : **72,07 s**, 15 `-translated.png` + 5 `.png`, sources inchangées. `Auto` = `koharu/hy-mt2-7b:Q4_K_M` (6,2 GiB), annoncé par le run. Preuves, captures et checklist « à valider » dans `docs/proof/batch-0.103.2` (`CHECKLIST.md`).
+- Restes d’anciennes installations supprimés de `D:\Codex\KoharuBatch` (`bootstrap.exe`, `bootstrapc.exe`, `uninstall.exe`, `koharu/` et `test_output*`, ~13 Go) ; `koharu/projects/manga.khr` (+ wal) conservé dans `_backup-2026-12-03-pre-0.103.2/projects/` avec ses hashs. 236/236 fichiers du paquet toujours présents, exe `dd1407a7…` et sidecar `c85fb2f8…` inchangés, app relancée depuis ce dossier (fenêtre `KoharuBatch`, CDP prêt en 2 s).
+- Délégation prouvée sur le paquet : sidecar renommé, `start_batch` échoue avec « koharu-batch.exe was not found » ; restauré, le lot rend le miroir d’arborescence. Sur l’app reconstruite : `tree-in` → `tree-out-app` (5 pages, 24,1 s, hashs deux à deux différents), même dossier (3 pages, 22,7 s), Auto 20 pages (86,3 s, 20 PNG) ; 28/28 sources inchangées.
+
+Corrigé : le choix explicite Index 9B chargeait puis faisait échouer tout le lot (`the model couldn’t describe the chapter: … the answer reached the model’s token limit`). Le dossier de chapitre est facultatif : `translate/mod.rs` journalise l’échec et traduit sans dossier. Le lot 9B finit ; les 20 pages Auto ont été remesurées après ce correctif.
+
+Corrigé aussi : un dossier d’entrée ne livrait que ses images de premier niveau, donc un sous-dossier perdait ses pages sans erreur. `source.rs` parcourt l’arborescence (`Page.relative`), `export.rs` la reproduit sous la destination et `run.rs` crée les dossiers parents ; les archives restent aplaties. 23 tests, clippy 0.
+
+Non exercé : pages synthétiques et non des scans ; une seule machine ; le dialogue n’a pas été cliqué (sa commande a été appelée) ; l’exe de l’app n’a pas été reconstruit, donc la traduction lancée depuis l’éditeur garde l’ancien comportement de dossier ; seuls `p01` et `p20` du rendu français ont été relus.
+
+Lot repris de zéro, modèle choisi selon la machine (3/12/2026)
+=============================================================
+Objectif : reprendre le fonctionnement du lot, choisir le modèle de traduction selon les capacités de la machine, tenir 20 pages en moins de 5 minutes, et exporter les images traduites dans le dossier source ou dans un autre.
+
+Changements :
+- `koharu-batch` est réécrit autour de quatre modules : `machine` (sonde la carte, choisit le modèle), `source` (dossier, image ou `.cbz`, avec le nom de chaque page), `export` (un PNG par page sous le nom de sa source), `run` (orchestration). `preset.rs` disparaît : il budgétait 8 GiB sans interroger la carte.
+- `auto`, devenu le défaut, demande au runtime sa carte, lit sa mémoire, et prend le meilleur modèle de traduction du catalogue dont le pic estimé tient dans 80 % de la carte. Ces 20 % gardent de la place au contexte et aux trois modèles d’image, qui restent chargés pendant tout le chapitre ; un modèle chargé à ras bord reçoit un contexte réduit et ralentit les pages. `--vram-budget` remplace ce budget ; `koharu-batch models` liste chaque candidat, son estimation et s’il tient.
+- Les faits viennent du catalogue : `koharu-llm` expose `catalog_models` et `weights_bytes` (taille réelle du fichier une fois téléchargé), `koharu-runtime` expose `Repository::local_path`. L’ordre de préférence (Index-Translate 35B-A3B, 9B, Hy-MT2 7B, Index 2B, Hy-MT2 1.8B) vit dans `machine.rs`.
+- Un chapitre exécute d’abord ses étapes d’image (détection, OCR, nettoyage), puis sa traduction, en deux runs du pipeline. Mesure : une traduction de page prend 1 s seule et 15 s quand les étapes d’image d’un chapitre tournent en même temps sur la même carte ; les 20 pages passaient ainsi de ~10 min à 36–41 s. Effet secondaire : le dossier du chapitre est appris une fois toutes les pages reconnues.
+- `export` garde le nom de la source (`001.jpg` → `001.png`). Dans le dossier source, une page dont le PNG écraserait sa source devient `001-translated.png` ; rien d’autre n’est modifié.
+- L’interface transmet enfin `--translator` (le choix du dialogue était ignoré) ; sans choix, `auto`.
+- Version 0.103.2 : `Cargo.toml`, `Cargo.lock`, `.github/release-please/manifest.json`.
+
+Mesuré (RTX 3070 8 GiB, Windows, store existant) :
+- `koharu-batch models` : carte 8.0 GiB, budget 6.4 GiB (80 %) ; Index 9B estimé 7.3 GiB (non), Hy-MT2 7B 6.2 GiB (oui), auto = `koharu/hy-mt2-7b:Q4_K_M`.
+- 20 pages 1200×1700 (20 copies de `docs/proof/ui-0.103.1/page_test.png`, 3 bulles) avec le sidecar du paquet 0.103.2 : 80 étapes, 20 PNG `001.png`…`020.png`, `20 pages in 41.1s`, processus 44 s. Même lot au build précédent : 36.1 s / 39 s.
+- Dossier source = dossier de sortie, 2 pages (`001.png`, `002.jpg`) : `001-translated.png` et `002.png` écrits, SHA-256 des deux sources inchangés.
+- Budget 1024 MiB : refus avant lecture, « the smallest, Hy-MT2 1.8B, is estimated at 2.9 GiB… », code 1.
+- Contrôles : `cargo test -p koharu-batch` 20/20 ; `cargo clippy -p koharu-batch --all-targets -- -D warnings` 0 ; `cargo fmt -p koharu-batch --check` 0 ; `bun run build` `BUILD_EXIT=0` (4 min 25 s).
+- Paquet de cette passe (hashs remplacés depuis par ceux de la section en tête) : `dist/KoharuBatch-0.103.2-port103-windows-x64-portable/` (596 Mo, `LISEZ-MOI.txt`, locales), zip `KoharuBatch-0.103.2-port103-windows-x64-portable.zip`, `dist/SHA256SUMS` ; exe `bac7016e47e45bd0f69b506d21fa9caec4303fc349e6e04fa3533e81321e4755`, sidecar `8dbb65215eeea9a1a036ef4fdf0add03a43ba704664e1827e10a109dec841c47`, zip `78537775476b08a9fe06f285048f89c787c6de70e7bba5eb6f9c95f60d5db740`. Les deux binaires répondent `0.103.2`.
+- Démarrage du paquet : fenêtre `KoharuBatch`, MCP à l’écoute sur 7878, fermeture propre, aucun processus restant.
+
+Non exercé :
+- Le dialogue du lot n’a pas été cliqué sur ce build ; le passage de `--translator` est compilé et le paquet démarre, mais le parcours source → sortie → `Start` n’a pas été rejoué. Le sélecteur de dossier natif n’a pas été piloté.
+- Autres cartes (CUDA/ROCm/MPS), traducteurs hébergés, entrée `.cbz`.
+- Les 20 pages mesurées sont 20 copies d’une page de test à 3 bulles ; un chapitre réel porte plus de texte par page.
+
+Version locale 0.103.1 (2/12/2026)
+==================================
+Objectif : aligner les fichiers de version locaux sur la dernière version réellement portée, puis reconstruire et vérifier le paquet avant de le déclarer prêt.
+
+Décision : la branche `port/upstream-0.103` reprend les correctifs amont jusqu’à **0.103.1**. La release amont plus récente `0.104.0` n’est pas portée dans ce fork ; afficher `0.104.0` serait donc faux. La version locale passe de `0.93.0` à `0.103.1`.
+
+Changements :
+- `Cargo.toml` : version de l’espace de travail `0.93.0` → `0.103.1` ; `Cargo.lock` régénéré avec les paquets `koharu*` en `0.103.1`.
+- `.github/release-please/manifest.json` : `0.93.0` → `0.103.1`.
+- `dist/KoharuBatch-0.103.1-port103-windows-x64-portable/` et son `.zip` remplacent le paquet `0.93.0-port103` ; `LISEZ-MOI.txt` et `dist/SHA256SUMS` alignés.
+- Aucun changement fonctionnel de code dans cette passe.
+
+Build : `bun run build` (`cargo tauri build --no-bundle`) avec `$HOME/.cargo/bin` dans le `PATH`, `BUILD_EXIT=0` en 3 min 00 s. Nouvel exe `koharu.exe` 125 975 552 octets, SHA-256 `19c5b8e754dca22be9ef8be72231d977412014b51459c4e2f1e61c1b9ec8f7de` ; sidecar `koharu-batch.exe` 67 518 976 octets, SHA-256 `acffc08f28d524f7420cdcb1e759eea9f3c855ebe20525d78e170b0ff71a8a2c`. Les deux binaires installés dans `D:\Codex\KoharuBatch` ont ces hashs ; les versions `0.93.0` sont sauvegardées en `*.bak-20261202-1319`.
+
+Vérifié :
+- Nouvel exe lancé sans variable : fenêtre `KoharuBatch`, MCP `initialize` → `koharu 0.103.1`, aucun port CDP 9222.
+- `koharu-batch.exe --version` → `koharu-batch 0.103.1`.
+- Lot CLI `0.103.1` sur `.tmp-validation/version-0.103.1` avec `page_test.png` : `RUN_EXIT=0`, 4 étapes, `image1.png` 1200×1700 et `project.khr` écrits, `page_test.png` inchangé (`d9c04796…`), rapport 3 blocs traduits / 0 non.
+- Tests : `vitest` 38/38, `cargo test -p koharu-batch` 13/13, `cargo fmt --check` OK.
+- Paquet portable : `KoharuBatch-0.103.1-port103-windows-x64-portable.zip`, SHA-256 `76289f85413e4399d64caea64fa9f990571e0743b6665d7a7aefcc87b344289e`.
+
+Parcours UI natif 0.103.1 validé :
+- Application installée lancée sans variable, dialogue `Batch translate a folder`, puis sélecteur Windows `Sélectionner un dossier` pour la source et la sortie. Le dossier de test `v103` a été sélectionné dans la vue native et validé par le bouton natif `Sélectionner un dossier` ; les deux champs affichent `C:\Users\endymion\Documents\v103` et `Start` est actif (`docs/proof/ui-0.103.1/dialog-both-folders.png`).
+- `Start` cliqué dans l’interface : le processus `koharu-batch` a tourné, puis le projet s’est ouvert avec `3 / 3` et le rendu visible (`docs/proof/ui-0.103.1/translated-window.png`).
+- Sorties : `image1.png` 1200×1700 (SHA-256 `0df5b1a547cd2d25c59bc0e4d17d16cf306d95cd91830e696e4069a16cd986a9`), `project.khr` (SHA-256 `0d281cbe2bcfe4d59d267261c03d0cf93b22750a7e8f95a3b4390123835fc420`), source `page_test.png` inchangée (`d9c04796d9d41fbce9549d5a6a57adbc9fd52ad93577d4ee0eb8b8a29589c83d`) ; rapport `3 blocs traduits / 0 non` dans `docs/proof/ui-0.103.1/report.json`.
+- Cause du blocage précédent : remplir le champ `Dossier :` (contrôle Edit 1152) par messages ne validait pas la navigation ; le bouton natif rendait `Documents`. `SendInput` n’atteignait pas le champ sans focus réel. La solution fiable a été de sélectionner l’élément `v103` dans la vue native via UI Automation, puis d’actionner le bouton natif. Aucun code de l’application n’a été modifié. Détail : `docs/proof/ui-0.103.1/PROOF.md`.
+- Emplacement des preuves : `docs/proof/ui-0.103.1/`, non ignoré par git (`git check-ignore` ne retourne aucun chemin). Le harnais `docs/proof/ui-0.103.1/harness/` résout `$ProofRoot` depuis `$PSScriptRoot` et y écrit par défaut les captures.
+
+Lot même dossier et rendus `image` (2/12/2026)
+==============================================
+Objectif : permettre de choisir le même dossier en entrée et en sortie du lot, sans écraser les pages sources, puis vérifier ce comportement sur le build installé.
+
+Changement :
+- `BatchDialog` n’impose plus deux dossiers distincts : les deux champs peuvent porter le même chemin et `Start` reste actif.
+- `koharu-batch` écrit les rendus `image1.png`, `image2.png`, … au lieu de `page1.png`, … ; tests, docs et locales mis à jour, clé `sameFolder` retirée.
+- `crates/koharu-batch/src/run.rs` documente le préfixe `image` pour le cas même dossier.
+
+Build installé : `koharu.exe` 125 969 408 octets, SHA-256 `9b496f957ba0b609d82cf614b7a4a74edac40ee6b1983d09a376d90f74424c18` ; `koharu-batch.exe` 67 519 488 octets, SHA-256 `144537c1cbef16eb43b30ebb3867d4a79453c14800ca5c5f7cffe0520ab97e9b`. Les versions précédentes sont sauvegardées en `koharu.exe.bak-20261202-1240` (`d5fb…`) et `koharu-batch.exe.bak-20261202-1240` (`2cee…`).
+
+Vérifié :
+- CLI release, dossier `.tmp-validation/same-folder` utilisé à la fois en `--input` et `--output` : `source.png` garde son SHA-256 `d9c04796…`, `image1.png` (1200×1700) et `project.khr` sont écrits, 4 étapes, `BATCH_RUN_EXIT=0`.
+- Application installée lancée **sans variable** : le vrai sélecteur Windows a été ouvert pour chaque champ, le chemin `.tmp-validation/native-same-folder` saisi dans le champ natif `Dossier :` puis validé par le bouton natif `Sélectionner un dossier`. Les deux champs affichent le même chemin et `Start` est actif.
+- Le bouton `Start` de l’interface a lancé le batch ; le processus `koharu-batch` a tourné puis s’est terminé ; le projet s’est ouvert avec `3 / 3` et les textes français visibles. `source.png` garde `d9c04796…`, `image1.png` (1200×1700) et `project.khr` sont écrits dans le même dossier ; le rapport donne 3 blocs traduits et 0 non traduit.
+- Preuves système : `.tmp-validation/native-same-folder-active.png` (même chemin, bouton actif), `native-running.png` (`Starting…`), `native-translated-window.png` (fenêtre native avec la page traduite), `native-folder-dialog.png` et `native-output-dialog.png` (sélecteurs natifs), `native-same-folder-image1.png`, `native-same-folder-report.json`, `native-same-folder-hashes.txt`.
+- Contrôles : `vitest` 38/38, `cargo test -p koharu-batch` 13/13, `cargo fmt --check`, `oxfmt --check`, locales JSON valides.
+- Les clics sur l’interface ont été adressés à la fenêtre par messages Windows parce que le curseur global n’est pas déplaçable dans cette session ; le dialogue natif, son champ `Dossier :`, son bouton `Sélectionner un dossier` et le bouton `Start` sont réels. Aucune injection dans l’état React.
+- `dist` local : `koharu.exe` `9b496…`, `koharu-batch.exe` `1445…`, zip `KoharuBatch-0.93.0-port103-windows-x64-portable.zip` SHA-256 `5f4dded7ab00802036d50237517cb35420d4dcf7842050b977db6ea0791cecae` ; `dist/SHA256SUMS` mis à jour.
+
+Après le test : instance arrêtée, dossier de test supprimé, relance par le raccourci **sans** variable : PID 31824, page Projects vide (`native-normal-projects.png`), MCP 7878, aucun port 9222/3000/4000, variable absente des environnements User et Machine.
+
+Exe final installé : preuve GUI par opt-in (2/12/2026)
+=====================================================
+Objectif : prouver la traduction depuis l'interface d'un exe release installé, pas sur un build temporaire. L'exe `c9611a84…` ne pouvait pas être piloté (CDP désactivé en release) ; sur accord explicite, le flag `KOHARU_REMOTE_DEBUGGING_PORT` a été ajouté, le build release reconstruit et installé.
+
+Build installé : `koharu.exe` 125 969 408 octets, SHA-256 `d5fb6b5f1bc06b9d586acc85028d308b57e90601228bcad22112bf2958cba747`, reconstruit par `bun run build` (`cargo tauri build --no-bundle`) avec le flag opt-in. L'exe précédent (`c9611a84…`) est sauvegardé en `koharu.exe.bak-20261202-120754` ; la sauvegarde d'origine `fcf5cab1…` reste intacte.
+
+Vérifié :
+- Lancement de test par le raccourci, avec `KOHARU_REMOTE_DEBUGGING_PORT=9222` seulement pour cette instance : CDP sur 127.0.0.1:9222, page `http://tauri.localhost/`, MCP sur 7878.
+- Projet `projects/Proof.khr` (page 1200×1700, 0/3) ouvert dans la fenêtre par `open_project_path` via CDP ; l'interface affiche `0 / 3` puis `3 / 3`.
+- Pipeline `translate` lancé via MCP : `ended`/`done`, 3/3 ; textes relus par `get_page` : « Aujourd'hui, le temps est magnifique. », « Bonjour ! », « Le lendemain matin, la ville était silencieuse. » (`.tmp-validation/final-release-texts.json`).
+- Preuves visuelles : `.tmp-validation/final-release-window.png` (fenêtre native, page traduite et calques), `final-release-view.png` (rendu de la page), `final-release-ui.png` (capture CDP).
+- MCP 127.0.0.1:7878 : `initialize` → `koharu 0.93.0` ; `tools/list` → `get_project`, `get_page`, `get_layer`, `edit`, `run`, `wait`, `stop`, `view_page`.
+- Traduction exécutée par le sidecar du paquet installé, `D:\Codex\KoharuBatch\koharu-batch.exe` (même version/dist) : copie de `Proof.khr` dans `.tmp-validation/final-proof/`, `run --overwrite --output … --stages translate --target fr-FR --deterministic` ; `texts=3`, `outcome=done`, `EXIT=0` (`.tmp-validation/final-exe-sidecar.log`).
+- Sortie relue depuis le projet : `report --project …` → 3 blocs traduits, 0 non ; « Il fait beau aujourd'hui, n'est-ce pas ? », « Bonjour ! », « Le lendemain matin, la ville était silencieuse. » (`final-exe-report.json`) ; page rendue `.tmp-validation/final-exe-page1.png` avec ces textes.
+
+Le pilotage a été rendu possible sans affaiblir le lancement normal :
+- `crates/koharu-desktop/src/lib.rs` lit `KOHARU_REMOTE_DEBUGGING_PORT` uniquement dans le build release et n'active CDP que si la variable est présente, sur le profil `cef-debug` ; variable absente, le comportement release d'origine est conservé.
+- `crates/koharu/src/main.rs` garde `struct Cli {}` : aucun argument n'est accepté, la variable d'environnement est le seul canal.
+- Le build de test précédent avec `debug_assertions` n'est pas utilisé ; la preuve ci-dessus est celle de l'exe installé `d5fb6b5f…`.
+
+Limite de la preuve : l'ouverture du projet a été faite par la commande `open_project_path` via CDP, pas par un clic dans la liste ; le pipeline a été lancé par MCP, pas par le bouton « Lancer ». Ces canaux passent par le même backend et la même session que l'interface, et la fenêtre montre le résultat 3/3 ; un clic humain n'a pas été rejoué.
+
+Après la preuve : l'instance de test a été arrêtée, `projects/Proof.khr` supprimé (`projects/` vide), puis l'app relancée une fois par le raccourci **sans** variable : page Projects (`No projects yet`, `.tmp-validation/final-clean-ui.png`), MCP 7878, aucun port 9222. Aucune variable n'est persistée ; le flag opt-in ne s'active que si on le passe explicitement.
+
+Installation finale : `koharu.exe` = `d5fb6b5f…` (125 969 408 octets) ; `koharu.exe.bak-20261202-120754` = `c9611a84…` (ancien exe final) ; `koharu.exe.bak-20261202-111226` = `fcf5cab1…` (sauvegarde d'origine) intacte. Aucun serveur de dev ; seul 7878 écoute. Le dossier `dist/` a été mis à jour localement (exe portable et zip port103, SHA-256 `2ff4eb4c5993600d6a4640df190ed2fb0127873df00f228598d9db5085c9024a`), sans livraison git.
+
 Version de validation 0.103 (2/12/2026)
 =======================================
 Construite depuis `port/upstream-0.103` (35 commits d'avance sur `main`), version affichée inchangée : 0.93.0.
 
-Vérifié :
-- `bun run --filter @koharu/app build`, `bun run sidecar`, `cargo build --release -p koharu` : 0.
-- `koharu-batch.exe --version` : `koharu-batch 0.93.0`.
-- Démarrage contrôlé du paquet : fenêtre « KoharuBatch », Responding=True, fermée proprement.
-- Paquet `dist/KoharuBatch-0.93.0-port103-windows-x64-portable` et son `.zip` ; SHA-256 dans `dist/SHA256SUMS`.
+Correctif de paquet : l'exe livré le 2/12 à 10:15 avait été compilé par `cargo build --release`, qui laisse Tauri en mode dev et charge `http://localhost:3000` (`ERR_CONNECTION_REFUSED`). Reconstruit par `bun run build` (`cargo tauri build --no-bundle`) : interface embarquée, `koharu.exe` 125 893 120 octets, SHA-256 `c9611a84a1d2f58fd31f903548f8833d51e308dea3056d600381ea9cbca52f87`. Le zip et `dist/SHA256SUMS` ont été refaits. Remplacé le 2/12 à 12:07 par le build opt-in `d5fb6b5f1bc06b9d586acc85028d308b57e90601228bcad22112bf2958cba747` (125 969 408 octets, voir la section en tête) ; l'exe `c9611a84…` est conservé en sauvegarde.
 
-Non exercé : traduction réelle, chemins GPU, lot complet ; à valider dans l'application.
+Vérifié :
+- Démarrage depuis le dossier dist, sans argument : fenêtre « KoharuBatch », Responding=True, page Projects affichée, MCP à l'écoute sur 127.0.0.1:7878.
+- Chemin principal, sidecar du paquet dist avec `KOHARU_STORE=D:/Codex/koharu/store` : page de test 1200×1700 → détection, OCR (3 crops), nettoyage, traduction fr-FR des 3 textes, `BATCH_EXIT=0` ; sortie `page1.png` lisible (« Bonjour ! », « Il fait beau aujourd'hui, n'est-ce pas ? », « Le lendemain matin… »).
+- Rendu > 4096 px : page 5200×2300 traitée et rendue en 5200×2300 ; ouverte dans l'éditeur et affichée à 10 %.
+- UI (build debug, CDP 4000, Next 3000) : projet ouvert par `open_project_path`, canvas rendu, 3/3 traduits ; sélection d'une bulle puis `Delete` retire la bulle et son texte en une fois (3→2 blocs), sans erreur ; `Ctrl+Z` restaure (3 blocs).
+- Zip `dist/KoharuBatch-0.93.0-port103-windows-x64-portable.zip` : SHA-256 `a495f59697ff2cfaf252986b07ffe02f9ca2ebdaa12b4c9958747ffc9aa38949`.
+
+Non exercé : `Ctrl+X` au caret (la saisie du canvas passe par la couche native CEF, hors de portée de CDP sans input OS), chemins GPU autres que CUDA, lot complet.
+
+Installation `D:\Codex\KoharuBatch` (2/12/2026)
+---------------------------------------------
+L'exe utilisé par les raccourcis portait l'ancien build défectueux (erreur `localhost`). Sauvegardé en `D:\Codex\KoharuBatch\koharu.exe.bak-20261202-111226` (108 601 344 octets, SHA-256 `fcf5cab1efc6cb1041f1744d693fb0e37ebc41f5f2eb44f55ed8f11ddb7d9c0c`), puis remplacé par l'exe corrigé du paquet dist : 125 893 120 octets, SHA-256 `c9611a84a1d2f58fd31f903548f8833d51e308dea3056d600381ea9cbca52f87`. Remplacé le 2/12 à 12:07 par le build opt-in `d5fb6b5f1bc06b9d586acc85028d308b57e90601228bcad22112bf2958cba747` (125 969 408 octets), après sauvegarde de l'exe `c9611a84…` en `koharu.exe.bak-20261202-120754`.
+
+Raccourcis Bureau et Menu Démarrer relus : cible `D:\Codex\KoharuBatch\koharu.exe`, dossier de travail `D:\Codex\KoharuBatch`, aucun argument. Un lien de dossier `D:\Codex\KoharuBatch\store` pointe vers `D:\Codex\koharu\store`, pour que les modèles se résolvent sans variable d'environnement.
+
+Vérifié :
+- Lancement par le raccourci, tous serveurs de dev arrêtés (rien n'écoute sur 3000 ni 4000) : page Projects affichée, aucune erreur `localhost`/`ERR_CONNECTION_REFUSED` ; MCP `initialize` et `tools/list` répondent sur 127.0.0.1:7878 (serveur `koharu 0.93.0`).
+- Chemin principal dans l'instance installée : l'ancienne preuve GUI utilisait un build release temporaire `debug_assertions` (CDP 4000) et le projet `projects/Validation.khr` ; elle est remplacée par la preuve sur l'exe installé `d5fb6b5f…` décrite en tête (« Exe final installé »), avec le flag opt-in. L'exe `c9611a84…` est conservé en `koharu.exe.bak-20261202-120754`.
+- Preuves dans `.tmp-validation/` : `installed-open.png`, `installed-translated.png`, `installed-view-0.png`, `installed-translated.khr`, `installed-final-clean.png`, journaux de build et de run.
+- Aucun autre fichier de l'installation modifié : DLL, paks, locales, `koharu-batch.exe`, `uninstall.exe` et `LISEZ-MOI.txt` gardent leurs dates antérieures.
+
+Non exercé : `Ctrl+X` au caret (saisie canvas native hors de portée de CDP sans input OS), GPU autres que CUDA, lot multi-pages.
 
 Portage amont 0.103 (2/12/2026)
 ================================

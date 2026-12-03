@@ -1,0 +1,71 @@
+{
+  "requested": "koharu/index-translate-9b:Q4_K_M",
+  "done": true,
+  "ok": true,
+  "lines": [
+    {
+      "at": 230,
+      "line": "translator koharu/index-translate-9b:Q4_K_M"
+    },
+    {
+      "at": 242,
+      "line": "12 page stages to run"
+    },
+    {
+      "at": 1826,
+      "line": "detect done on 01a23acb-7bce-72c7-9ea1-30397327ee18"
+    },
+    {
+      "at": 2216,
+      "line": "detect done on 01a23acb-7bcf-7509-88aa-a5442786f027"
+    },
+    {
+      "at": 2663,
+      "line": "recognize done on 01a23acb-7bce-72c7-9ea1-30397327ee18"
+    },
+    {
+      "at": 2666,
+      "line": "inpaint done on 01a23acb-7bce-72c7-9ea1-30397327ee18"
+    },
+    {
+      "at": 3028,
+      "line": "detect done on 01a23acb-7bcf-7509-88aa-a5452839532b"
+    },
+    {
+      "at": 3225,
+      "line": "recognize done on 01a23acb-7bcf-7509-88aa-a5442786f027"
+    },
+    {
+      "at": 3772,
+      "line": "inpaint done on 01a23acb-7bcf-7509-88aa-a5442786f027"
+    },
+    {
+      "at": 3974,
+      "line": "recognize done on 01a23acb-7bcf-7509-88aa-a5452839532b"
+    },
+    {
+      "at": 3981,
+      "line": "inpaint done on 01a23acb-7bcf-7509-88aa-a5452839532b"
+    },
+    {
+      "at": 35785,
+      "line": "translate done on 01a23acb-7bce-72c7-9ea1-30397327ee18"
+    },
+    {
+      "at": 40156,
+      "line": "translate done on 01a23acb-7bcf-7509-88aa-a5442786f027"
+    },
+    {
+      "at": 45460,
+      "line": "translate done on 01a23acb-7bcf-7509-88aa-a5452839532b"
+    },
+    {
+      "at": 46184,
+      "line": "3 pages in 46.0s; images at D:/Codex/koharu/docs/proof/batch-0.103.2/explicit-app-out"
+    }
+  ],
+  "started": 1796282743518,
+  "ms": 47192,
+  "result": "D:/Codex/koharu/docs/proof/batch-0.103.2/explicit-app-out",
+  "error": null
+}

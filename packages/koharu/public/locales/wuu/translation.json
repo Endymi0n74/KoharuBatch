@@ -46,9 +46,8 @@
     "model": "模型",
     "modelAuto": "自动",
     "noneSelected": "呒没选",
-    "output": "输出项目",
+    "output": "输出文件夹",
     "progress": "{{done}}/{{total}} 步",
-    "sameFolder": "输入文件夹搭输出文件夹要勿一样。",
     "start": "开始",
     "starting": "来勒开始…",
     "title": "批量翻译文件夹"

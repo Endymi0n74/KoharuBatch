@@ -949,7 +949,7 @@ undo: () => runner("undo", (options) => invoke<null>("undo", {  }, options)),
 redo: () => runner("redo", (options) => invoke<null>("redo", {  }, options)),
 /** Goes to the project as it was after `step` steps, as a click in Photoshop's History panel does; 0 is the project as it opened. */
 goTo: (step: number) => runner("go_to", (options) => invoke<null>("go_to", { step }, options)),
-/** The page as it renders, `HEIGHT` pixels tall, as WebP. */
+/** The page as it renders, `HEIGHT` pixels tall, as WebP: drawn twice as large and shrunk, as masks' edges are jagged drawn at that size. */
 getPageThumbnail: (page: PageId) => runner("get_page_thumbnail", (options) => invoke<ArrayBuffer>("get_page_thumbnail", { page }, options)),
 /** Runs `stages` on `target`; each run's events go out as `pipeline`. */
 runPipeline: (target: Target, stages: Stage[]) => runner("run_pipeline", (options) => invoke<RunId>("run_pipeline", { target, stages }, options)),
@@ -990,7 +990,7 @@ openFolder: () => runner("open_folder", (options) => invoke<string | null>("open
 pickBatchFolder: () => runner("pick_batch_folder", (options) => invoke<string | null>("pick_batch_folder", {  }, options)),
 /** Folder picker for the output a batch writes translated images to. */
 pickBatchOutput: () => runner("pick_batch_output", (options) => invoke<string | null>("pick_batch_output", {  }, options)),
-/** Translates a folder with `koharu-batch` as a child process. Blocks until the child exits, then reports the project file it wrote, or a failure; `on_progress` hears each line the run prints, so a long chapter says where it is. */
+/** Translates a folder with `koharu-batch` as a child process. Blocks until the child exits, then reports the output folder, or a failure; `on_progress` hears each line the run prints, so a long chapter says where it is. */
 startBatch: (input: string, output: string, lang: string, translator: string | null, onProgress: Channel<string>) => runner("start_batch", (options) => invoke<string>("start_batch", { input, output, lang, translator, onProgress }, options)),
 /** Open a project by its `.khr` file path. Bypasses the library's name-based lookup, so the app can open a project created by `koharu-batch` outside the projects folder. */
 openProjectPath: (path: string) => runner("open_project_path", (options) => invoke<null>("open_project_path", { path }, options)),

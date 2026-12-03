@@ -46,9 +46,8 @@
     "model": "Modelo",
     "modelAuto": "Auto",
     "noneSelected": "Nenhuma",
-    "output": "Projeto de saída",
+    "output": "Pasta de saída",
     "progress": "{{done}}/{{total}} etapas",
-    "sameFolder": "As pastas de entrada e saída devem ser diferentes.",
     "start": "Iniciar",
     "starting": "Iniciando…",
     "title": "Traduzir pasta em lote"

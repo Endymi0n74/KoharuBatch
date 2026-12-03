@@ -76,3 +76,6 @@ llama-common.dll
 llama.dll
 mtmd.dll
 release.html
+
+# Batch proof page sets and generated exports (regenerated locally)
+docs/proof/batch-0.103.2/*/

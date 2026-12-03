@@ -1,0 +1,79 @@
+{
+  "requested": "auto",
+  "done": true,
+  "ok": true,
+  "lines": [
+    {
+      "at": 511,
+      "line": "machine NVIDIA GeForce RTX 3070"
+    },
+    {
+      "at": 511,
+      "line": "budget 6.4 GiB of the 8.0 GiB card"
+    },
+    {
+      "at": 511,
+      "line": "translator koharu/hy-mt2-7b:Q4_K_M at 6.2 GiB; koharu/index-translate-9b:Q4_K_M is 7.3 GiB and doesn't fit"
+    },
+    {
+      "at": 522,
+      "line": "12 page stages to run"
+    },
+    {
+      "at": 1560,
+      "line": "detect done on 01a23abc-23c5-7125-8265-adb06903ea45"
+    },
+    {
+      "at": 1956,
+      "line": "detect done on 01a23abc-23c5-7125-8265-adb1dcb4c503"
+    },
+    {
+      "at": 2312,
+      "line": "recognize done on 01a23abc-23c5-7125-8265-adb06903ea45"
+    },
+    {
+      "at": 2316,
+      "line": "inpaint done on 01a23abc-23c5-7125-8265-adb06903ea45"
+    },
+    {
+      "at": 2692,
+      "line": "detect done on 01a23abc-23c5-7125-8265-adb267d9f210"
+    },
+    {
+      "at": 2865,
+      "line": "recognize done on 01a23abc-23c5-7125-8265-adb1dcb4c503"
+    },
+    {
+      "at": 3422,
+      "line": "inpaint done on 01a23abc-23c5-7125-8265-adb1dcb4c503"
+    },
+    {
+      "at": 3586,
+      "line": "recognize done on 01a23abc-23c5-7125-8265-adb267d9f210"
+    },
+    {
+      "at": 3590,
+      "line": "inpaint done on 01a23abc-23c5-7125-8265-adb267d9f210"
+    },
+    {
+      "at": 23205,
+      "line": "translate done on 01a23abc-23c5-7125-8265-adb06903ea45"
+    },
+    {
+      "at": 34683,
+      "line": "translate done on 01a23abc-23c5-7125-8265-adb1dcb4c503"
+    },
+    {
+      "at": 38215,
+      "line": "translate done on 01a23abc-23c5-7125-8265-adb267d9f210"
+    },
+    {
+      "at": 38932,
+      "line": "3 pages in 38.9s; images at D:/Codex/koharu/docs/proof/batch-0.103.2/same-folder"
+    }
+  ],
+  "started": 1796281737660,
+  "ms": 39927,
+  "result": "D:/Codex/koharu/docs/proof/batch-0.103.2/same-folder",
+  "error": null
+}

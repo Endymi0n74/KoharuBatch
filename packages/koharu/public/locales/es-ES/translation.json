@@ -46,9 +46,8 @@
     "model": "Modelo",
     "modelAuto": "Auto",
     "noneSelected": "Ninguno",
-    "output": "Proyecto de salida",
+    "output": "Carpeta de salida",
     "progress": "{{done}}/{{total}} pasos",
-    "sameFolder": "Las carpetas de entrada y salida deben ser diferentes.",
     "start": "Iniciar",
     "starting": "Iniciando…",
     "title": "Traducir carpeta por lotes"

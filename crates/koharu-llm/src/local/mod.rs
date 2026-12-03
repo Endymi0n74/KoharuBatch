@@ -181,6 +181,42 @@ pub(crate) fn specs() -> Vec<ModelSpec> {
     catalog::MODELS.iter().map(catalog::Entry::spec).collect()
 }
 
+/// One of KoharuBatch's own models, as a choice outside this crate reads it:
+/// what it is for, where it translates, and the quantization a reference takes
+/// when it names none.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CatalogModel {
+    pub id: &'static str,
+    pub name: &'static str,
+    /// Whether it is trained only to translate.
+    pub translation: bool,
+    /// The languages it translates into, as BCP 47 tags; `None` for all.
+    pub languages: Option<&'static [&'static str]>,
+    /// The quantization its reference takes without a colon.
+    pub quantization: &'static str,
+}
+
+/// Every model of the catalog, in catalog order.
+pub fn catalog_models() -> impl Iterator<Item = CatalogModel> {
+    catalog::MODELS.iter().map(|entry| CatalogModel {
+        id: entry.id,
+        name: entry.name,
+        translation: entry.kind == Some(crate::TRANSLATION),
+        languages: entry.languages,
+        quantization: entry.quantizations[0].id,
+    })
+}
+
+/// The bytes the store holds for `id`'s `quantization`, once downloaded;
+/// `None` before that, or when the catalog has no such model.
+pub fn weights_bytes(id: &str, quantization: &str) -> Option<u64> {
+    let entry = catalog::entry(id).ok()?;
+    let quantization = entry.quantization(Some(quantization)).ok()?;
+    std::fs::metadata(entry.repository.local_path(quantization.file))
+        .ok()
+        .map(|metadata| metadata.len())
+}
+
 /// Every repository the catalog fetches from, so a prune knows which folders
 /// the store must keep.
 pub fn repositories() -> impl Iterator<Item = koharu_runtime::Repository> {
