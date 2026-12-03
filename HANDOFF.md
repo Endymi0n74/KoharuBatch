@@ -1,5 +1,16 @@
 > État actuel (3/12/2026, paquet local 0.103.2 avec le portage amont 0.104–0.106.2) : exe `7d2dd319…`, sidecar `e2d1c0e7…`, zip portable `9a7acbf6…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
 
+Portage amont suivant du 4/12/2026 (ae2bb9c0 → 0335d65f)
+========================================================
+- Référence : `git fetch upstream --prune` puis `git fetch upstream --tags` (tags du fork déjà présents refusés, sans écrasement) ; `upstream/main` = `0335d65fd9f2456f14b45f6498b27484242b3e94`, identique à `git ls-remote upstream refs/heads/main`.
+- Deux commits, aucun écarté dans cet intervalle :
+  - `e9cec9c9` → `d63fe779` : llama.cpp **b12939** (headers `ggml.h`/`ggml-backend.h`, `RELEASE`) ; trailer `(cherry picked from commit e9cec9c9…)`. Pick propre.
+  - `0335d65f` → `8f525f92` : README, liens vers les collections Hugging Face par famille au lieu de chaque modèle ; trailer `(cherry picked from commit 0335d65f…)`. Pick propre.
+- `8ec75deb` (sd.cpp master-1175) reste écarté pour la raison de la section précédente ; il est hors de l’intervalle de ce tour.
+- Contrôles : `cargo test -p koharu-batch -p koharu-pipeline -p koharu-llm` 23/23, 47/47, 38/38 ; `cargo fmt --all -- --check` OK ; `bun x tsc --noEmit` OK ; `bun run test` 40/40 (13 fichiers) ; `bun run build` `BUILD_EXIT=0` en 279 s avec sidecar.
+- App : démarrage en 3 s, dialogue Batch affiche `Auto`, `Hy-MT3 7B` listé et sélectionnable ; runtime llama.cpp `b12939` téléchargé dans le store, `models` → `auto koharu/hy-mt2-7b:Q4_K_M`, run explicite Hy-MT3 7B d’une page en 13,4 s (15 s processus).
+- Point de reprise : `0335d65f` ; au prochain tour, `git fetch upstream --prune` puis `git rev-list --count 0335d65f..upstream/main`.
+
 Portage amont du 4/12/2026 (3a78f7be → ae2bb9c0)
 ================================================
 - Référence : `git fetch upstream --prune` puis `git fetch upstream --tags` (tags du fork déjà présents refusés, sans écrasement) ; `upstream/main` = `ae2bb9c0d3a35352107c91dadf8775e900991725`, identique à `git ls-remote upstream refs/heads/main`.
@@ -9,7 +20,7 @@ Portage amont du 4/12/2026 (3a78f7be → ae2bb9c0)
   - Locales : les 13 locales reçoivent la suppression ; le `vi` réaligné du fork est conservé.
 - Contrôles : `cargo test -p koharu-batch -p koharu-pipeline -p koharu-llm` 23/23, 47/47, 38/38 ; `cargo fmt --all -- --check` OK ; `bun x tsc --noEmit` OK ; `bun run test` 40/40 ; `bun run build` `BUILD_EXIT=0` en 69 s avec sidecar.
 - App : démarrage en 2 s, dialogue Batch affiche `Auto`, `Hy-MT3 7B` listé et sélectionnable, `capture` renvoie un PNG de 130 237 octets en build release ; `models` → `auto koharu/hy-mt2-7b:Q4_K_M`, run explicite Hy-MT3 7B d’une page en 15,7 s.
-- Point de reprise : `ae2bb9c0` ; au prochain tour, `git fetch upstream --prune` puis `git rev-list --count ae2bb9c0..upstream/main`.
+- Référence alors en tête : `ae2bb9c0` (dépassé par la section du dessus).
 
 Contrôles amont du 3/12/2026 (historique)
 ==========================================
