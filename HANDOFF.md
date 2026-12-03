@@ -1,4 +1,12 @@
-> État actuel (3/12/2026, paquet local 0.103.2 avec le portage amont 0.104–0.106.2) : exe `7d2dd319…`, sidecar `e2d1c0e7…`, zip portable `9a7acbf6…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
+> État actuel (4/12/2026, paquet local 0.103.2 avec le feedback et llama.cpp b12939) : exe `2ec4a600…`, sidecar `8af0845a…`, zip portable `9705aeff…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
+
+Paquet avec feedback et llama.cpp b12939 (4/12/2026)
+====================================================
+- Binaires du build `bun run build` du tour précédent (exit 0, 23 s, sidecar inclus) : exe `2ec4a60053bb889d32af60d946526d58aa0468a977cf3f98033bb24e2c6daab7`, sidecar `8af0845a0eac7304e6a0e2f4053c6424618fc2b65a410c383242fd199786b6b9` (`koharu-batch 0.103.2`).
+- Paquet : `dist/KoharuBatch-0.103.2-port103-windows-x64-portable/` et son `.zip` (SHA-256 `9705aeffa2bc9d0400240858a16b4476fc1a89d6799d9144e2a0555a747d293a`) ; `dist/SHA256SUMS` régénéré (237 entrées) et `sha256sum -c` passe.
+- Installation : binaires précédents (`7d2dd319…`, `e2d1c0e7…`) sauvegardés dans `D:\Codex\KoharuBatch\_backup-2026-12-03-pre-feedback-b12939/` avec `SHA256SUMS-backup.txt` ; nouveaux binaires installés, hashs identiques au paquet.
+- Vérifié : app installée lancée depuis `D:\Codex\KoharuBatch` (CDP prêt en 7 s), vrai dialogue `Fichier` → `Batch translate folder`, deux sélecteurs natifs sur `.tmp-validation/install-check2/in` et `…/out`, `Démarrer` cliqué → dialogue fermé en **24 542 ms** pour **3 pages**, 3 PNG miroir (`003.png`, `ch01/001.png`, `hors série/épilogue.png`), sortie différente de sa source (`582c75b4…` → `6f81be58…`), app fermée sans processus restant. Captures `docs/proof/batch-0.103.2/install-check2-ready.png` et `install-check2-done.png`.
+- Non couvert : lot de 20 pages et export dans le même dossier sur ce paquet.
 
 Release 0.106.3 écartée (4/12/2026)
 ==================================
