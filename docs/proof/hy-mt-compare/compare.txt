@@ -1,0 +1,127 @@
+blocks mt3=179 mt2=179
+identical translations: 19/179
+same as source: mt3=0 mt2=0; empty: mt3=0 mt2=0
+repeated translations: mt3=23 mt2=22
+length > 1.8x source: mt3=170 mt2=170
+
+--- differences ---
+#1 SRC: おはよう、元気にしてた?
+   MT3: Bonjour, tu allais bien ?
+   MT2: Salut, comment ça s'est passé ?
+#2 SRC: 今日はいい天気
+   MT3: Il fait beau aujourd'hui
+   MT2: Il fait beau aujourd'hui.
+#3 SRC: 彼女の名前はミナっていうんだ。
+   MT3: Elle s'appelle Mina, tu sais.
+   MT2: Son nom, c’est Mina.
+#4 SRC: ちょっと待って、今行くよ。
+   MT3: Attends un peu, j'arrive tout de suite.
+   MT2: Attends un peu, j’arrive tout de suite.
+#5 SRC: そんなはずない!
+   MT3: Ce n'est pas possible !
+   MT2: C’est impossible !
+#6 SRC: 雨が降りそうだ
+   MT3: Il va probablement pleuvoir.
+   MT2: Il va commencer à pleuvoir.
+#7 SRC: 明日の朝、駅前で待ってる。
+   MT3: Demain matin, je t'attendrai devant la gare.
+   MT2: Je t’attendrai devant la gare demain matin.
+#8 SRC: 静かに、誰か来る。
+   MT3: Chut, quelqu'un arrive.
+   MT2: Chut, quelqu’un arrive.
+#10 SRC: 二人で行けば大丈夫さ。
+   MT3: Si on y va à deux, tout ira bien.
+   MT2: On ira tous les deux, ça ira.
+#11 SRC: 静かに、誰か来
+   MT3: Chut, quelqu'un vient
+   MT2: Chut, quelqu’un arrive.
+#13 SRC: 覚えてる?
+   MT3: Tu t'en souviens ?
+   MT2: Tu t’en souviens ?
+#14 SRC: 大丈夫、私がついてる。
+   MT3: Pas de souci, je suis avec toi.
+   MT2: Ne t’inquiète pas, je suis avec toi.
+#15 SRC: 大丈夫、私がついてる。
+   MT3: Pas de souci, je suis avec toi.
+   MT2: Ne t’inquiète pas, je suis avec toi.
+#16 SRC: もう戻れないのかもしれない。
+   MT3: On ne pourra peut-être plus revenir.
+   MT2: On ne pourra peut-être plus revenir maintenant.
+#17 SRC: 町の外れに古い屋敷がある。
+   MT3: Il y a une ancienne demeure à la périphérie de la ville.
+   MT2: Il y a un vieux manoir à la périphérie de la ville.
+#18 SRC: 鍵は君が持ついるはずだ。
+   MT3: La clé, tu devrais la garder.
+   MT2: Tu dois avoir la clé sur toi.
+#19 SRC: 時間がない、ごう。
+   MT3: On n'a pas le temps, hein.
+   MT2: Il n’y a pas de temps à perdre, Haru.
+#21 SRC: 今日はいい天気ですね。
+   MT3: Il fait beau aujourd'hui, n'est-ce pas ?
+   MT2: Il fait beau aujourd’hui, n’est-ce pas ?
+#23 SRC: 月けまでこにいよう
+   MT3: Reste ici jusqu'au mois
+   MT2: Restons ici jusqu’à la lune.
+#24 SRC: おはよっ、元気
+   MT3: Bonjour, comment vas-tu ?
+   MT2: Salut, comment ça va ?
+#25 SRC: えっ、ハル...にしてた?
+   MT3: Hein, Haru... tu allais bien ?
+   MT2: Euh, Haru... qu’est-ce que tu faisais ?
+#26 SRC: の街には秘密がある。
+   MT3: La ville a un secret.
+   MT2: Il y a un secret dans cette ville.
+#27 SRC: この街には秘密が
+   MT3: Cette ville a un secret
+   MT2: Il y a un secret dans cette ville.
+#28 SRC: おはよう、元気にしてた?
+   MT3: Bonjour, tu allais bien ?
+   MT2: Salut, comment ça s'est passé ?
+#29 SRC: 彼女の名前はこ
+   MT3: Elle s'appelle ko
+   MT2: Son nom, c’est Ko...
+#30 SRC: い゙はい゙ていうんだ。
+   MT3: i゙hai゙, tu sais.
+   MT2: ...c’est ce qu’on dit.
+#31 SRC: ちょっと待って、行くよ。
+   MT3: Attends un peu, j'arrive.
+   MT2: Attends un peu, j’y vais.
+#32 SRC: 明日の朝、駅前で
+   MT3: Demain matin, devant la gare
+   MT2: Demain matin, devant la gare,
+#33 SRC: 待ってる。
+   MT3: je t'attends.
+   MT2: je t’attendrai.
+#34 SRC: そんなはずない!
+   MT3: Ce n'est pas possible !
+   MT2: C’est impossible !
+#36 SRC: 雨が降りそうだな。
+   MT3: Il va probablement pleuvoir.
+   MT2: Il va commencer à pleuvoir.
+#37 SRC: で行けば大丈さ。
+   MT3: Si on y va, tout ira bien.
+   MT2: On ira tous les deux, ça ira.
+#38 SRC: 静かに、誰か来る
+   MT3: Chut, quelqu'un arrive
+   MT2: Chut, quelqu’un arrive.
+#39 SRC: そんなはずない!
+   MT3: Ce n'est pas possible !
+   MT2: C’est impossible !
+#40 SRC: 彼女の名前はミナってうんだ。
+   MT3: Elle s'appelle Mina, tu sais.
+   MT2: Son nom, c’est Mina, tu sais.
+#41 SRC: 雨が降りそうだな。
+   MT3: Il va probablement pleuvoir.
+   MT2: Il va commencer à pleuvoir.
+#42 SRC: 明日の朝、駅前で待って
+   MT3: Demain matin, devant la gare, attends
+   MT2: Demain matin, attends-moi devant la gare,
+#43 SRC: 静かに、誰か来る。
+   MT3: Chut, quelqu'un arrive.
+   MT2: Chut, quelqu’un arrive.
+#44 SRC: その本、どこで見つけた
+   MT3: Où as-tu trouvé ce livre
+   MT2: Où as-tu trouvé ce livre ?
+#46 SRC: あの日のことを覚えてる?
+   MT3: Tu t'en souviens de ce jour-là ?
+   MT2: Tu te souviens de ce jour-là ?

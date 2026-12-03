@@ -8,7 +8,18 @@ Objectif : livrer le paquet qui contient les correctifs 0.104–0.106.2 déjà c
 - Paquet : `dist/KoharuBatch-0.103.2-port103-windows-x64-portable/` et son `.zip` (273 704 995 octets, SHA-256 `9a7acbf64cc42e330f9548d9f1df64d3c23826fed8babeb9a24efa1952a28da6`) ; `dist/SHA256SUMS` régénéré (237 entrées) et `sha256sum -c` passe.
 - Installation : binaires précédents (`dd1407a7…`, `c85fb2f8…`) sauvegardés dans `D:\Codex\KoharuBatch\_backup-2026-12-03-pre-0.106-port/` avec `SHA256SUMS-backup.txt` ; nouveaux binaires installés et leurs hashs vérifiés.
 - Vérifié : app lancée depuis `D:\Codex\KoharuBatch` (CDP prêt en 4 s), vrai dialogue `Fichier` → `Batch translate folder`, deux sélecteurs natifs sur `.tmp-validation/install-check/in` et `…/out`, `Démarrer` cliqué → dialogue fermé en **63 033 ms** pour **3 pages**, 3 PNG miroir (`003.png`, `ch01/001.png`, `hors série/épilogue.png`), sortie différente de sa source (`582c75b4…` → `48b9b2a7…`), app fermée sans processus restant. Captures `docs/proof/batch-0.103.2/install-check-ready.png` et `install-check-done.png` ; chrono dans `.tmp-validation/install-check/timing.json`.
-- Non couvert : le lot de 20 pages et l’export dans le même dossier sur ce paquet, et la comparaison Hy-MT3/Hy-MT2.
+- Non couvert : le lot de 20 pages et l’export dans le même dossier sur ce paquet.
+
+Comparaison Hy-MT3 7B / Hy-MT2 7B (3/12/2026)
+=============================================
+Objectif : choisir le traducteur que `Auto` doit prendre par défaut sur la RTX 3070 8 GiB.
+
+- Protocole : 20 pages miroir de `installed-20-check/tree-in` (copie, sources inchangées), CLI `koharu-batch run` aux réglages par défaut (fr-FR, mêmes détecteur/OCR/inpainting), traducteurs explicites `koharu/hy-mt3-7b:Q4_K_M` puis `koharu/hy-mt2-7b:Q4_K_M`, même store, en séquence, poids déjà en cache. Chrono du processus et ligne `N pages in …s` du CLI ; textes relus dans le projet temporaire, rendu contrôlé sur les pages 12 et 20.
+- Vitesse : Hy-MT3 **163,2 s** (164 s processus), Hy-MT2 **133,1 s** (134 s) ; 8,2 s/page contre 6,7 s/page. Le meilleur relevé antérieur de Hy-MT2 était 74 s : le chrono dépend du chargement et de l’état de la carte, mais Hy-MT2 reste devant dans les deux campagnes.
+- Mémoire : `models` estime Hy-MT3 à **6,7 GiB** (au-dessus du budget Auto de 6,4 GiB) et Hy-MT2 à **6,2 GiB** (dans le budget). Hy-MT3 ne tourne qu’en traducteur explicite, sans marge.
+- Qualité : 20/20 PNG et **179/179 blocs traduits** pour les deux, aucun bloc vide ou laissé en japonais, 19 traductions identiques. Français fluide des deux côtés ; Hy-MT2 plus idiomatique, Hy-MT3 plus littéral. Erreurs relevées : Hy-MT3 « La clé, tu devrais la garder » (pour « tu dois avoir la clé ») et « Reste ici jusqu’au mois » ; Hy-MT2 « Salut, comment ça s’est passé ? » (pour « tu allais bien ? ») et un prénom inventé (« Haru »). Aucun avantage décisif.
+- Décision : **Auto garde `koharu/hy-mt2-7b:Q4_K_M`** — qualité comparable, plus rapide et dans le budget ; Hy-MT3 7B reste sélectionnable à la main. Aucun changement de `machine.rs` : `Auto` écartait déjà Hy-MT3 faute de place.
+- Preuves : `docs/proof/hy-mt-compare/` (`hy-mt3-7b.md`, `hy-mt2-7b.md`, `compare.txt`, pages 20 rendues par chaque modèle). Non couvert : une seule passe par modèle, pages synthétiques, une seule carte.
 
 Portage amont 0.104–0.106.2 (4/12/2026)
 ========================================
