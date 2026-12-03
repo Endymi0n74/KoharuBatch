@@ -28,14 +28,14 @@ export function ContextBar({
 
   // The selection as the canvas element shows it, the bar's parent.
   useLayoutEffect(() => {
-    const canvas = refs.floating.current?.parentElement
-    if (!canvas || !camera) return
+    const parent = refs.floating.current?.parentElement
+    if (!parent || !camera) return
     refs.setReference({
       getBoundingClientRect: () => {
-        const canvas = refs.floating.current?.parentElement?.getBoundingClientRect()
+        const canvas = parent.getBoundingClientRect()
         return new DOMRect(
-          (canvas?.left ?? 0) + bounds.x * camera.zoom + camera.x,
-          (canvas?.top ?? 0) + bounds.y * camera.zoom + camera.y,
+          canvas.left + bounds.x * camera.zoom + camera.x,
+          canvas.top + bounds.y * camera.zoom + camera.y,
           bounds.width * camera.zoom,
           bounds.height * camera.zoom,
         )

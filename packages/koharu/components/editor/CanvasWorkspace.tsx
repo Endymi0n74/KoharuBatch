@@ -76,6 +76,12 @@ export function CanvasWorkspace() {
     }
   }, [])
 
+  // A project with no page has no camera; leaving the editor clears it too, but the project can
+  // lose its last page while the editor stays.
+  useEffect(() => {
+    if (empty) useKoharuStore.setState({ camera: null })
+  }, [empty])
+
   useEffect(() => send(commands.setTool, tool), [tool])
   // The canvas numbers the texts and outlines their frames while Story shows.
   const panel = useKoharuStore((state) => state.panel)
