@@ -933,6 +933,14 @@ export type Vendor = {
 	connected: boolean,
 };
 
+/**  A canvas element's rectangle, in CSS pixels from the window's corner. */
+export type Viewport = {
+	x: number,
+	y: number,
+	width: number,
+	height: number,
+};
+
 export const commands = {
 listProjects: () => runner("list_projects", (options) => invoke<string[]>("list_projects", {  }, options)),
 /** Creates a project and opens it. */
@@ -1000,8 +1008,8 @@ startBatch: (input: string, output: string, lang: string, translator: string | n
 openProjectPath: (path: string) => runner("open_project_path", (options) => invoke<null>("open_project_path", { path }, options)),
 /** Picks where the open project's pages go, and writes them there. `labels` names a PSD's layers the scene names nothing, in the interface's language. */
 export: (format: ExportFormat, labels: Labels) => runner("export", (options) => invoke<null>("export", { format, labels }, options)),
-/** The canvas element's rectangle, in CSS pixels from the window's corner. */
-setViewport: (x: number, y: number, width: number, height: number) => runner("set_viewport", (options) => invoke<null>("set_viewport", { x, y, width, height }, options)),
+/** The canvas element's rectangle, or none while the interface lays out no canvas element. */
+setViewport: (viewport: Viewport | null) => runner("set_viewport", (options) => invoke<null>("set_viewport", { viewport }, options)),
 setTool: (tool: Tool) => runner("set_tool", (options) => invoke<null>("set_tool", { tool }, options)),
 setBrush: (brush: Brush) => runner("set_brush", (options) => invoke<null>("set_brush", { brush }, options)),
 setColors: (colors: Colors) => runner("set_colors", (options) => invoke<null>("set_colors", { colors }, options)),

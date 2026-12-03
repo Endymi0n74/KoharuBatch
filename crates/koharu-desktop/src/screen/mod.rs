@@ -12,6 +12,7 @@
 mod compose;
 mod input;
 mod keys;
+mod lockstep;
 mod pace;
 mod paint;
 mod refresh;
@@ -52,7 +53,10 @@ use winit::{
     window::{ImeCapabilities, ImeEnableRequest, ImeRequest, ImeRequestData, Window},
 };
 
-use self::{compose::Compositor, input::Input, pace::Pacer, paint::Painted, shared::Importer};
+use self::{
+    compose::Compositor, input::Input, lockstep::Lockstep, pace::Pacer, paint::Painted,
+    shared::Importer,
+};
 pub use self::{input::Pointer, shared::sharing};
 use crate::{app::App, events};
 
@@ -133,11 +137,20 @@ impl Screen {
         });
     }
 
-    /// Moves the canvas to the element's rectangle, in CSS pixels.
-    pub fn set_viewport(&self, viewport: Rect) {
+    /// Moves the canvas to the element's rectangle, in CSS pixels, which the
+    /// interface's next frame lays out; none while it lays out no canvas
+    /// element.
+    pub fn set_viewport(&self, element: Option<Rect>) {
         self.change(move |main| {
+            let viewport = element.unwrap_or(Rect::ZERO);
+            // The same place again, as a resize observer's first report,
+            // brings no frame to wait for.
+            if viewport == main.viewport {
+                return;
+            }
             main.viewport = viewport;
             main.place();
+            main.lockstep.ask();
         });
     }
 
@@ -337,6 +350,8 @@ struct Main {
     canvas: Option<Canvas>,
     /// The canvas element's rectangle, in CSS pixels.
     viewport: Rect,
+    /// Keeps the canvas in step with the interface's frames.
+    lockstep: Lockstep,
     /// What the interface set, for a canvas made later.
     settings: Settings,
     /// The camera as the interface last heard it.
@@ -432,9 +447,6 @@ impl Main {
             canvas.set_story(settings.story);
             canvas
         });
-        if self.canvas.is_none() {
-            self.camera = None;
-        }
     }
 
     /// Places the canvas in the window again, for its viewport and scale.
@@ -445,9 +457,15 @@ impl Main {
         }
     }
 
-    /// The camera, if it moved since the interface last heard it.
+    /// The camera, if it moved since the interface last heard it. While the
+    /// canvas places no page, as with no canvas element, there's none, and
+    /// the next is told afresh: the interface forgets the camera with its
+    /// canvas element.
     fn moved(&mut self) -> Option<Camera> {
-        let camera = self.canvas.as_ref()?.placement();
+        let Some(camera) = self.canvas.as_ref().and_then(Canvas::placement) else {
+            self.camera = None;
+            return None;
+        };
         (self.camera != Some(camera)).then(|| {
             self.camera = Some(camera);
             camera
@@ -533,10 +551,16 @@ impl Main {
             return Ok(());
         }
         let mask = shared.importer.mask(&self.gpu, &frame)?;
+        let number = self.lockstep.arrive();
         if let Some(view) = &self.view {
-            shared
-                .pacer
-                .arrive(frame, mask, info.extra.timestamp, self.frame_rate, view);
+            shared.pacer.arrive(
+                frame,
+                mask,
+                number,
+                info.extra.timestamp,
+                self.frame_rate,
+                view,
+            );
         }
         Ok(())
     }
@@ -589,6 +613,7 @@ impl Main {
             self.compositor = None;
             self.painted.view_frame = None;
             self.painted.popup_frame = None;
+            self.lockstep.lose();
             if let Some(shared) = &mut self.shared {
                 *shared = Shared::new(&self.gpu);
             }
@@ -597,9 +622,13 @@ impl Main {
                 host.invalidate(PaintElementType::POPUP);
             }
         }
-        if let Some(shared) = &mut self.shared {
-            shared.pacer.show(&mut self.painted, Instant::now());
+        if let (Some(shared), Some(view)) = (&mut self.shared, &self.view) {
+            let now = Instant::now();
+            shared
+                .pacer
+                .show(&mut self.painted, now, self.lockstep.holds(), view);
         }
+        self.lockstep.settle(self.painted.frame);
         if self.compositor.is_none() {
             match Compositor::new(&self.gpu, Arc::clone(window)) {
                 Ok(created) => self.compositor = Some(created),
@@ -609,19 +638,11 @@ impl Main {
                 }
             }
         }
-        let origin = self.physical_viewport().origin();
+        let viewport = self.physical_viewport();
         let Some(compositor) = self.compositor.as_mut() else {
             return;
         };
-        let canvas = self.canvas.as_mut().and_then(|canvas| {
-            if let Err(error) = canvas.draw() {
-                tracing::error!("failed to draw the canvas: {error:#}");
-            }
-            canvas.texture().map(|texture| {
-                let size = (f64::from(texture.width()), f64::from(texture.height()));
-                (texture, Rect::from_origin_size(origin, size))
-            })
-        });
+        let canvas = self.lockstep.picture(self.canvas.as_mut(), viewport);
         if let Err(error) = compositor.present(
             &self.gpu,
             (size.width, size.height),
@@ -805,6 +826,7 @@ pub fn open(
         captures: Vec::new(),
         canvas: None,
         viewport: Rect::ZERO,
+        lockstep: Lockstep::default(),
         settings: Settings::default(),
         camera: None,
         selection: None,

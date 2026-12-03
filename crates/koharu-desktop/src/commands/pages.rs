@@ -44,9 +44,12 @@ pub fn get_shown_page(app: State<'_, Arc<App>>) -> Option<PageId> {
 #[specta::specta]
 pub async fn show(app: State<'_, Arc<App>>, page: PageId) -> Result<()> {
     let app = Arc::clone(&app);
+    // The interface's frame with a new layout waits for the page.
+    let showing = app.screen.showing();
     // Typing on the page shown commits before the page changes.
     app.screen.finish_typing(Arc::clone(&app));
     Ok(tokio::task::spawn_blocking(move || -> anyhow::Result<_> {
+        let _showing = showing;
         {
             let mut project = app.project.lock();
             let project = project.as_mut().context("no project is open")?;

@@ -58,7 +58,7 @@ interface KoharuStore {
   initialized: boolean
   jobs: Record<string, Job>
   downloads: Record<string, Transfer>
-  camera: Camera
+  camera: Camera | null
   /** Where the canvas's selection lies on the page as it's laid out, a point text's lines
    * included. */
   selectionBounds: Bounds | null
@@ -101,7 +101,7 @@ export const useKoharuStore = create<KoharuStore>()((set) => ({
   initialized: false,
   jobs: {},
   downloads: {},
-  camera: { zoom: 1, x: 0, y: 0 },
+  camera: null,
   selectionBounds: null,
   area: null,
   typing: null,
