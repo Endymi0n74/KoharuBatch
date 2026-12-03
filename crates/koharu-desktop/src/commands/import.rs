@@ -377,3 +377,34 @@ fn render_pdf(path: &Path) -> anyhow::Result<Vec<Vec<u8>>> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn two_folders_pages_do_not_interleave() {
+        let root = std::env::temp_dir().join(format!("koharu-import-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let first = root.join("first");
+        let second = root.join("second");
+        fs::create_dir_all(&first).unwrap();
+        fs::create_dir_all(&second).unwrap();
+        for name in ["page10.png", "page2.png"] {
+            fs::write(first.join(name), b"png").unwrap();
+        }
+        fs::write(second.join("page1.png"), b"png").unwrap();
+
+        let files = ordered_page_files(vec![second.clone(), first.clone()]).unwrap();
+        let names: Vec<_> = files
+            .iter()
+            .map(|path| path.file_name().unwrap().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(names, ["page2.png", "page10.png", "page1.png"]);
+        assert_eq!(files[0].parent(), Some(first.as_path()));
+        assert_eq!(files[2].parent(), Some(second.as_path()));
+
+        fs::remove_dir_all(root).unwrap();
+    }
+}
