@@ -1,20 +1,22 @@
 # Audit de frontière par patches — 3/12/2026
-Branche `port/upstream-0.103`, HEAD `8405d5fb` (correctif VRAM FLUX.3).
+Mise à jour du 4/12/2026 : HEAD `b3ecd784`, frontière `3187dfdb`.
 ## Constat
-`upstream/main` et `git ls-remote upstream refs/heads/main` donnent tous deux `e8c4b5386dc93d0345fb28a5d97ee36a581733f4`. Le fork et l’amont n’ont **aucun ancêtre commun** : `git merge-base HEAD upstream/main` ne rend rien. Le compte `HEAD...upstream/main` = `2928 3002` mesure donc la divergence de deux histoires réécrites, pas 3002 commits manquants.
+`upstream/main` et `git ls-remote upstream refs/heads/main` donnent tous deux `3187dfdbbba76feb2818b7b1f82a436f84d40b31`. Le fork et l’amont n’ont **aucun ancêtre commun** : `git merge-base HEAD upstream/main` ne rend rien. Le compte `git rev-list --left-right --count HEAD...upstream/main` = `2931 3004` mesure la divergence de deux histoires réécrites, pas 3004 commits manquants.
 ```text
 $ git merge-base HEAD upstream/main
 (aucune sortie)
 $ git rev-list --left-right --count HEAD...upstream/main
-2928    3002
+2931    3004
 $ git cherry HEAD upstream/main | cut -c1 | sort | uniq -c
    2793 -
-    201 +
+    203 +
 ```
-`git cherry` compare les **patch-id** : 2793 commits amont ont un patch équivalent dans HEAD ; 201 n’en ont pas d’identique. Un `+` n’est pas synonyme de manque : un cherry-pick résolu change le patch-id. Le dernier port effectif, `dd544a5e` → `1c9310b5`, est lui-même dans les 201 tout en portant son trailer `(cherry picked from commit dd544a5e…)`.
+`git cherry` compare les **patch-id** : 2793 commits amont ont un patch équivalent dans HEAD ; 203 n’en ont pas d’identique. Un `+` n’est pas synonyme de manque : un cherry-pick résolu change le patch-id. Le port `48d3a452` → `b3ecd784` est ainsi dans les 203 (`393114ad…` contre `66d3fba6…`), tout en portant son trailer `(cherry picked from commit 48d3a452…)`.
 ## Frontière : dernier commit porté
-Le port le plus récent est `dd544a5e` (`1c9310b5`, trailer). Le port précédent est `83164b6d` (`ff1bdddd`, trailer). `git log --oneline dd544a5e..upstream/main` rend exactement cinq commits, tous postérieurs :
+Le port fonctionnel le plus récent est `48d3a452` (`b3ecd784`, trailer). `git log --oneline dd544a5e..upstream/main` rend exactement sept commits :
 ```text
+3187dfdb chore(main): release 0.107.1 (#1714)
+48d3a452 fix: switch between reading and editing, open, and close a project without black flashes, a squeezed or late spread, or a stale zoom
 e8c4b538 chore(deps-dev): bump oxlint from 1.95.0 to 1.96.0 (#1711)
 aa8b90ea chore(deps-dev): bump mint from 4.3.97 to 4.3.101 (#1710)
 5a6d7119 chore(deps): bump windows from 0.62.2 to 0.101.0 (#1712)
@@ -23,15 +25,17 @@ e1e4517a chore(deps): bump lucide-react from 1.79.0 to 1.84.0 (#1709)
 ```
 | Commit | Sort | Raison |
 |---|---|---|
-| `094b2e6b` | écarté | release 0.107.0 : version, `Cargo.lock`, manifeste release-please et changelog, aucun code produit ; le fork garde 0.103.2 et son packaging. |
-| `e1e4517a` | écarté | lucide-react 1.79 → 1.84, sans contenu fonctionnel ; le fork garde son jeu 0.103.x. |
-| `5a6d7119` | écarté | windows 0.62.2 → 0.101.0, sans code amont associé ; saut majeur hors périmètre, comme les autres montées. |
+| `3187dfdb` | écarté | release 0.107.1 : version, `Cargo.lock`, `CHANGELOG.md` et manifeste release-please, aucun code produit ; le fork garde 0.103.2 et son packaging. |
+| `48d3a452` | porté → `b3ecd784` (trailer) | ouverture/fermeture et changement de page sans flash noir, sans spread écrasé ou tardif, et zoom non périmé. Les hunks propres au lecteur sont omis : `Reader.tsx` et le mode `facing`/`alone` n’existent pas dans le fork. Le port adapté garde `Lockstep`, `Pacer`, le viewport nullable et la caméra nullable. |
+| `e8c4b538` | écarté | oxlint 1.95 → 1.96, sans contenu fonctionnel. |
 | `aa8b90ea` | écarté | mint 4.3.97 → 4.3.101, sans contenu fonctionnel. |
-| `e8c4b538` | écarté | oxlint 1.95 → 1.96, sans contenu fonctionnel ; c’est le sommet amont couvert par cet écart explicite. |
+| `5a6d7119` | écarté | windows 0.62.2 → 0.101.0, sans code amont associé ; saut majeur hors périmètre, comme les autres montées. |
+| `e1e4517a` | écarté | lucide-react 1.79 → 1.84, sans contenu fonctionnel. |
+| `094b2e6b` | écarté | release 0.107.0 : version, `Cargo.lock`, manifeste release-please et changelog, aucun code produit. |
 
-Ces cinq écarts sont aussi dans `HANDOFF.md`, section « Portage amont du 4/12/2026 (83164b6d → e8c4b538) ». Aucun commit fonctionnel n’est postérieur à `dd544a5e`.
+Les conflits du port `48d3a452` ont été résolus en conservant l’architecture du fork : `Reader.tsx` supprimé, `show_alone`/`Canvas::face` et le paramètre `facing` non introduits, `pages::show` garde `Screen::showing` pour tenir la frame pendant le changement de page, `Canvas::placement` et la caméra du store deviennent optionnels, et `protocol.ts` est régénéré par `cargo run -p koharu-desktop --bin ipc`. Ces adaptations sont aussi dans `HANDOFF.md`, section « Portage amont du 4/12/2026 (83164b6d → 3187dfdb) ». Aucun commit fonctionnel postérieur à `48d3a452` n’est sans disposition.
 ## Les 196 `+` antérieurs ou égaux à la frontière
-Le tableau ci-dessous donne un sort à **chacun** des 196 autres `+`. Les 5 postérieurs ci-dessus complètent les 201.
+Le tableau ci-dessous donne un sort à **chacun** des 196 `+` antérieurs ou égaux à la frontière `dd544a5e`. Les 7 postérieurs ci-dessus complètent les 203.
 | Sort | Nombre |
 |---|---:|
 | PORTÉ | 21 |
@@ -266,4 +270,4 @@ Ces commits précèdent la base 0.103.1 du fork et restent hors de la fenêtre 0
 | `f26a0cf4e2` | fix(updater): install Windows updates in passive mode, whose msiexec can ask for the admin rights an MSI install needs | updater/NSIS local ; le mode passif MSI de ce commit ne s’applique pas |
 
 ## Conclusion
-La frontière défendable est `dd544a5e` (dernier port, trailer `1c9310b5`). Les cinq commits qui le suivent sont tous des releases ou des montées de dépendances, explicitement écartés ; le sommet `e8c4b538` est donc couvert par un écart documenté, pas par un patch. Les 196 `+` antérieurs sont soit des ports adaptés (21 : 13 trailers + 8 sujets identiques), soit des écarts sans code (121), soit des écarts déjà documentés (34), soit les 20 fonctionnels pré-base listés ci-dessus. Aucun commit upstream postérieur à la frontière n’est sans équivalent ou écart documenté. Aucun cherry-pick n’a été fabriqué pour cette passe.
+La frontière défendable est `48d3a452` (porté en `b3ecd784`, trailer), sous le sommet `3187dfdb` (release 0.107.1 écartée). Les 196 `+` antérieurs ou égaux à `dd544a5e` sont soit des ports adaptés (21 : 13 trailers + 8 sujets identiques), soit des écarts sans code (121), soit des écarts déjà documentés (34), soit les 20 fonctionnels pré-base listés ci-dessus. Les 7 `+` postérieurs à `dd544a5e` sont le port adapté `48d3a452`, la release 0.107.1 et les cinq releases/montées déjà écartées. Aucun commit fonctionnel postérieur à `48d3a452` n’est sans disposition documentée.
