@@ -61,7 +61,6 @@ pub struct ImageParams<'a> {
     /// Where to paint: white is repainted.
     pub mask: Option<&'a GrayImage>,
     pub references: &'a [RgbImage],
-    pub reference_args: Option<&'a str>,
     /// Classifier-free guidance on the text.
     pub cfg: Option<f32>,
     pub scheduler: Option<Scheduler>,

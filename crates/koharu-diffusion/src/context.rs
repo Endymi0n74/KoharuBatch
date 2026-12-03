@@ -116,7 +116,6 @@ impl Context {
         options.set("init_image", params.init)?;
         options.set("mask_image", params.mask)?;
         options.set("ref_images", params.references)?;
-        options.set("ref_image_args", params.reference_args)?;
         options.set("sample.guidance.txt_cfg", params.cfg)?;
         options.set("sample.scheduler", params.scheduler)?;
         options.set("sample.flow_shift", params.flow_shift)?;

@@ -137,7 +137,8 @@ impl Flux3Klein {
             width: Some(width),
             height: Some(height),
             references: &references,
-            reference_args: Some("resize_before_vae=0"),
+            // sd.cpp 1175 sizes each reference to the output's area, at most
+            // a megapixel; its former `ref_image_args` override is gone.
             cfg: Some(1.0),
             flow_shift: Some(FLOW_SHIFT),
             sample_method: Some(SampleMethod::Euler),
