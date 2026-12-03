@@ -1,5 +1,5 @@
 # Audit de frontière par patches — 3/12/2026
-Mise à jour du 4/12/2026 : HEAD `b3ecd784`, frontière `3187dfdb`.
+Mise à jour du 4/12/2026 : dernier commit de code `88e478cc` (port `b3ecd784`), frontière `3187dfdb`.
 ## Constat
 `upstream/main` et `git ls-remote upstream refs/heads/main` donnent tous deux `3187dfdbbba76feb2818b7b1f82a436f84d40b31`. Le fork et l’amont n’ont **aucun ancêtre commun** : `git merge-base HEAD upstream/main` ne rend rien. Le compte `git rev-list --left-right --count HEAD...upstream/main` = `2931 3004` mesure la divergence de deux histoires réécrites, pas 3004 commits manquants.
 ```text
