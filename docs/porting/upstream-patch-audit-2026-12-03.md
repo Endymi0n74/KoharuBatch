@@ -33,7 +33,7 @@ e1e4517a chore(deps): bump lucide-react from 1.79.0 to 1.84.0 (#1709)
 | `e1e4517a` | écarté | lucide-react 1.79 → 1.84, sans contenu fonctionnel. |
 | `094b2e6b` | écarté | release 0.107.0 : version, `Cargo.lock`, manifeste release-please et changelog, aucun code produit. |
 
-Les conflits du port `48d3a452` ont été résolus en conservant l’architecture du fork : `Reader.tsx` supprimé, `show_alone`/`Canvas::face` et le paramètre `facing` non introduits, `pages::show` garde `Screen::showing` pour tenir la frame pendant le changement de page, `Canvas::placement` et la caméra du store deviennent optionnels, et `protocol.ts` est régénéré par `cargo run -p koharu-desktop --bin ipc`. Ces adaptations sont aussi dans `HANDOFF.md`, section « Portage amont du 4/12/2026 (83164b6d → 3187dfdb) ». Aucun commit fonctionnel postérieur à `48d3a452` n’est sans disposition.
+Les conflits du port `48d3a452` ont été résolus en conservant l’architecture du fork : `Reader.tsx` supprimé, `show_alone`/`Canvas::face` et le paramètre `facing` non introduits, `pages::show` garde `Screen::showing` pour tenir la frame pendant le changement de page, `Canvas::placement` et la caméra du store deviennent optionnels, et `protocol.ts` est régénéré par `cargo run -p koharu-desktop --bin ipc`. Ces adaptations sont aussi dans `HANDOFF.md`, section « Frontière amont — vérifiée le 3/12/2026 ». Aucun commit fonctionnel postérieur à `48d3a452` n’est sans disposition.
 ## Les 196 `+` antérieurs ou égaux à la frontière
 Le tableau ci-dessous donne un sort à **chacun** des 196 `+` antérieurs ou égaux à la frontière `dd544a5e`. Les 7 postérieurs ci-dessus complètent les 203.
 | Sort | Nombre |
