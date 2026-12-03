@@ -1,5 +1,11 @@
 > État actuel (4/12/2026, paquet local 0.103.2 avec le feedback et llama.cpp b12939) : exe `2ec4a600…`, sidecar `8af0845a…`, zip portable `9705aeff…` ; le lot est repris de zéro, l’app et le sidecar sont reconstruits ensemble et validés sur le paquet par sa propre commande de dialogue, export compris. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
 
+Vérification de frontière — 3/12/2026 (date locale de l'hôte)
+=============================================================
+- `git fetch upstream --prune --force` puis `git ls-remote upstream refs/heads/main` : sommet `3187dfdbbba76feb2818b7b1f82a436f84d40b31`, identique à `upstream/main`. Aucune réécriture de la ref.
+- `git rev-list --count 3187dfdb..upstream/main` = **0** : aucun commit postérieur à la frontière, donc aucun cherry-pick ni conflit. Les 7 commits de `dd544a5e..upstream/main` restent disposés comme ci-dessous.
+- Point de reprise vérifié : `3187dfdb`.
+
 Portage amont du 4/12/2026 (83164b6d → 3187dfdb)
 =================================================
 - Référence : `git fetch upstream --prune` (tags `0.107.0` puis `0.107.1` récupérés) ; après la passe, `upstream/main` = `3187dfdbbba76feb2818b7b1f82a436f84d40b31`, identique à `git ls-remote upstream refs/heads/main`. `git rev-list --count 83164b6d..upstream/main` = **9**.
