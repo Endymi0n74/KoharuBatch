@@ -8,7 +8,7 @@ mod processor;
 
 use anyhow::{Context, Result, ensure};
 use image::{DynamicImage, RgbImage, imageops};
-use koharu_diffusion::{Canceller, ImageParams, SampleMethod};
+use koharu_diffusion::{Canceller, ImageParams, SampleMethod, StatusError};
 use koharu_runtime::Repository;
 
 use self::model::{Model, ModelPaths};
@@ -33,6 +33,24 @@ pub(crate) const TEXT_ENCODER: Repository = Repository::model(
 const FLOW_SHIFT: f32 = 16.0;
 /// `MAX_REFERENCES` upstream.
 const MAX_REFERENCES: usize = 10;
+
+/// Adds what to free when stable-diffusion.cpp reports too little GPU memory;
+/// any other failure is returned unchanged. The pinned release reports both
+/// loading and drawing a capacity failure with `OUT_OF_MEMORY`.
+fn memory_advice(error: anyhow::Error) -> anyhow::Error {
+    let short = error.chain().any(|cause| {
+        matches!(
+            cause.downcast_ref::<StatusError>(),
+            Some(StatusError::OutOfMemory(_))
+        )
+    });
+    if !short {
+        return error;
+    }
+    error.context(
+        "Not enough GPU memory. Close GPU-heavy apps (a hardware-accelerated browser, a game, another diffusion job), unload models, or use LaMa.",
+    )
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GenerateOptions {
@@ -91,7 +109,7 @@ impl Flux3Klein {
         }
         .await
         .context("failed to resolve FLUX.3 Image Klein's files")?;
-        let model = Model::new(device, &paths)?;
+        let model = Model::new(device, &paths).map_err(memory_advice)?;
         Ok(Self { model })
     }
 
@@ -132,21 +150,24 @@ impl Flux3Klein {
         let width = (width / 16) * 16;
         ensure!(width > 0 && height > 0);
 
-        let images = self.model.forward(&ImageParams {
-            prompt,
-            width: Some(width),
-            height: Some(height),
-            references: &references,
-            // sd.cpp 1175 sizes each reference to the output's area, at most
-            // a megapixel; its former `ref_image_args` override is gone.
-            cfg: Some(1.0),
-            flow_shift: Some(FLOW_SHIFT),
-            sample_method: Some(SampleMethod::Euler),
-            steps: Some(u32::try_from(options.num_inference_steps)?),
-            seed: Some(options.seed),
-            count: Some(u32::try_from(options.num_images_per_prompt)?),
-            ..ImageParams::default()
-        })?;
+        let images = self
+            .model
+            .forward(&ImageParams {
+                prompt,
+                width: Some(width),
+                height: Some(height),
+                references: &references,
+                // sd.cpp 1175 sizes each reference to the output's area, at most
+                // a megapixel; its former `ref_image_args` override is gone.
+                cfg: Some(1.0),
+                flow_shift: Some(FLOW_SHIFT),
+                sample_method: Some(SampleMethod::Euler),
+                steps: Some(u32::try_from(options.num_inference_steps)?),
+                seed: Some(options.seed),
+                count: Some(u32::try_from(options.num_images_per_prompt)?),
+                ..ImageParams::default()
+            })
+            .map_err(memory_advice)?;
         // Upstream crops back only when the size is the padded reference's.
         Ok(match region {
             Some((left, top, right, bottom))
@@ -161,5 +182,58 @@ impl Flux3Klein {
             }
             _ => images,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use koharu_diffusion::{GenerateError, LoadError};
+
+    const SHORTAGE: &str =
+        "need 2405.19 MB device / 1381.19 MB budget, available 1003.07 MB device";
+
+    fn load_shortage() -> anyhow::Error {
+        anyhow::Error::from(LoadError::Status(StatusError::OutOfMemory(
+            SHORTAGE.to_owned(),
+        )))
+        .context("failed to load FLUX.3 Image Klein components")
+    }
+
+    fn generation_shortage() -> anyhow::Error {
+        anyhow::Error::from(GenerateError::Status(StatusError::OutOfMemory(
+            SHORTAGE.to_owned(),
+        )))
+        .context("FLUX.3 Image Klein inference failed")
+    }
+
+    #[test]
+    fn load_shortage_says_what_to_close_or_free() {
+        let message = format!("{:#}", memory_advice(load_shortage()));
+        assert!(message.contains("Not enough GPU memory"), "{message}");
+        assert!(message.contains("Close GPU-heavy apps"), "{message}");
+        assert!(message.contains("unload models"), "{message}");
+        assert!(message.contains("use LaMa"), "{message}");
+        assert!(message.contains("1003.07 MB"), "{message}");
+    }
+
+    #[test]
+    fn generation_shortage_keeps_the_failure_and_reason() {
+        let message = format!("{:#}", memory_advice(generation_shortage()));
+        assert!(message.contains("Not enough GPU memory"), "{message}");
+        assert!(
+            message.contains("FLUX.3 Image Klein inference failed"),
+            "{message}"
+        );
+        assert!(message.contains("1003.07 MB"), "{message}");
+    }
+
+    #[test]
+    fn other_failures_are_unchanged() {
+        let error = anyhow::anyhow!("failed to load FLUX.3 Image Klein components");
+        assert_eq!(
+            format!("{:#}", memory_advice(error)),
+            "failed to load FLUX.3 Image Klein components"
+        );
     }
 }
