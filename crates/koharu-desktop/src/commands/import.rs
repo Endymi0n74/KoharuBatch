@@ -1,6 +1,7 @@
 //! Pages from files: images, ZIP, CBZ, RAR, and CBR archives of them, and PDFs
-//! rendered with hayro, in name order. Each becomes a file of the project and
-//! a page made from it.
+//! rendered with hayro, in name order; and from the clipboard's image. Each
+//! becomes a file of the project and a page made from it, except that a long
+//! strip, a webtoon's episode in one image, is cut into pages at its gutters.
 
 use std::{
     cell::RefCell,
@@ -21,7 +22,7 @@ use hayro::{
     vello_cpu::{Pixels, color::palette::css::WHITE, peniko::ImageAlphaType},
 };
 use image::{ExtendedColorType, ImageEncoder as _, ImageFormat, codecs::png::PngEncoder};
-use koharu_scene::{Edit, Hash, Op};
+use koharu_scene::{Edit, Hash, Op, PageId};
 use rars::ArchiveReader;
 use rayon::prelude::*;
 use serde::Deserialize;
@@ -32,12 +33,16 @@ use tauri_runtime_cef::CefRuntime;
 use super::Result;
 use crate::{app::App, strip};
 
-#[derive(Clone, Copy, Debug, Deserialize, Type)]
+#[derive(Clone, Debug, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
 pub enum ImportSource {
     Files,
     /// Every page file directly in a folder.
     Folder,
+    /// Files and folders dropped on the window.
+    Paths(Vec<PathBuf>),
+    /// The clipboard's image; nothing when it holds none.
+    Clipboard,
 }
 
 /// The page files the file dialog offers.
@@ -98,16 +103,15 @@ fn reader(path: &Path) -> Option<Reader> {
     }
 }
 
-/// The page files directly in `folder`, in name order, numbers by value.
-fn page_files(folder: &Path) -> anyhow::Result<Vec<PathBuf>> {
-    let mut paths: Vec<PathBuf> = fs_err::read_dir(folder)?
+/// A file itself, or the page files directly in a folder.
+fn page_files(path: PathBuf) -> io::Result<Vec<PathBuf>> {
+    if !path.is_dir() {
+        return Ok(vec![path]);
+    }
+    Ok(fs_err::read_dir(path)?
         .filter_map(|entry| Some(entry.ok()?.path()))
         .filter(|path| path.is_file() && reader(path).is_some())
-        .collect();
-    alphanumeric_sort::sort_slice_by_os_str_key(&mut paths, |path| {
-        path.file_name().unwrap_or(path.as_os_str())
-    });
-    Ok(paths)
+        .collect())
 }
 
 /// The pages `paths` holds, an archive's or a PDF's own pages included, read
@@ -131,8 +135,12 @@ fn read_pages(paths: &[PathBuf]) -> anyhow::Result<Vec<Vec<u8>>> {
         .collect())
 }
 
-/// Appends `pages` after the open project's last, as one edit.
-fn insert(app: &Arc<App>, pages: Vec<Vec<u8>>) -> anyhow::Result<()> {
+/// Adds a page of each image after the project's last, as one undo step, and
+/// gives back the first; nothing when there are none.
+fn add(app: &App, pages: Vec<Vec<u8>>) -> anyhow::Result<Option<PageId>> {
+    if pages.is_empty() {
+        return Ok(None);
+    }
     let session = app.session()?;
     let start = session.lock().project().pages().count();
     let mut ops = Vec::with_capacity(pages.len() * 2);
@@ -150,41 +158,50 @@ fn insert(app: &Arc<App>, pages: Vec<Vec<u8>>) -> anyhow::Result<()> {
         label: "import".to_owned(),
         ops,
     })?;
-    Ok(())
+    let project = session.lock().project();
+    Ok(project.pages().nth(start).map(|page| page.id))
 }
 
-/// Adds `paths`' pages to the open project, off the async runtime.
-async fn add(app: &State<'_, Arc<App>>, paths: Vec<PathBuf>) -> Result<()> {
-    let app = Arc::clone(app);
-    Ok(tokio::task::spawn_blocking(move || {
-        let pages = read_pages(&paths)?;
-        insert(&app, pages)
-    })
-    .await??)
-}
-
-/// Picks files or a folder and adds their pages after the project's last: the
-/// files in name order, numbers by value, an archive's or a PDF's own pages in
-/// theirs.
+/// Adds pages after the project's last: from picked or dropped files and
+/// folders, in name order, numbers by value, and an archive's or a PDF's own
+/// pages in theirs; or from the clipboard's image. Gives back the first page
+/// added, if any.
 #[tauri::command]
 #[specta::specta]
 pub async fn import(
     app: State<'_, Arc<App>>,
     window: Window<CefRuntime>,
     source: ImportSource,
-) -> Result<()> {
+) -> Result<Option<PageId>> {
     let dialog = rfd::AsyncFileDialog::new().set_parent(&window);
-    let paths: Vec<PathBuf> = match source {
+    let picked: Vec<PathBuf> = match source {
         ImportSource::Files => match dialog.add_filter("Pages", &EXTENSIONS).pick_files().await {
             Some(files) => files.iter().map(|file| file.path().to_owned()).collect(),
-            None => return Ok(()),
+            None => return Ok(None),
         },
         ImportSource::Folder => match dialog.pick_folder().await {
-            Some(folder) => page_files(folder.path())?,
-            None => return Ok(()),
+            Some(folder) => vec![folder.path().to_owned()],
+            None => return Ok(None),
         },
+        ImportSource::Paths(paths) => paths,
+        ImportSource::Clipboard => {
+            let app = Arc::clone(&app);
+            return Ok(tokio::task::spawn_blocking(move || add(&app, pasted()?)).await??);
+        }
     };
-    add(&app, paths).await
+    let app = Arc::clone(&app);
+    Ok(tokio::task::spawn_blocking(move || -> anyhow::Result<_> {
+        let mut paths = picked
+            .into_iter()
+            .map(page_files)
+            .collect::<io::Result<Vec<_>>>()?
+            .concat();
+        // By the whole path, so two folders' pages don't interleave.
+        alphanumeric_sort::sort_path_slice(&mut paths);
+        let pages = read_pages(&paths)?;
+        add(&app, pages)
+    })
+    .await??)
 }
 
 /// A folder of pages as a project of its own: named after the folder, created,
@@ -206,17 +223,37 @@ pub(crate) async fn open_folder(
             let name = app.library.folder_name(&folder);
             let session = app.library.create(&name)?;
             app.open(name.clone(), session)?;
-            let paths = page_files(&folder)?;
+            let mut paths = page_files(folder.clone())?;
+            alphanumeric_sort::sort_path_slice(&mut paths);
             if paths.is_empty() {
                 app.library.delete(&name)?;
                 bail!("{} holds no pages", folder.display());
             }
             let pages = read_pages(&paths)?;
-            insert(&app, pages)?;
+            add(&app, pages)?;
             Ok(name)
         })
         .await??,
     ))
+}
+
+/// The pages the clipboard's image makes, as PNG; none when it holds no image.
+fn pasted() -> anyhow::Result<Vec<Vec<u8>>> {
+    let image = match arboard::Clipboard::new().and_then(|mut clipboard| clipboard.get_image()) {
+        Ok(image) => image,
+        Err(arboard::Error::ContentNotAvailable) => return Ok(Vec::new()),
+        Err(error) => return Err(error).context("failed to read the clipboard"),
+    };
+    let mut png = Vec::new();
+    PngEncoder::new(&mut png)
+        .write_image(
+            &image.bytes,
+            u32::try_from(image.width)?,
+            u32::try_from(image.height)?,
+            ExtendedColorType::Rgba8,
+        )
+        .context("failed to encode the clipboard's image")?;
+    strip::pages(png)
 }
 
 /// An archive's images in name order, numbers by value.

@@ -346,7 +346,11 @@ export type Image = {
 
 export type ImportSource = "files" | 
 /**  Every page file directly in a folder. */
-"folder";
+"folder" | 
+/**  Files and folders dropped on the window. */
+{ paths: string[] } | 
+/**  The clipboard's image; nothing when it holds none. */
+"clipboard";
 
 /**  The inpainters, by id in the section and by name. */
 export type Inpainter = "lama" | "flux3-klein" | "qwen-image" | "qwen-image-base" | "qwen-image-uncensored";
@@ -982,8 +986,8 @@ signOut: (vendor: string) => runner("sign_out", (options) => invoke<null>("sign_
 listFonts: () => runner("list_fonts", (options) => invoke<FontFamily[]>("list_fonts", {  }, options)),
 /** `family`'s name set in it, as WebP. */
 getFontPreview: (family: string) => runner("get_font_preview", (options) => invoke<ArrayBuffer>("get_font_preview", { family }, options)),
-/** Picks files or a folder and adds their pages after the project's last: the files in name order, numbers by value, an archive's or a PDF's own pages in theirs. */
-import: (source: ImportSource) => runner("import", (options) => invoke<null>("import", { source }, options)),
+/** Adds pages after the project's last: from picked or dropped files and folders, in name order, numbers by value, and an archive's or a PDF's own pages in theirs; or from the clipboard's image. Gives back the first page added, if any. */
+import: (source: ImportSource) => runner("import", (options) => invoke<PageId | null>("import", { source }, options)),
 /** A folder of pages as a project of its own: named after the folder, created, then filled with the folder's pages. A dismissed dialog creates nothing. */
 openFolder: () => runner("open_folder", (options) => invoke<string | null>("open_folder", {  }, options)),
 /** Folder picker for the batch dialog. */

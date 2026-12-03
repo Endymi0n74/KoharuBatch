@@ -1,9 +1,13 @@
 'use client'
 
+import { getCurrentWindow } from '@tauri-apps/api/window'
+import { useEffect, useEffectEvent } from 'react'
+
 import { ColorSamplingProvider } from '@/components/controls/ColorSampling'
 import { CanvasWorkspace } from '@/components/editor/CanvasWorkspace'
 import { PageRail } from '@/components/editor/PageRail'
 import { RightSidebar } from '@/components/editor/RightSidebar'
+import { useImportPages } from '@/lib/queries'
 import {
   ResizableHandle,
   ResizablePanel,
@@ -15,6 +19,16 @@ import {
  * Clip Studio Paint's panels do, so a larger window's width goes to the canvas; the widths a user
  * drags to are remembered. */
 export function Editor() {
+  const { importPages } = useImportPages()
+  // The interface renders off-screen, so the page never sees a drag from the system: the window
+  // takes the files and folders dropped on it and tells their paths.
+  const drop = useEffectEvent((paths: string[]) => importPages({ paths }))
+  useEffect(() => {
+    const unlisten = getCurrentWindow().onDragDropEvent(({ payload }) => {
+      if (payload.type === 'drop') drop(payload.paths)
+    })
+    return () => void unlisten.then((stop) => stop())
+  }, [])
   const layout = useDefaultLayout({
     id: 'editor',
     storage: typeof window === 'undefined' ? undefined : window.localStorage,

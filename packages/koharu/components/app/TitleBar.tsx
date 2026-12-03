@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { AboutDialog } from '@/components/app/AboutDialog'
 import { BatchDialog } from '@/components/app/BatchDialog'
 import { useMacOS, WindowControls } from '@/components/app/WindowChrome'
-import { send, useCommand, useImportPages, usePage, useProject } from '@/lib/queries'
+import { send, useCommand, useImportPages, usePage, usePaste, useProject } from '@/lib/queries'
 import { deleteSelection } from '@/lib/scene'
 import { shortcutLabel, shortcuts } from '@/lib/shortcuts'
 import { useKoharuStore } from '@/lib/store'
@@ -48,6 +48,7 @@ export function TitleBar() {
   const selectLayers = useKoharuStore((state) => state.selectLayers)
   const setSettingsOpen = useKoharuStore((state) => state.setSettingsOpen)
   const { importPages, importing } = useImportPages()
+  const paste = usePaste()
   const { run: exportProject, busy: exporting } = useCommand(
     ['export-project'],
     commands.export,
@@ -211,6 +212,11 @@ export function TitleBar() {
               >
                 {t('menu.redo')}
                 <MenubarShortcut>{shortcutLabel(shortcuts.redo)}</MenubarShortcut>
+              </MenubarItem>
+              <MenubarSeparator />
+              <MenubarItem disabled={!project || importing} onClick={() => paste.run()}>
+                {t('menu.paste')}
+                <MenubarShortcut>{shortcutLabel(shortcuts.paste)}</MenubarShortcut>
               </MenubarItem>
               <MenubarSeparator />
               <MenubarItem
