@@ -358,6 +358,22 @@
       "title": "Aparência"
     },
     "backToEditor": "Voltar ao editor",
+    "canvas": {
+      "background": "Fundo",
+      "backgroundDescription": "A cor ao redor da página. Escolha uma que destaque as bordas de uma página escura ou clara.",
+      "color": "Cor",
+      "colors": {
+        "black": "Preto",
+        "custom": "Personalizada",
+        "darkGray": "Cinza-escuro",
+        "default": "Tema",
+        "lightGray": "Cinza-claro",
+        "mediumGray": "Cinza-médio"
+      },
+      "customColor": "Cor personalizada",
+      "description": "Onde você vê e edita cada página.",
+      "title": "Tela"
+    },
     "loading": "Carregando preferências…",
     "pipeline": {
       "description": "Escolha os modelos e opções usados para processar cada página.",
@@ -424,6 +440,7 @@
       "title": "Provedores"
     },
     "tabs": {
+      "canvas": "Tela",
       "appearance": "Aparência",
       "pipeline": "Pipeline",
       "providers": "Provedores",

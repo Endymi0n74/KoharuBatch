@@ -358,6 +358,22 @@
       "title": "Appearance"
     },
     "backToEditor": "Back to editor",
+    "canvas": {
+      "background": "Background",
+      "backgroundDescription": "The color around the page. Pick one that sets a dark or a light page's edges apart.",
+      "color": "Color",
+      "colors": {
+        "black": "Black",
+        "custom": "Custom",
+        "darkGray": "Dark gray",
+        "default": "Theme",
+        "lightGray": "Light gray",
+        "mediumGray": "Medium gray"
+      },
+      "customColor": "Custom color",
+      "description": "Where you view and edit each page.",
+      "title": "Canvas"
+    },
     "loading": "Loading preferences…",
     "pipeline": {
       "description": "Choose the models and options used to process each page.",
@@ -424,6 +440,7 @@
       "title": "Providers"
     },
     "tabs": {
+      "canvas": "Canvas",
       "appearance": "Appearance",
       "pipeline": "Pipeline",
       "providers": "Providers",

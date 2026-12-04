@@ -16,6 +16,10 @@ import type {
 } from '@koharu/ipc/protocol'
 
 export type CanvasTool = Tool
+
+/** The color around the page, as Photoshop's canvas color: the theme's, a gray, or a custom one. */
+export type CanvasColor = 'default' | 'black' | 'darkGray' | 'mediumGray' | 'lightGray' | 'custom'
+
 export const MIN_BRUSH_DIAMETER = 1
 export function maxBrushDiameter(size: Size): number {
   // Assume that for all sizes below 2048 width, 128 is sufficient.
@@ -81,6 +85,9 @@ interface KoharuStore {
   processingScope: PipelineScope
   processingStages: Stage[]
   settingsOpen: boolean
+  canvasColor: CanvasColor
+  /** The custom color, kept while another is picked, as Photoshop keeps its last one. */
+  customCanvasColor: string
   /** Whether the History window shows over the canvas. */
   historyOpen: boolean
   selectPages: (pages: PageId[]) => void
@@ -89,6 +96,8 @@ interface KoharuStore {
   setProcessingScope: (scope: PipelineScope) => void
   setProcessingStages: (stages: Stage[]) => void
   setSettingsOpen: (open: boolean) => void
+  setCanvasColor: (color: CanvasColor) => void
+  setCustomCanvasColor: (color: string) => void
   setHistoryOpen: (open: boolean) => void
   selectLayers: (layers: LayerId[]) => void
   setTool: (tool: CanvasTool) => void
@@ -116,6 +125,8 @@ export const useKoharuStore = create<KoharuStore>()((set) => ({
   processingScope: 'project',
   processingStages: [...pipelineStages],
   settingsOpen: false,
+  canvasColor: 'default',
+  customCanvasColor: '#808080',
   historyOpen: false,
   selectPages: (selectedPages) => set({ selectedPages: [...new Set(selectedPages)] }),
   showPanel: (panel) => set({ panel, storyHover: null }),
@@ -123,6 +134,8 @@ export const useKoharuStore = create<KoharuStore>()((set) => ({
   setProcessingScope: (processingScope) => set({ processingScope }),
   setProcessingStages: (processingStages) => set({ processingStages }),
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+  setCanvasColor: (canvasColor) => set({ canvasColor }),
+  setCustomCanvasColor: (customCanvasColor) => set({ customCanvasColor }),
   setHistoryOpen: (historyOpen) => set({ historyOpen }),
   selectLayers: (selectedLayers) => set({ selectedLayers: [...new Set(selectedLayers)] }),
   setTool: (tool) => set({ tool }),

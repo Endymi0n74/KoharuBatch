@@ -1,11 +1,12 @@
 'use client'
 
-import { ArrowLeft, Cpu, KeyRound, Monitor, Moon, Palette, Sun, Type } from 'lucide-react'
+import { ArrowLeft, Cpu, KeyRound, Monitor, Moon, Palette, Pencil, Sun, Type } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Choice } from '@/components/controls/Choice'
+import { ColorWell } from '@/components/controls/ColorWell'
 import { PipelinePreferences } from '@/components/preferences/PipelinePreferences'
 import {
   PreferencePage,
@@ -24,7 +25,7 @@ import {
   useModels,
   usePreferences,
 } from '@/lib/queries'
-import { useKoharuStore } from '@/lib/store'
+import { useKoharuStore, type CanvasColor } from '@/lib/store'
 import { Button } from '@koharu/ui/components/button'
 import { ScrollArea } from '@koharu/ui/components/scroll-area'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@koharu/ui/components/tabs'
@@ -32,6 +33,7 @@ import { ToggleGroup, ToggleGroupItem } from '@koharu/ui/components/toggle-group
 
 const tabs = [
   ['appearance', Palette],
+  ['canvas', Pencil],
   ['pipeline', Cpu],
   ['providers', KeyRound],
   ['typesetting', Type],
@@ -91,6 +93,9 @@ export function SettingsPage() {
           <div className='mx-auto w-full max-w-4xl px-10 py-10'>
             <TabsContent value='appearance'>
               <AppearancePreferences />
+            </TabsContent>
+            <TabsContent value='canvas'>
+              <CanvasPreferences />
             </TabsContent>
             <TabsContent value='pipeline'>
               {preferences ? (
@@ -173,6 +178,59 @@ function AppearancePreferences() {
             label={t('settings.appearance.language')}
             onChange={(language) => void i18n.changeLanguage(language)}
           />
+        </PreferenceRow>
+      </PreferenceSection>
+    </PreferencePage>
+  )
+}
+
+/** Photoshop's canvas colors, in its menu's order. */
+const canvasColors: CanvasColor[] = [
+  'default',
+  'black',
+  'darkGray',
+  'mediumGray',
+  'lightGray',
+  'custom',
+]
+
+/** The canvas's settings: the color around the page, as Photoshop's canvas color. */
+function CanvasPreferences() {
+  const { t } = useTranslation()
+  const canvasColor = useKoharuStore((state) => state.canvasColor)
+  const setCanvasColor = useKoharuStore((state) => state.setCanvasColor)
+  const customCanvasColor = useKoharuStore((state) => state.customCanvasColor)
+  const setCustomCanvasColor = useKoharuStore((state) => state.setCustomCanvasColor)
+  const colors = Object.fromEntries(
+    canvasColors.map((color) => [color, t(`settings.canvas.colors.${color}`)]),
+  ) as Record<CanvasColor, string>
+
+  return (
+    <PreferencePage
+      title={t('settings.canvas.title')}
+      description={t('settings.canvas.description')}
+    >
+      {/* Photoshop's canvas color, which its menu on the area around the image picks. */}
+      <PreferenceSection
+        title={t('settings.canvas.background')}
+        description={t('settings.canvas.backgroundDescription')}
+      >
+        <PreferenceRow title={t('settings.canvas.color')}>
+          <div className='flex items-center gap-2'>
+            <Choice
+              value={canvasColor}
+              choices={colors}
+              label={t('settings.canvas.color')}
+              onChange={setCanvasColor}
+            />
+            {canvasColor === 'custom' && (
+              <ColorWell
+                label={t('settings.canvas.customColor')}
+                value={customCanvasColor}
+                onChange={setCustomCanvasColor}
+              />
+            )}
+          </div>
         </PreferenceRow>
       </PreferenceSection>
     </PreferencePage>

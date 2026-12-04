@@ -358,6 +358,22 @@
       "title": "Giao diện"
     },
     "backToEditor": "Về trình biên tập",
+    "canvas": {
+      "background": "Nền",
+      "backgroundDescription": "Màu quanh trang. Chọn màu giúp nhìn rõ mép của trang tối hoặc sáng.",
+      "color": "Màu",
+      "colors": {
+        "black": "Đen",
+        "custom": "Tùy chỉnh",
+        "darkGray": "Xám đậm",
+        "default": "Chế độ màu",
+        "lightGray": "Xám nhạt",
+        "mediumGray": "Xám vừa"
+      },
+      "customColor": "Màu tùy chỉnh",
+      "description": "Nơi bạn xem và chỉnh sửa từng trang.",
+      "title": "Trang vẽ"
+    },
     "loading": "Đang tải cài đặt…",
     "pipeline": {
       "description": "Chọn mô hình và tùy chọn cho từng bước xử lý trang.",
@@ -424,6 +440,7 @@
       "title": "Nhà cung cấp"
     },
     "tabs": {
+      "canvas": "Trang vẽ",
       "appearance": "Giao diện",
       "pipeline": "Quy trình xử lý",
       "providers": "Nhà cung cấp",

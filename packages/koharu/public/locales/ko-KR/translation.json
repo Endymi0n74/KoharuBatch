@@ -358,6 +358,22 @@
       "title": "모양"
     },
     "backToEditor": "편집기로 돌아가기",
+    "canvas": {
+      "background": "배경",
+      "backgroundDescription": "페이지 주변의 색입니다. 어두운 페이지나 밝은 페이지의 가장자리가 잘 보이는 색을 고르세요.",
+      "color": "색상",
+      "colors": {
+        "black": "검정",
+        "custom": "사용자 정의",
+        "darkGray": "진한 회색",
+        "default": "테마",
+        "lightGray": "밝은 회색",
+        "mediumGray": "중간 회색"
+      },
+      "customColor": "사용자 정의 색상",
+      "description": "각 페이지를 보고 편집하는 곳입니다.",
+      "title": "캔버스"
+    },
     "loading": "환경 설정 불러오는 중…",
     "pipeline": {
       "description": "각 페이지 처리에 사용할 모델과 옵션을 선택합니다.",
@@ -424,6 +440,7 @@
       "title": "제공자"
     },
     "tabs": {
+      "canvas": "캔버스",
       "appearance": "모양",
       "pipeline": "파이프라인",
       "providers": "제공자",

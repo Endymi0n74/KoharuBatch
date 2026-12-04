@@ -358,6 +358,22 @@
       "title": "外觀"
     },
     "backToEditor": "返回編輯器",
+    "canvas": {
+      "background": "背景",
+      "backgroundDescription": "頁面周圍的顏色。選擇能讓深色或淺色頁面邊緣清楚可見的顏色。",
+      "color": "顏色",
+      "colors": {
+        "black": "黑色",
+        "custom": "自訂",
+        "darkGray": "深灰色",
+        "default": "主題",
+        "lightGray": "淺灰色",
+        "mediumGray": "中灰色"
+      },
+      "customColor": "自訂顏色",
+      "description": "檢視與編輯每一頁的地方。",
+      "title": "畫布"
+    },
     "loading": "正在載入偏好設定…",
     "pipeline": {
       "description": "選擇用於處理每個頁面的模型和選項。",
@@ -424,6 +440,7 @@
       "title": "提供者"
     },
     "tabs": {
+      "canvas": "畫布",
       "appearance": "外觀",
       "pipeline": "流程",
       "providers": "提供者",

@@ -358,6 +358,22 @@
       "title": "Apparence"
     },
     "backToEditor": "Retour à l’éditeur",
+    "canvas": {
+      "background": "Arrière-plan",
+      "backgroundDescription": "La couleur autour de la page. Choisissez-en une qui fait ressortir les bords d’une page sombre ou claire.",
+      "color": "Couleur",
+      "colors": {
+        "black": "Noir",
+        "custom": "Personnalisée",
+        "darkGray": "Gris foncé",
+        "default": "Thème",
+        "lightGray": "Gris clair",
+        "mediumGray": "Gris moyen"
+      },
+      "customColor": "Couleur personnalisée",
+      "description": "L’endroit où vous affichez et modifiez chaque page.",
+      "title": "Zone de travail"
+    },
     "loading": "Chargement des préférences…",
     "pipeline": {
       "description": "Choisissez les modèles et les options utilisés pour traiter chaque page.",
@@ -424,6 +440,7 @@
       "title": "Fournisseurs"
     },
     "tabs": {
+      "canvas": "Zone de travail",
       "appearance": "Apparence",
       "pipeline": "Pipeline",
       "providers": "Fournisseurs",

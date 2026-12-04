@@ -358,6 +358,22 @@
       "title": "Görünüm"
     },
     "backToEditor": "Düzenleyiciye dön",
+    "canvas": {
+      "background": "Arka plan",
+      "backgroundDescription": "Sayfanın çevresindeki renk. Koyu ya da açık bir sayfanın kenarlarını belli eden bir renk seçin.",
+      "color": "Renk",
+      "colors": {
+        "black": "Siyah",
+        "custom": "Özel",
+        "darkGray": "Koyu gri",
+        "default": "Tema",
+        "lightGray": "Açık gri",
+        "mediumGray": "Orta gri"
+      },
+      "customColor": "Özel renk",
+      "description": "Her sayfayı görüntüleyip düzenlediğiniz yer.",
+      "title": "Tuval"
+    },
     "loading": "Tercihler yükleniyor…",
     "pipeline": {
       "description": "Her sayfayı işlemek için kullanılan modelleri ve seçenekleri seçin.",
@@ -424,6 +440,7 @@
       "title": "Sağlayıcılar"
     },
     "tabs": {
+      "canvas": "Tuval",
       "appearance": "Görünüm",
       "pipeline": "İşlem hattı",
       "providers": "Sağlayıcılar",
