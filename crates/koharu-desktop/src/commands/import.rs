@@ -39,7 +39,7 @@ use tauri::{State, Window};
 use tauri_runtime_cef::CefRuntime;
 
 use super::Result;
-use crate::{app::App, profile, strip};
+use crate::{app::App, strip};
 
 #[derive(Clone, Debug, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
@@ -146,7 +146,7 @@ fn read_pages(paths: &[PathBuf]) -> anyhow::Result<Vec<Vec<u8>>> {
             })?;
             let mut pages = Vec::new();
             for image in read(path)? {
-                pages.extend(strip::pages(profile::to_srgb(image)?)?);
+                pages.extend(strip::pages(koharu_image::to_srgb(image)?)?);
             }
             Ok(pages)
         })

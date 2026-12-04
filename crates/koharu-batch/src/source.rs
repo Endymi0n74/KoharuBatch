@@ -8,6 +8,7 @@ use std::{
 
 use alphanumeric_sort::compare_path;
 use anyhow::{Context as _, Result, ensure};
+use koharu_image::to_srgb;
 
 /// What a page image ends with.
 const EXTENSIONS: [&str; 4] = ["png", "jpg", "jpeg", "webp"];
@@ -32,7 +33,7 @@ pub fn pages(input: &Path) -> Result<Vec<Page>> {
         vec![Page {
             relative: PathBuf::from(name_of(input)),
             path: Some(input.to_owned()),
-            bytes: fs_err::read(input)?,
+            bytes: to_srgb(fs_err::read(input)?)?,
         }]
     };
     ensure!(!pages.is_empty(), "{} holds no page image", input.display());
@@ -49,7 +50,7 @@ fn folder(folder: &Path) -> Result<Vec<Page>> {
         .map(|(relative, path)| {
             Ok(Page {
                 relative,
-                bytes: fs_err::read(&path)?,
+                bytes: to_srgb(fs_err::read(&path)?)?,
                 path: Some(path),
             })
         })
@@ -94,12 +95,14 @@ fn archive(input: &Path) -> Result<Vec<Page>> {
     entries.sort_by(|(left, _), (right, _)| compare_path(Path::new(left), Path::new(right)));
     Ok(entries
         .into_iter()
-        .map(|(name, bytes)| Page {
-            relative: PathBuf::from(name_of(Path::new(&name))),
-            path: None,
-            bytes,
+        .map(|(name, bytes)| {
+            Ok(Page {
+                relative: PathBuf::from(name_of(Path::new(&name))),
+                path: None,
+                bytes: to_srgb(bytes)?,
+            })
         })
-        .collect())
+        .collect::<Result<Vec<_>>>()?)
 }
 
 /// The file name `path` ends with, or the whole path when it names none.
@@ -121,12 +124,25 @@ fn extension(path: &Path) -> String {
 mod tests {
     use super::*;
 
+    fn png() -> Vec<u8> {
+        let mut bytes = Vec::new();
+        image::DynamicImage::new_rgb8(1, 1)
+            .write_to(
+                &mut std::io::Cursor::new(&mut bytes),
+                image::ImageFormat::Png,
+            )
+            .expect("a PNG");
+        bytes
+    }
+
     #[test]
     fn a_folder_is_read_in_name_order() {
         let directory = tempfile::tempdir().expect("a folder");
-        for name in ["10.png", "2.png", "notes.txt"] {
-            fs_err::write(directory.path().join(name), name.as_bytes()).expect("a page");
+        let png = png();
+        for name in ["10.png", "2.png"] {
+            fs_err::write(directory.path().join(name), &png).expect("a page");
         }
+        fs_err::write(directory.path().join("notes.txt"), b"notes").expect("a note");
 
         let pages = pages(directory.path()).expect("the pages");
 
@@ -141,10 +157,11 @@ mod tests {
     #[test]
     fn a_folder_tree_is_read_below_its_folders() {
         let directory = tempfile::tempdir().expect("a folder");
+        let png = png();
         for name in ["cover.png", "ch1/001.png", "ch2/001.png"] {
             let path = directory.path().join(name);
             fs_err::create_dir_all(path.parent().expect("a folder")).expect("the folder");
-            fs_err::write(path, name.as_bytes()).expect("a page");
+            fs_err::write(path, &png).expect("a page");
         }
 
         let pages = pages(directory.path()).expect("the pages");

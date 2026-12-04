@@ -5,7 +5,6 @@ mod app;
 mod commands;
 mod events;
 mod library;
-mod profile;
 mod screen;
 mod strip;
 

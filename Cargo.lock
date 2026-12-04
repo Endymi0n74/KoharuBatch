@@ -5414,7 +5414,7 @@ dependencies = [
  "objc2-core-foundation",
  "objc2-io-kit",
  "thiserror 2.0.21",
- "windows 0.62.2",
+ "windows",
  "zbus",
 ]
 
@@ -5543,6 +5543,7 @@ dependencies = [
  "clap",
  "fs-err",
  "image",
+ "koharu-image",
  "koharu-llm",
  "koharu-ml",
  "koharu-pipeline",
@@ -5642,6 +5643,7 @@ dependencies = [
  "koharu-agent",
  "koharu-canvas",
  "koharu-config",
+ "koharu-image",
  "koharu-llm",
  "koharu-pipeline",
  "koharu-psd",
@@ -5650,7 +5652,6 @@ dependencies = [
  "koharu-scene",
  "koharu-sentry",
  "kurbo",
- "moxcms",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
  "parking_lot 0.13.0",
@@ -5704,6 +5705,15 @@ version = "0.103.3"
 dependencies = [
  "koharu-bindgen",
  "libloading 0.9.1",
+]
+
+[[package]]
+name = "koharu-image"
+version = "0.103.3"
+dependencies = [
+ "anyhow",
+ "image",
+ "moxcms",
 ]
 
 [[package]]

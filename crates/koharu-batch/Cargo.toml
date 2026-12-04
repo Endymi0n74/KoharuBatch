@@ -15,6 +15,7 @@ alphanumeric-sort = { workspace = true }
 anyhow = { workspace = true }
 clap = { workspace = true }
 fs-err = { workspace = true }
+koharu-image = { workspace = true }
 koharu-llm = { workspace = true }
 koharu-ml = { workspace = true }
 koharu-pipeline = { workspace = true }
