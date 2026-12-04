@@ -75,3 +75,7 @@ La couleur du canvas revenait à « Thème » après rechargement. `useKoharuSto
 
 - `4361bc06` **partiellement porté** : `TypeBar` et `mod+v` existent déjà, donc le quickstart EN/JA/ZH renvoie à la barre affichée à côté du texte et les trois `reference/shortcuts.mdx` listent `Ctrl+V` / `Command+V`. Écartés faute de fonctionnalité : déplacement au clavier (aucune touche flèche gérée), export JPEG et WebP (`ExportFormat` = `Png`/`Psd`/`Cbz`), lien `how-it-works` (pages supprimées), reformulation sans changement de sens du paragraphe pinceau.
 - `bda45309` **écarté** : correction de front matter de `how-it-works/rendering.mdx`, absente du fork ; aucune autre page du fork n’a d’apostrophe dans une description à guillemets simples.
+
+## Fenêtre amont close (4/12/2026) — `bda45309`
+
+`upstream/main` = `bda45309`, identique à la frontière déjà traitée et à `git ls-remote` ; `git rev-list --count bda45309..upstream/main` = 0. Aucun commit à porter ni à écarter dans cette passe. Le dernier portage est vérifié intact : les lignes de `4361bc06` sont présentes dans les six pages EN/JA/ZH, `mint validate` passe le build strict et la validation, `oxfmt --check` est propre sur les six pages et les quatre fichiers de formatage, et `bun run check` signale 25 fichiers — les 24 copies shadcn vendorisées et `packages/ipc/src/protocol.ts` généré.

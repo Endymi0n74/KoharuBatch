@@ -1,5 +1,13 @@
 > État actuel (paquet local 0.112.0 synchronisé sur l’amont, avec la baguette magique, le tampon de duplication, llama.cpp b12973, Qwen 4 35B A3B, la pression du stylet, le zoom, la couleur du canvas et la conversion sRGB) : exe `58523663…`, sidecar `bf221b03…`, zip portable `a5bf7606…` ; l’app et le sidecar sont reconstruits ensemble, le paquet portable et `D:\Codex\KoharuBatch` portent ces binaires. Les sections suivantes décrivent l’historique 0.93.0 à 0.112.0 et le portage amont.
 
+Fenêtre amont close (4/12/2026) — `bda45309`
+============================================
+
+- `git fetch upstream main --tags`, puis `git ls-remote upstream refs/heads/main` = `bda45309eb30b3e442f1be7a8e30ee6034f81302`, identique à la frontière déjà traitée : `git rev-list --count bda45309..upstream/main` = **0**. Aucun cherry-pick, aucun conflit, aucun fichier modifié pour ce motif.
+- Dernier portage intact : les six pages de `4361bc06` contiennent leurs lignes (quickstart EN/JA/ZH, `Ctrl+V` EN/JA/ZH dans `reference/shortcuts.mdx`), et `bda45309` reste écarté faute de page `how-it-works/rendering.mdx`.
+- Contrôles de la passe : `mint validate` → `success build passed` et `success validation passed` (exit 0) ; `oxfmt --check` propre sur les dix fichiers touchés par les deux derniers portages (six pages, `ColorSampling.tsx` et les trois modules Sentry) ; `bun run check` signale **25** fichiers, les 24 copies shadcn de `packages/ui` et `packages/ipc/src/protocol.ts` généré, conformément à la politique consignée ; arbre suivi propre ; `origin/port/upstream-0.103` = `bfbf6c90`.
+- Aucun paquet ni release reconstruit : rien n’a changé côté code depuis 0.112.0.
+
 Portage amont du 4/12/2026 — `4361bc06` et `bda45309`
 =====================================================
 
