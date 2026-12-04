@@ -93,7 +93,7 @@ fn archive(input: &Path) -> Result<Vec<Page>> {
         entries.push((name, bytes));
     }
     entries.sort_by(|(left, _), (right, _)| compare_path(Path::new(left), Path::new(right)));
-    Ok(entries
+    entries
         .into_iter()
         .map(|(name, bytes)| {
             Ok(Page {
@@ -102,7 +102,7 @@ fn archive(input: &Path) -> Result<Vec<Page>> {
                 bytes: to_srgb(bytes)?,
             })
         })
-        .collect::<Result<Vec<_>>>()?)
+        .collect()
 }
 
 /// The file name `path` ends with, or the whole path when it names none.

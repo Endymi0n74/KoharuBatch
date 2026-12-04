@@ -255,8 +255,11 @@ fn solve(mut a: [[f64; 6]; 6], mut b: [f64; 6]) -> Option<[f64; 6]> {
         b.swap(column, pivot);
         for row in column + 1..6 {
             let factor = a[row][column] / a[column][column];
-            for k in column..6 {
-                a[row][k] -= factor * a[column][k];
+            let (above, below) = a.split_at_mut(row);
+            let pivot = &above[column];
+            let target = &mut below[0];
+            for (cell, pivot) in target[column..].iter_mut().zip(&pivot[column..]) {
+                *cell -= factor * *pivot;
             }
             b[row] -= factor * b[column];
         }
