@@ -6,7 +6,7 @@ Fenêtre amont close (4/12/2026) — `bda45309`
 - `git fetch upstream main --tags` (des tags déjà présents localement sont refusés sans écrasement, d’où une sortie 1), puis `git ls-remote upstream refs/heads/main` = `bda45309eb30b3e442f1be7a8e30ee6034f81302`, identique à la frontière déjà traitée : `git rev-list --count bda45309..upstream/main` = **0**. Aucun cherry-pick, aucun conflit, aucun fichier modifié pour ce motif.
 - Dernier portage intact : les six pages de `4361bc06` contiennent leurs lignes (quickstart EN/JA/ZH, `Ctrl+V` EN/JA/ZH dans `reference/shortcuts.mdx`), et `bda45309` reste écarté faute de page `how-it-works/rendering.mdx`.
 - Contrôles de la passe : `mint validate` → `success build passed` et `success validation passed` (exit 0) ; `oxfmt --check` propre sur les dix derniers fichiers touchés (six pages, `ColorSampling.tsx` et les trois modules Sentry) ; `bun run check` signale **25** fichiers, les 24 copies shadcn de `packages/ui` et `packages/ipc/src/protocol.ts` généré, conformément à la politique consignée ; arbre suivi propre, aucun fichier supprimé ; la branche est poussée à la fin de la passe.
-- Aucun paquet ni release reconstruit : rien n’a changé côté code depuis 0.112.0.
+- Aucun paquet ni release reconstruit : le tag `v0.112.0` (`40a7de7e`, 09:20) précède `141c3ac3` (tilt du lettrage droit, 11:57), `79cb4b57` (clippy) et les formatages de cette passe ; le paquet publié ne contient donc pas ces correctifs, et la version publiée reste 0.112.0.
 
 Portage amont du 4/12/2026 — `4361bc06` et `bda45309`
 =====================================================
