@@ -59,5 +59,5 @@ La couleur du canvas revenait à « Thème » après rechargement. `useKoharuSto
 ## Limites
 
 - La grille, les règles, l’ouverture par l’OS et les raccourcis configurables restent hors du fork ; ils sont écartés avec leur dépendance architecturale, pas reproduits partiellement.
-- Le paquet macOS échoue sur le certificat de signature (`SecKeychainItemImport: Unable to decode the provided data`), pas sur le code. Ce n’est pas corrigé ici : le certificat doit être fourni dans les secrets du dépôt. La matrice a réussi sur Windows, Ubuntu x86_64 et Ubuntu ARM ; `latest.json` contient Linux et Windows, sans `darwin-aarch64`.
+- Le paquet macOS a échoué sur le certificat de signature (`SecKeychainItemImport: Unable to decode the provided data`), pas sur le code. Le job macOS a depuis été retiré de la matrice de release : sans `.p12` valide, il ne peut produire d’app signée. La matrice a réussi sur Windows, Ubuntu x86_64 et Ubuntu ARM ; `latest.json` contient Linux et Windows, sans `darwin-aarch64`.
 - `weights_bytes` ne lit que la première partie d’un GGUF découpé, comportement repris de l’amont ; Qwen 4 (environ 50 Go, non utilisé pour la traduction) n’a été ni téléchargé ni chargé.
