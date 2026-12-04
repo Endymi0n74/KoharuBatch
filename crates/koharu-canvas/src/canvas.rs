@@ -481,7 +481,7 @@ impl Canvas {
                 // none.
                 let contact = matches!(pointer.pointer_type, PointerType::Touch | PointerType::Pen)
                     .then_some(PointerButton::Primary);
-                let sample = self.view.sample(&state);
+                let sample = self.view.sample(&pointer, &state);
                 self.down(id(&pointer), button.or(contact), sample)?
             }
             PointerEvent::Move(PointerUpdate {
@@ -494,12 +494,12 @@ impl Canvas {
                 let samples: Vec<Sample> = coalesced
                     .iter()
                     .chain([&current])
-                    .map(|state| self.view.sample(state))
+                    .map(|state| self.view.sample(&pointer, state))
                     .collect();
                 self.moved(id(&pointer), &samples)
             }
             PointerEvent::Up(PointerButtonEvent { pointer, state, .. }) => {
-                let sample = self.view.sample(&state);
+                let sample = self.view.sample(&pointer, &state);
                 self.up(id(&pointer), sample)?
             }
             PointerEvent::Cancel(_) => {
@@ -514,15 +514,23 @@ impl Canvas {
                 }
                 Vec::new()
             }
-            PointerEvent::Scroll(PointerScrollEvent { delta, state, .. }) => {
-                let sample = self.view.sample(&state);
+            PointerEvent::Scroll(PointerScrollEvent {
+                pointer,
+                delta,
+                state,
+            }) => {
+                let sample = self.view.sample(&pointer, &state);
                 match self.context() {
                     Some(cx) => tools::pan::wheel(&cx, sample, delta),
                     None => Vec::new(),
                 }
             }
-            PointerEvent::Gesture(PointerGestureEvent { gesture, state, .. }) => {
-                let sample = self.view.sample(&state);
+            PointerEvent::Gesture(PointerGestureEvent {
+                pointer,
+                gesture,
+                state,
+            }) => {
+                let sample = self.view.sample(&pointer, &state);
                 match (gesture, self.context()) {
                     (PointerGesture::Pinch(delta), Some(cx)) => {
                         tools::pan::pinch(&cx, sample, delta)
@@ -610,8 +618,11 @@ impl Canvas {
                 Press::answers(tools::picker::pick(&cx, sample)?)
             }
             (tool, Some(PointerButton::Primary)) if tool.is_brush() => {
-                tools::brush::press(&cx, sample)
+                tools::brush::press(&cx, tool, sample)
             }
+            // A pen's eraser end, W3C's eraser button, erases whatever the
+            // tool, as the middle button pans.
+            (_, Some(PointerButton::PenEraser)) => tools::brush::press(&cx, Tool::Eraser, sample),
             _ => Press::default(),
         };
         if let Some(gesture) = press.gesture {
@@ -757,6 +768,16 @@ impl Canvas {
         Ok(Some(&target.texture))
     }
 
+    /// Whether the brush's ring follows the pointer: with a brush tool, and
+    /// through a stroke, which a pen's eraser end makes with any tool.
+    fn ringed(&self) -> bool {
+        self.tool.is_brush()
+            || self
+                .gesture
+                .as_ref()
+                .is_some_and(|active| matches!(active.gesture, Gesture::Stroke(_)))
+    }
+
     /// Everything a draw reads.
     fn look(&self) -> Look {
         let gesture = self.gesture.as_ref().map(|active| &active.gesture);
@@ -777,7 +798,7 @@ impl Canvas {
             area: self.marked,
             ring: self
                 .pointer
-                .filter(|_| self.tool.is_brush())
+                .filter(|_| self.ringed())
                 .map(|sample| sample.screen),
             gesture: gesture.map_or(GestureLook::None, Gesture::look),
             typing: self
@@ -922,7 +943,7 @@ impl Canvas {
                 overlay.caret(typing.caret(), to_screen);
             }
         }
-        if self.tool.is_brush()
+        if self.ringed()
             && let Some(sample) = self.pointer
         {
             overlay.ring(sample.screen, self.brush.diameter);
