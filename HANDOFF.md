@@ -1,5 +1,15 @@
 > État actuel (paquet local 0.112.0 synchronisé sur l’amont, avec la baguette magique, le tampon de duplication, llama.cpp b12973, Qwen 4 35B A3B, la pression du stylet, le zoom, la couleur du canvas et la conversion sRGB) : exe `58523663…`, sidecar `bf221b03…`, zip portable `a5bf7606…` ; l’app et le sidecar sont reconstruits ensemble, le paquet portable et `D:\Codex\KoharuBatch` portent ces binaires. Les sections suivantes décrivent l’historique 0.93.0 à 0.112.0 et le portage amont.
 
+Portage amont du 4/12/2026 — `4361bc06` et `bda45309`
+=====================================================
+
+- Référence : `git fetch upstream main --tags` puis `git ls-remote upstream refs/heads/main` = `bda45309eb30b3e442f1be7a8e30ee6034f81302` ; deux commits après `26e2eb45`, aucune release au-delà de 0.112.0.
+- `4361bc06` **partiellement porté** : le fork a déjà `TypeBar`, et `mod+v` y colle l’image du presse-papiers en nouvelle page depuis le canvas comme depuis le menu. Le quickstart EN/JA/ZH renvoie donc à la barre qui apparaît à côté du texte, et les trois `reference/shortcuts.mdx` listent `Ctrl+V` / `Command+V`.
+- Parties de `4361bc06` **écartées** : déplacement au clavier (aucune touche flèche n’est gérée dans `packages/koharu`, seules des icônes lucide portent ces noms) ; export JPEG et WebP (`ExportFormat` ne connaît que `Png`, `Psd` et `Cbz`, sans PDF) ; lien vers `how-it-works` dans les guides, page supprimée par le fork ; reformulation du paragraphe pinceau de `canvas.mdx`, sans changement de sens.
+- `bda45309` **écarté** : il met entre guillemets doubles la description front matter de `how-it-works/rendering.mdx`, page absente du fork. Les descriptions des 84 `.mdx` du fork ne contiennent aucune apostrophe dans une chaîne à guillemets simples ; aucun défaut équivalent.
+- Aucune release ni reconstruction : documentation seule, `bun run build` non relancé.
+- Contrôles : `oxfmt` sur les six pages touchées (il aligne au passage une ligne déjà non formatée de `zh/reference/shortcuts.mdx`), `git diff` limité à ces six pages, aucun fichier Rust ou TypeScript modifié.
+
 Nettoyage du dossier de travail — 4/12/2026
 ===========================================
 

@@ -68,3 +68,10 @@ La couleur du canvas revenait à « Thème » après rechargement. `useKoharuSto
 
 - `e5ca373f` → `57df4516` (trailer) : les docs EN/JA/ZH disent qu’un stylet règle la largeur du pinceau par sa pression et que son extrémité gomme efface comme **Eraser**. Les trois passages sont adaptés au texte local du fork.
 - `26e2eb45` **écarté** : skew, distorsion et perspective, et export PSD des textes déformés. `Mode::Distort`/`Perspective` et l’export PSD de texte déformé n’existent pas dans le fork ; ce commit documente une fonctionnalité hors périmètre. Aucun code n’est porté.
+
+## Nouveaux commits amont du 4/12/2026 (`4361bc06`, `bda45309`)
+
+`upstream/main` = `bda45309`, vérifié par `git ls-remote` ; deux commits après `26e2eb45`, aucune release au-delà de 0.112.0. Aucun code produit.
+
+- `4361bc06` **partiellement porté** : `TypeBar` et `mod+v` existent déjà, donc le quickstart EN/JA/ZH renvoie à la barre affichée à côté du texte et les trois `reference/shortcuts.mdx` listent `Ctrl+V` / `Command+V`. Écartés faute de fonctionnalité : déplacement au clavier (aucune touche flèche gérée), export JPEG et WebP (`ExportFormat` = `Png`/`Psd`/`Cbz`), lien `how-it-works` (pages supprimées), reformulation sans changement de sens du paragraphe pinceau.
+- `bda45309` **écarté** : correction de front matter de `how-it-works/rendering.mdx`, absente du fork ; aucune autre page du fork n’a d’apostrophe dans une description à guillemets simples.
