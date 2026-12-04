@@ -15,6 +15,8 @@ Synchronisation amont — version 0.112.0
 - Contrôles : `cargo fmt --all -- --check` 0 ; `cargo test -p koharu-canvas -p koharu-batch -p koharu-image` 54/54 + 23/23 + 3/3 ; `tsc --noEmit` koharu/ipc/ui 0 ; `bun run test` 40/40 ; `oxfmt --check` OK sur les fichiers touchés.
 - Release : `v0.112.0` (paquet portable, exe, sidecar, `SHA256SUMS` du paquet et `SHA256SUMS-assets` des fichiers téléchargés). Toutes les releases/tags antérieurs (`v0.111.0`, `v0.104.1-port103`, `v0.104.0-port103`, `v0.103.3-port103`, `v0.103.2-port103`, `v0.93.0`, `v0.89.0`, `v0.88.3`, `v0.88.2`) ont été supprimés du dépôt du fork ; seule `v0.112.0` reste publiée.
 - Documentation : le README et les notes de `v0.112.0` indiquent que les releases publiées couvrent Windows et Linux ; macOS reste compilable localement mais n’est pas publié tant que le job macOS n’est pas restauré et qu’un certificat `.p12` valide n’est pas fourni. Le champ `notes` de `latest.json` reprend ce périmètre.
+- Correctif de portée : `3745d870` (maintien du tilt du lettrage droit et lecture des colonnes courtes comme verticales) porté en `141c3ac3` ; ses six tests de mesure passent et le fichier correspond désormais à `upstream/main`.
+- CI : `cargo clippy --workspace --all-targets -- -D warnings` 0 et `cargo test --workspace --tests` 0. Les deux avertissements clippy ont été corrigés sans `allow` dans `align.rs` (élimination de Gauss) et `source.rs` (lecture d’archive).
 - Limite : le job de release macOS a été retiré de `.github/workflows/release.yml` ; le certificat `.p12` du dépôt est absent ou illisible (`SecKeychainItemImport: Unable to decode the provided data`), donc aucune release macOS utilisable ne peut être produite. `latest.json` n’a pas d’entrée `darwin-aarch64`. Le calcul de taille d’un GGUF découpé (`weights_bytes`) ne somme que la première partie, comme l’amont ; Qwen 4 n’a pas été téléchargé.
 
 Portage amont du 4/12/2026 — version 0.104.1
@@ -394,7 +396,7 @@ Retirés après essai :
 
 - chaîne rig 0.47 (`dc74e90a`, `2870c37b`, `78c71514`, `3cf6b964`, `8d5b7cbe`, `eef34b09`, `b99856a9`) : l'API de conversation et de relance diffère en 0.46 ;
 - galerie / Kindle / reader (`4d261936`, `ed745a23`, `547fc5db`, `db9de2cd`) : absents du fork ;
-- format de projet 1.1/1.3 et typographie (ruby, gras/italique, vertical, styles de noyau, vietnamien) : `62d0ac25`, `962de5b7`, `e9243541`, `7955303e`, `e1011543`, `c784a404`, `83cd4d96`, `3745d870`, `fdd04065` ;
+- format de projet 1.1/1.3 et typographie (ruby, gras/italique, vertical, styles de noyau, vietnamien) : `62d0ac25`, `962de5b7`, `e9243541`, `7955303e`, `e1011543`, `c784a404`, `83cd4d96`, `fdd04065` ;
 - export PDF/JPEG/WebP (`2d882afc`, `62d4de9f`) : dépend de `koharu-extensions`/`krilla` et de l'`ExportRequest` 0.103 ;
 - UI liée au store 0.103 (`78d1c38c`, `3ff8214b`, `ceafd09f`), dialogue de mise à jour (`f723e798`), veille Linux (`3210ba9d`), vitesse de téléchargement (`c7d6fb85`) et locale vi (`a2781ede`), depuis portées en 0.104–0.106.2 ;
 - docs, CI, dépendances et releases : hors périmètre du fork.

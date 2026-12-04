@@ -38,7 +38,7 @@ Les conflits du port `48d3a452` ont été résolus en conservant l’architectur
 Le tableau ci-dessous donne un sort à **chacun** des 196 `+` antérieurs ou égaux à la frontière `dd544a5e`. Les 7 postérieurs ci-dessus complètent les 203.
 | Sort | Nombre |
 |---|---:|
-| PORTÉ | 21 |
+| PORTÉ | 22 |
 | HORS CODE | 121 |
 | ÉCARTÉ DOC. | 34 |
 | ÉCARTÉ PRÉ-BASE | 20 |
@@ -144,7 +144,7 @@ Les 8 ports à sujet identique sont ceux du cycle 0.104–0.106.2 : `6f6ced3c`, 
 | 95 | `f6d493546b` | DOCS | écarté — docs/CI/test/chore sans code | docs: fold the top tabs into one flat sidebar of sections, with Reference last, as Mintlify's own docs have no tabs |
 | 96 | `95532f83aa` | DOCS | écarté — docs/CI/test/chore sans code | docs: show the current editor in the README's screenshot, its window cut out with rounded, transparent corners |
 | 97 | `123d5b6fbc` | DEPS | écarté — montée de dépendance sans code | chore(deps-dev): bump oxlint from 1.93.0 to 1.94.0 (#1549) |
-| 98 | `3745d87029` | FIX | écarté — déjà documenté dans HANDOFF (sections 0.103–0.106.2) | fix(ml): keep upright lettering upright by re-averaging its tilt over the edges near it, and read a block of short columns wider than tall as vertical |
+| 98 | `3745d87029` | FIX | porté → `141c3ac3` (trailer) | fix(ml): keep upright lettering upright by re-averaging its tilt over the edges near it, and read a block of short columns wider than tall as vertical |
 | 99 | `ede5017471` | FIX | écarté — pré-0.103.1 : IME Linux local via tauri-winit-gtk4 ; ce correctif n’a pas de patch exact | fix: type accents and input-method text on Linux, on a winit-gtk4 pin that gives its GTK 4 backend an input method |
 | 100 | `e1011543a0` | FIX | écarté — déjà documenté dans HANDOFF (sections 0.103–0.106.2) | fix(pipeline): keep small text at its page's size, hyphenated from nine tenths of it and past its balloon where no hyphen lifts it, and shrink sound effects, free text, and overflow off other texts' letters |
 | 101 | `c784a40421` | FIX | écarté — déjà documenté dans HANDOFF (sections 0.103–0.106.2) | fix(pipeline): grow a text its balloon would leave empty toward its source's size, break drawn-out sounds in their runs, overflow past a balloon's top and foot rather than its sides, outline every text, and cap outlines at an eighth of its size |
