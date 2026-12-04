@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { AboutDialog } from '@/components/app/AboutDialog'
 import { BatchDialog } from '@/components/app/BatchDialog'
 import { useMacOS, WindowControls } from '@/components/app/WindowChrome'
+import { zoomStep } from '@/components/editor/CanvasWorkspace'
 import { send, useCommand, useImportPages, usePage, usePaste, useProject } from '@/lib/queries'
 import { deleteSelection } from '@/lib/scene'
 import { shortcutLabel, shortcuts } from '@/lib/shortcuts'
@@ -245,9 +246,21 @@ export function TitleBar() {
           <MenubarMenu>
             <MenubarTrigger>{t('menu.view')}</MenubarTrigger>
             <MenubarContent>
+              <MenubarItem disabled={!page} onClick={() => zoomStep(1)}>
+                {t('menu.zoomIn')}
+                <MenubarShortcut>{shortcutLabel(shortcuts.zoomIn)}</MenubarShortcut>
+              </MenubarItem>
+              <MenubarItem disabled={!page} onClick={() => zoomStep(-1)}>
+                {t('menu.zoomOut')}
+                <MenubarShortcut>{shortcutLabel(shortcuts.zoomOut)}</MenubarShortcut>
+              </MenubarItem>
               <MenubarItem disabled={!page} onClick={() => send(commands.fit)}>
                 {t('menu.fit')}
                 <MenubarShortcut>{shortcutLabel(shortcuts.fit)}</MenubarShortcut>
+              </MenubarItem>
+              <MenubarItem disabled={!page} onClick={() => send(commands.setZoom, 1)}>
+                {t('menu.actualSize')}
+                <MenubarShortcut>{shortcutLabel(shortcuts.actualSize)}</MenubarShortcut>
               </MenubarItem>
               <MenubarCheckboxItem
                 disabled={!page}

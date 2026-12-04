@@ -249,6 +249,7 @@
   },
   "menu": {
     "about": "О программе",
+    "actualSize": "100%",
     "closeProject": "Закрыть проект",
     "delete": "Удалить выбранное",
     "discord": "Discord",
@@ -268,7 +269,9 @@
     "settings": "Настройки",
     "undo": "Отменить",
     "unloadModels": "Выгрузить модели",
-    "view": "Вид"
+    "view": "Вид",
+    "zoomIn": "Увеличить",
+    "zoomOut": "Уменьшить"
   },
   "model": {
     "baseUrl": "Базовый URL",

@@ -12,6 +12,11 @@ export const shortcuts = {
   deselect: 'mod+d',
   /** Fit on Screen. */
   fit: 'mod+0',
+  /** Photoshop's View → 100%. */
+  actualSize: 'mod+1',
+  /** Photoshop's Zoom In and Zoom Out, on the keys standing for US `=` and `-`. */
+  zoomIn: 'mod+Equal',
+  zoomOut: 'mod+Minus',
   delete: 'delete',
 } as const
 

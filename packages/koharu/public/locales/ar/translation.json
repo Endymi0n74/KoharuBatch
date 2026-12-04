@@ -249,6 +249,7 @@
   },
   "menu": {
     "about": "عن البرنامج",
+    "actualSize": "100%",
     "closeProject": "إغلاق المشروع",
     "delete": "حذف المحدّد",
     "discord": "Discord",
@@ -268,7 +269,9 @@
     "settings": "الإعدادات",
     "undo": "تراجع",
     "unloadModels": "إلغاء تحميل النماذج",
-    "view": "عرض"
+    "view": "عرض",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير"
   },
   "model": {
     "baseUrl": "عنوان URL الأساسي",

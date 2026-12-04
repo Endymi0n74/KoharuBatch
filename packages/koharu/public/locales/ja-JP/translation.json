@@ -249,6 +249,7 @@
   },
   "menu": {
     "about": "Koharuについて",
+    "actualSize": "100%",
     "closeProject": "プロジェクトを閉じる",
     "delete": "選択項目を削除",
     "discord": "Discord",
@@ -268,7 +269,9 @@
     "settings": "設定",
     "undo": "元に戻す",
     "unloadModels": "モデルをアンロード",
-    "view": "表示"
+    "view": "表示",
+    "zoomIn": "ズームイン",
+    "zoomOut": "ズームアウト"
   },
   "model": {
     "baseUrl": "ベース URL",

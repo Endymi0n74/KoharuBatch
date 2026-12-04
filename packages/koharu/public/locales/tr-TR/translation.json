@@ -249,6 +249,7 @@
   },
   "menu": {
     "about": "Hakkında",
+    "actualSize": "%100",
     "closeProject": "Projeyi Kapat",
     "delete": "Seçilenleri Sil",
     "discord": "Discord",
@@ -268,7 +269,9 @@
     "settings": "Ayarlar",
     "undo": "Geri Al",
     "unloadModels": "Modelleri bellekten kaldır",
-    "view": "Görünüm"
+    "view": "Görünüm",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır"
   },
   "model": {
     "baseUrl": "Temel URL",

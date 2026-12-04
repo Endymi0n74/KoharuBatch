@@ -29,6 +29,8 @@ const besideMenus = {
 } as const
 /** A command's shortcut matches the letter its key types, and keeps the key from the webview. */
 const command = { ...besideMenus, preventDefault: true, useKey: true } as const
+/** One on a punctuation key matches the key, by its `KeyboardEvent.code`. */
+const key = { ...besideMenus, preventDefault: true } as const
 const tools = Object.keys(toolKeys) as CanvasTool[]
 
 /** Each arrow key's step in page pixels, y growing downward. */
@@ -37,6 +39,26 @@ const nudges: Record<string, [number, number] | undefined> = {
   arrowright: [1, 0],
   arrowup: [0, -1],
   arrowdown: [0, 1],
+}
+
+/** Photoshop's zoom presets, which Zoom In and Zoom Out step through: below 100%, a screen pixel
+ * to 48, 32, 24, 16, 12, 8, 6, 4, 3, 2, or 1.5 page pixels, and above it, whole multiples to 800%,
+ * then 1200% and 1600%. The canvas keeps each within its own range. */
+const zoomPresets = [48, 32, 24, 16, 12, 8, 6, 4, 3, 2, 1.5]
+  .map((pixels) => 1 / pixels)
+  .concat([1, 2, 3, 4, 5, 6, 7, 8, 12, 16])
+
+/** Photoshop's Zoom In, `1`, and Zoom Out, `-1`: about the view's centre, to the next preset past
+ * the zoom, which a fit, the slider, or the wheel may have left between two. */
+export function zoomStep(direction: 1 | -1) {
+  const zoom = useKoharuStore.getState().camera?.zoom
+  if (zoom === undefined) return
+  // A preset the zoom is at, but for rounding through the device's scale, is passed.
+  const next =
+    direction > 0
+      ? zoomPresets.find((preset) => preset > zoom * (1 + 1e-9))
+      : zoomPresets.findLast((preset) => preset < zoom * (1 - 1e-9))
+  if (next !== undefined) send(commands.setZoom, next)
 }
 
 /** The canvas's place in the window. The native canvas draws the page under the web interface
@@ -52,7 +74,6 @@ export function CanvasWorkspace() {
   const tool = useKoharuStore((state) => state.tool)
   const brush = useKoharuStore((state) => state.brush)
   const colorSampling = useColorSampling()
-
   useEffect(() => {
     const element = surface.current
     if (!element) return
@@ -138,6 +159,9 @@ export function CanvasWorkspace() {
   )
   useHotkeys(shortcuts.deselect, () => send(commands.deselect), command)
   useHotkeys(shortcuts.fit, () => send(commands.fit), command)
+  useHotkeys(shortcuts.actualSize, () => send(commands.setZoom, 1), key)
+  useHotkeys(shortcuts.zoomIn, () => zoomStep(1), key)
+  useHotkeys(shortcuts.zoomOut, () => zoomStep(-1), key)
   useHotkeys(
     [shortcuts.delete, 'backspace'],
     () => {

@@ -249,6 +249,7 @@
   },
   "menu": {
     "about": "Giới thiệu",
+    "actualSize": "100%",
     "closeProject": "Đóng dự án",
     "delete": "Xóa mục đã chọn",
     "discord": "Discord",
@@ -268,7 +269,9 @@
     "settings": "Cài đặt",
     "undo": "Hoàn tác",
     "unloadModels": "Gỡ mô hình khỏi bộ nhớ",
-    "view": "Hiển thị"
+    "view": "Hiển thị",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ"
   },
   "model": {
     "baseUrl": "URL cơ sở",

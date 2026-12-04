@@ -249,6 +249,7 @@
   },
   "menu": {
     "about": "Sobre",
+    "actualSize": "100%",
     "closeProject": "Fechar projeto",
     "delete": "Excluir seleção",
     "discord": "Discord",
@@ -268,7 +269,9 @@
     "settings": "Configurações",
     "undo": "Desfazer",
     "unloadModels": "Descarregar modelos",
-    "view": "Exibir"
+    "view": "Exibir",
+    "zoomIn": "Aumentar zoom",
+    "zoomOut": "Diminuir zoom"
   },
   "model": {
     "baseUrl": "URL base",
