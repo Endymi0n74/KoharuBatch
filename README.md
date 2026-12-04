@@ -3,7 +3,7 @@
 <p align="center">ML-powered manga translator, written in <b>Rust</b>.</p>
 
 <p align="center">
-<a href="https://github.com/koharu-rs/koharu/releases/latest" target="_blank"><img alt="GitHub Downloads (all assets, all releases)" src="https://img.shields.io/github/downloads/koharu-rs/koharu/total?style=for-the-badge&link=https%3A%2F%2Fgithub.com%2Fkoharu-rs%2Fkoharu%2Freleases%2Flatest"></a>
+<a href="https://github.com/Endymi0n74/KoharuBatch/releases/latest" target="_blank"><img alt="GitHub Downloads (all assets, all releases)" src="https://img.shields.io/github/downloads/Endymi0n74/KoharuBatch/total?style=for-the-badge&link=https%3A%2F%2Fgithub.com%2FEndymi0n74%2FKoharuBatch%2Freleases%2Flatest"></a>
 </p>
 
 <p align="center">
@@ -130,25 +130,16 @@ Ollama and LM Studio, at their local addresses or a base URL you set, and one Op
 
 Download release builds from the [KoharuBatch releases page](https://github.com/Endymi0n74/KoharuBatch/releases/latest). Published releases cover **Windows (x64)** and **Linux (x86-64 and ARM64)**.
 
-macOS (Apple silicon) remains buildable locally from source, but it is **not published**: release signing requires a valid `.p12` certificate, which this fork does not have. See [Development](#development) for the local build requirements.
+macOS (Apple silicon) remains buildable locally from source, but it is **not published**: the macOS release job is currently removed, and publishing requires restoring it plus a valid `.p12` signing certificate, which this fork does not have. See [Development](#development) for the local build requirements.
 
-### WinGet
+### Upstream packages
 
-The upstream WinGet package installs upstream Koharu, not this fork's builds:
-
-```bash
-winget install koharu
-```
-
-### Homebrew
-
-The upstream Homebrew cask installs upstream Koharu; it is not a macOS release of this fork:
+The upstream WinGet package and Homebrew cask install upstream Koharu, not this fork's builds:
 
 ```bash
-brew install --cask koharu
+winget install koharu        # Windows
+brew install --cask koharu   # macOS, upstream only
 ```
-
-macOS releases from this fork stay unpublished until a valid `.p12` signing certificate is configured.
 
 ## Troubleshooting
 
