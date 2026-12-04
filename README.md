@@ -128,13 +128,13 @@ Ollama and LM Studio, at their local addresses or a base URL you set, and one Op
 
 ## Installation
 
-Download release builds from the [releases page](https://github.com/koharu-rs/koharu/releases/latest). [Installation requirements and first launch](https://koharu.rs/installation) vary by operating system.
+Download release builds from the [KoharuBatch releases page](https://github.com/Endymi0n74/KoharuBatch/releases/latest). Published releases cover **Windows (x64)** and **Linux (x86-64 and ARM64)**.
 
-Builds are available for Windows (x64), macOS (Apple silicon), and Linux (x86-64 and ARM64).
+macOS (Apple silicon) remains buildable locally from source, but it is **not published**: release signing requires a valid `.p12` certificate, which this fork does not have. See [Development](#development) for the local build requirements.
 
 ### WinGet
 
-Install on Windows with [winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/):
+The upstream WinGet package installs upstream Koharu, not this fork's builds:
 
 ```bash
 winget install koharu
@@ -142,11 +142,13 @@ winget install koharu
 
 ### Homebrew
 
-Install on macOS with [Homebrew](https://brew.sh/):
+The upstream Homebrew cask installs upstream Koharu; it is not a macOS release of this fork:
 
 ```bash
 brew install --cask koharu
 ```
+
+macOS releases from this fork stay unpublished until a valid `.p12` signing certificate is configured.
 
 ## Troubleshooting
 
