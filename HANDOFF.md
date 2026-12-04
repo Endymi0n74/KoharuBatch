@@ -1,21 +1,24 @@
-> État actuel (paquet local 0.111.0 synchronisé sur l’amont, avec la baguette magique, le tampon de duplication, la pression du stylet, le zoom, la couleur du canvas et la conversion sRGB) : exe `c172d335…`, sidecar `345bcf12…`, zip portable `60289bbd…` ; l’app et le sidecar sont reconstruits ensemble, le paquet portable et `D:\Codex\KoharuBatch` portent ces binaires. Les sections suivantes décrivent l’historique 0.93.0 à 0.104.1 et le portage amont.
+> État actuel (paquet local 0.112.0 synchronisé sur l’amont, avec la baguette magique, le tampon de duplication, llama.cpp b12973, Qwen 4 35B A3B, la pression du stylet, le zoom, la couleur du canvas et la conversion sRGB) : exe `58523663…`, sidecar `bf221b03…`, zip portable `a5bf7606…` ; l’app et le sidecar sont reconstruits ensemble, le paquet portable et `D:\Codex\KoharuBatch` portent ces binaires. Les sections suivantes décrivent l’historique 0.93.0 à 0.104.1 et le portage amont.
 
-Synchronisation amont — version 0.111.0
+Synchronisation amont — version 0.112.0
 ======================================
-- Référence : `upstream/main` = `da923a45` (tag amont `0.111.0`). Le fork reprend ce numéro ; les commits compatibles restent portés par patch-id, jamais par ascendance.
-- Portés : `45049dac` baguette magique et tampon de duplication → `755e2070` ; docs `65a905d9` → `0e640bd8`. Le commit étendu ajoutait aussi Grid/Block/Facing/Ruby de commits amont déjà écartés : seules les parties baguette/tampon sont conservées, avec `Checkbox` ajouté à `@koharu/ui` et le protocole IPC étendu à la main (le générateur amont retire des types encore utilisés par le fork).
+
+- Référence : `upstream/main` = `8b261ab9` (tag amont `0.112.0`), vérifié après `git fetch upstream main --tags`. Le fork reprend ce numéro ; les commits compatibles restent portés par patch-id, jamais par ascendance.
+- Portés : `45049dac` baguette magique et tampon de duplication → `755e2070` ; docs `65a905d9` → `0e640bd8` ; `d84762cc` llama.cpp b12973 → `015b61a8` ; `8f2d5cbd` Qwen 4 35B A3B → `34080c20`. Le commit baguette/tampon ajoutait aussi Grid/Block/Facing/Ruby de commits amont déjà écartés : seules les parties baguette/tampon sont conservées, avec `Checkbox` ajouté à `@koharu/ui` et le protocole IPC étendu à la main (le générateur amont retire des types encore utilisés par le fork).
 - Baguette : tolérance 0–255, contigu, lissage ; `Shift` ajoute, `Alt` retire ; la page est lue sans lettrage. Tampon : `Alt`-clic pour la source, aperçu et croix, option Aligné, peinture limitée au raster/nettoyage/bloc sélectionné.
-- Version : `Cargo.toml`, `Cargo.lock` et `.github/release-please/manifest.json` passent à **0.111.0**.
-- Build : `bun run build` exit 0. Exe `c172d3359f22ecfc7f51fbeba2958f64c453ec24e8223a2f3506b25e953fbd6a` (128 234 496 octets), sidecar `345bcf123a3362c3a16e12a17ef03966af94b91d83085315f67a67b00fd11a8c` (69 553 152 octets).
-- Paquet : `dist/KoharuBatch-0.111.0-port103-windows-x64-portable/` (236 fichiers) et zip `KoharuBatch-0.111.0-port103-windows-x64-portable.zip` (275 192 320 octets, SHA-256 `60289bbd4ba18871bc6a905ee899ab6c0cc5c04b34a747363a040dc91fba0b0e`) ; `dist/SHA256SUMS` 237 entrées, `sha256sum -c` OK.
-- Installation `D:\Codex\KoharuBatch` : binaires 0.104.1 sauvegardés dans `_backup-20261204-0846-pre-0.111.0/` ; exe/sidecar 0.111.0 installés, hashs identiques au paquet, `--version` 0.111.0.
-- App installée : projet `mt2-live` ouvert ; captures `docs/proof/ui-0.111.0/wand-options.png` (Tolérance 32, Pixels contigus, Lissage) et `clone-stamp-toolbar.png` (tampon sélectionné, Aligné actif).
+- LLM : en-têtes et bindings `koharu-llama-sys` alignés sur llama.cpp b12973 ; catalogue local avec Qwen 4 35B A3B, ses variantes et les téléchargements découpés.
+- Version : `Cargo.toml`, `Cargo.lock` et `.github/release-please/manifest.json` passent à **0.112.0**.
+- Build : `bun run build` exit 0. Exe `585236639ab639c713c5746c3875b4514e27804229df77433cc0edf07dcba096` (128 274 432 octets), sidecar `bf221b034b67530c045d1e5e58e7767e218644d713ed2cb0259a1c281945e6b7` (69 576 704 octets).
+- Paquet : `dist/KoharuBatch-0.112.0-port103-windows-x64-portable/` (236 fichiers) et zip `KoharuBatch-0.112.0-port103-windows-x64-portable.zip` (275 220 129 octets, SHA-256 `a5bf76069db98997ed1c5c255eb2802dac27c43c37bbab6cddcc06e38a3f7467`) ; `dist/SHA256SUMS` 237 entrées, `sha256sum -c` OK.
+- Installation `D:\Codex\KoharuBatch` : binaires 0.111.0 précédents sauvegardés dans `_backup-20261204-0912-pre-0.112.0/` ; exe/sidecar 0.112.0 installés, hashs identiques au paquet, `FileVersion` 0.112.0.
+- App installée : projet `mt2-live` ouvert ; captures `docs/proof/ui-0.112.0/wand-options.png` (Tolérance 32, Pixels contigus, Lissage) et `clone-stamp-toolbar.png` (tampon sélectionné, Aligné actif). La tolérance réglée à 77 est revenue à 77 après fermeture propre et redémarrage de l’app, puis a été remise à 32.
 - Contrôles : `cargo fmt --all -- --check` 0 ; `cargo test -p koharu-canvas -p koharu-batch -p koharu-image` 54/54 + 23/23 + 3/3 ; `tsc --noEmit` koharu/ipc/ui 0 ; `bun run test` 40/40 ; `oxfmt --check` OK sur les fichiers touchés.
-- Releases/tags antérieurs supprimés du dépôt du fork ; seule `v0.111.0` reste publiée.
+- Release : `v0.112.0` (paquet portable, exe, sidecar et `SHA256SUMS`). Toutes les releases/tags antérieurs (`v0.111.0`, `v0.104.1-port103`, `v0.104.0-port103`, `v0.103.3-port103`, `v0.103.2-port103`, `v0.93.0`, `v0.89.0`, `v0.88.3`, `v0.88.2`) ont été supprimés du dépôt du fork ; seule `v0.112.0` reste publiée.
 - Limite : macOS échoue sur le certificat de signature du dépôt (`SecKeychainItemImport: Unable to decode the provided data`), pas sur le code.
 
 Portage amont du 4/12/2026 — version 0.104.1
 ============================================
+
 - Référence : après `git fetch upstream --prune` et `git fetch upstream --tags`, `upstream/main` = `e6c0f73d8f90284df4ff98739052b896d707a569`, identique à `git ls-remote upstream refs/heads/main`. 21 commits depuis `1c4d689a` : 8 portés intégralement, 2 pour leur documentation applicable, 11 écartés avec leur dépendance documentée dans `docs/porting/upstream-patch-audit-2026-12-04.md`.
 - Portés : `311e17ac` garder l’éveillé → `5893f172` ; `9c0f18a9` PDF scanné à taille native → `7fd99c41` ; `4c333eb7` profil couleur vers sRGB → `d04f573a` + crate partagé `e2199a33` ; `5881c8c0` pression stylet et gomme → `3a90723f` ; `a74acb7d` zoom → `c375ece8` ; `b0d8e4b3` couleur du canvas → `61c46f66` ; docs zoom `cfbd43b3` → `466602f7` + alignement `4c04dcd2` ; docs PDF `a10861f2` → `9599aada` ; docs « garder l’éveillé » `a122ca22` et section Canvas de `e6c0f73d` → `packages/docs/guides/processing.mdx` et `reference/settings.mdx` (EN/JA/ZH).
 - Écartés : distorsion/perspective `8986abb7`, traduction `rig-memory` `0949be2c`, releases `bf2f5ed0`/`843a84f5`/`724b96d0`, grille/règles `104bac69` et la partie correspondante de `e6c0f73d`, ouverture par l’OS `e8630149`, raccourcis configurables `d57f93ca` et leurs docs `f0df99bb`/`3677efbe`, docs des pages supprimées `b1adf6c6` et partie `how-it-works` de `a122ca22`. Aucun code de ces commits n’est conservé.
@@ -25,28 +28,29 @@ Portage amont du 4/12/2026 — version 0.104.1
 - Build : `bun run build` (`cargo tauri build --no-bundle`) exit 0. Exe `412a7c57dd01a71057164b59b330bac3296432925e51d6455c2ee1aeeb593cb2` (128 268 288 octets), sidecar `93295f5b42bba0587639cf11f97b43b226ca04273bc2c4f69530b0e1a2f5e54d` (69 598 720 octets).
 - Paquet : `dist/KoharuBatch-0.104.1-port103-windows-x64-portable/` (236 fichiers) et zip `KoharuBatch-0.104.1-port103-windows-x64-portable.zip` (275 190 406 octets, SHA-256 `27f117cfde08e132eb299ad7a17ce85a4d955a68c5e4df230bcaf9ac5fc5b21a`) ; `dist/SHA256SUMS` 237 entrées, `sha256sum -c` OK.
 - Installation `D:\Codex\KoharuBatch` : binaires 0.103.3 sauvegardés dans `_backup-20261204-0720-pre-0.104.0-release/` avec `SHA256SUMS-backup.txt` ; exe/sidecar 0.104.1 installés, hashs identiques au paquet, `--version` 0.104.1.
-- Release : `https://github.com/Endymi0n74/KoharuBatch/releases/tag/v0.104.1-port103` (paquet portable, exe, sidecar et `SHA256SUMS`).
+- Release : `v0.104.1-port103` (paquet portable, exe, sidecar et `SHA256SUMS`) — supprimée le 4/12/2026 avec son tag, remplacée par 0.112.0.
 - Contrôles : `cargo fmt --all -- --check` 0 ; `cargo check --workspace --all-targets` 0 ; `cargo test -p koharu-canvas -p koharu-batch` 51/51 + 23/23 ; `tsc --noEmit` koharu/ipc/ui 0 ; `bun run test` 40/40 (13 fichiers) ; `oxfmt --check` OK sur les fichiers touchés ; le contrôle global signale toujours 29 fichiers déjà non formatés avant ce portage, hors périmètre.
 - App installée : `koharu 0.104.1`, projet `mt2-live` ouvert ; zoom Ctrl+= `56%` → `67%` → `100%`, Ctrl+- `67%`, Ctrl+1 `100%`, Ctrl+0 `56%` ; couleur Gris clair conservée après rechargement et visible autour de la page ; captures `docs/proof/ui-0.104.1/`.
 - Non couvert : disposition des touches de zoom sur clavier non-US (pas de `useKeyboard` dans le fork) ; grille, règles, ouverture par l’OS et raccourcis configurables restent hors du fork ; macOS de la release précédente a échoué sur le certificat de signature (`SecKeychainItemImport: Unable to decode the provided data`), pas sur le code.
 
 Portage amont du 4/12/2026 — version 0.103.3
 ============================================
+
 - Référence vérifiée : `upstream/main` = `1c4d689a516a5782e4cb4727ffb7dad61b99d449`, identique à `git ls-remote` ; trois commits après la frontière `3187dfdb`.
   - `7a07880e` → `c679e59e` (trailer) : fenêtre de contexte lue dans `/models` d’un serveur OpenAI-compatible quand aucune n’est configurée ; `Endpoint` documenté, `connect` asynchrone, `list_models` avec repli si la liste échoue. Les pages docs supprimées/réorganisées du fork (`how-it-works/translation.mdx`, settings) ne sont pas réintroduites ; les docs `providers.mdx` EN/JA/ZH sont mises à jour. `cargo check -p koharu-llm` 0.
   - `e233c711` → `e90c5fb5` (trailer) : skew d’un calque par Ctrl-glisser d’un côté ; `Mode::Skew`, poignées, aperçu, libellé d’historique et 13 locales. `cargo test -p koharu-canvas` 50/50, dont `ctrl_on_a_side_skews_along_it`.
   - `1c4d689a` **écarté** : distorsion/perspective et format projet 1.4.0. Le patch touche 53 fichiers et exige des briques amont non portées : `Meta` de projet et migration 1.2.0, `TextStyle.kernel`, `Font::faux_bold`/`growth`/`lean`/`em_centre`, `GlyphRun::turn`/`squeeze`, ruby/emphase, et les modules `placement/free.rs`/`size.rs` supprimés par le fork. Le forcer réintroduirait l’architecture 0.97–1.4 écartée ; aucun code de ce commit n’est conservé. Les conflits ont été inspectés puis annulés (`cherry-pick --abort`).
 - Version : `Cargo.toml`, `Cargo.lock` et `.github/release-please/manifest.json` passent à **0.103.3** ; `koharu.exe --version` et `koharu-batch --version` répondent 0.103.3.
 - Build : `bun run build` (`cargo tauri build --no-bundle`) exit 0 en 2 min 39 s. Exe `da0a040e5682e21c1796fc4c162934749c9d0141fa6aa4881c3e4e2c0489038b` (127 349 248 octets), sidecar `d1f45a93289b838183b27335435684e9f52008032e0d33161e14dbc2379980ba` (68 338 688 octets).
-- Release : `https://github.com/Endymi0n74/KoharuBatch/releases/tag/v0.103.3-port103` (paquet portable, exe, sidecar et `SHA256SUMS`).
+- Release : `v0.103.3-port103` (paquet portable, exe, sidecar et `SHA256SUMS`) — supprimée le 4/12/2026 avec son tag.
 - Paquet : `dist/KoharuBatch-0.103.3-port103-windows-x64-portable/` (236 fichiers) et zip `KoharuBatch-0.103.3-port103-windows-x64-portable.zip` (SHA-256 `d3b7587b6799fd90c290ebc7d22f2007c3dc0420c56546d41a5b8256878e43e9`) ; `dist/SHA256SUMS` 237 entrées, `sha256sum -c` OK.
 - Installation `D:\Codex\KoharuBatch` : binaires 0.103.2 sauvegardés dans `_backup-20261204-010151-pre-0.103.3-release/` avec `SHA256SUMS-backup.txt` ; exe/sidecar 0.103.3 installés, hashs identiques au paquet, `--version` 0.103.3.
 - Contrôles : `cargo fmt --all -- --check` 0 ; `cargo check --workspace --all-targets` 0 ; `cargo test -p koharu-llm` 47/47 ; `cargo test -p koharu-canvas` 50/50 ; `bun x tsc --noEmit` koharu/ipc/ui 0 ; `bun run test` 40/40 (13 fichiers).
 - Non couvert : distorsion/perspective (écartée), interaction réelle Ctrl-glisser dans l’app (le lancement GUI et CDP ont été vérifiés, le calcul est couvert par le test canvas).
 
-
 Frontière amont — vérifiée le 3/12/2026 (portage du 4/12/2026, 83164b6d → 3187dfdb)
 ====================================================================================
+
 - Avant le fetch, `upstream/main` local était `3187dfdbbba76feb2818b7b1f82a436f84d40b31` ; après `git fetch upstream --prune --force`, local et `git ls-remote upstream refs/heads/main` donnent toujours `3187dfdb` : aucune réécriture observée pendant la passe. Tags `0.107.0` et `0.107.1` récupérés ; `git rev-list --count 83164b6d..upstream/main` = **9**.
 - Les dates `4/12/2026` ci-dessous reprennent la date des commits amont (auteur +0900) ; la vérification locale est datée du `3/12/2026` (date de l'hôte).
 - `git rev-list --count 3187dfdb..upstream/main` = **0** : aucun commit postérieur à la frontière, donc aucun cherry-pick ni conflit. Les 7 commits de `dd544a5e..upstream/main` sont exactement `094b2e6b`, `e1e4517a`, `5a6d7119`, `aa8b90ea`, `e8c4b538`, `48d3a452` (porté en `b3ecd784`) et `3187dfdb` (les six autres écartés).
@@ -54,6 +58,7 @@ Frontière amont — vérifiée le 3/12/2026 (portage du 4/12/2026, 83164b6d →
 
 Build et paquet de release — 3/12/2026
 =====================================
+
 - `bun run build` (`cargo tauri build --no-bundle`) : exit 0 ; `koharu.exe` et `koharu-batch.exe` répondent `0.103.2`. Exe `932c98bc4cea63a18e12a371c20d87f244be87627e7743310ce8a49a22a8f8c2`, sidecar `9ed0752338fd475cccc4b8c7e08bc13313dc661a08e7c9f4788f302a160a9c31`.
 - Paquet `dist/KoharuBatch-0.103.2-port103-windows-x64-portable/` (236 fichiers) et zip `KoharuBatch-0.103.2-port103-windows-x64-portable.zip` (273 907 923 octets, SHA-256 `9ec6ba1576f40972aa5cd564c7b7f74ac828405853b12ab012249851fc09fea3`). `dist/SHA256SUMS` a 237 entrées et `sha256sum -c` passe ; les deux exécutables extraits du zip ont les hashes ci-dessus.
 - Installation `D:\Codex\KoharuBatch` : anciens binaires `2ec4a600…`/`8af0845a…` sauvegardés dans `_backup-20261204-001529-pre-0.103.2-release/` (`SHA256SUMS-backup.txt`) ; nouveaux exe et sidecar installés et vérifiés.
@@ -78,12 +83,14 @@ Build et paquet de release — 3/12/2026
 
 Fenêtre amont close (4/12/2026)
 ===============================
+
 - `git fetch upstream --prune` puis `git fetch upstream --tags` : `upstream/main` = `820fe99c420ee8f8fb863a8cecd3c35759f7e327`, identique à `git ls-remote upstream refs/heads/main`.
 - `git rev-list --count 820fe99c..upstream/main` = **0** : aucun commit à porter, aucun conflit, aucun code modifié. Les trailers des picks précédents sont intacts (`0335d65f`, `e9cec9c9`, `ae2bb9c0`).
 - Point de reprise inchangé : `820fe99c`.
 
 Paquet avec feedback et llama.cpp b12939 (4/12/2026)
 ====================================================
+
 - Binaires du build `bun run build` du tour précédent (exit 0, 23 s, sidecar inclus) : exe `2ec4a60053bb889d32af60d946526d58aa0468a977cf3f98033bb24e2c6daab7`, sidecar `8af0845a0eac7304e6a0e2f4053c6424618fc2b65a410c383242fd199786b6b9` (`koharu-batch 0.103.2`).
 - Paquet : `dist/KoharuBatch-0.103.2-port103-windows-x64-portable/` et son `.zip` (SHA-256 `9705aeffa2bc9d0400240858a16b4476fc1a89d6799d9144e2a0555a747d293a`) ; `dist/SHA256SUMS` régénéré (237 entrées) et `sha256sum -c` passe.
 - Installation : binaires précédents (`7d2dd319…`, `e2d1c0e7…`) sauvegardés dans `D:\Codex\KoharuBatch\_backup-2026-12-03-pre-feedback-b12939/` avec `SHA256SUMS-backup.txt` ; nouveaux binaires installés, hashs identiques au paquet.
@@ -92,6 +99,7 @@ Paquet avec feedback et llama.cpp b12939 (4/12/2026)
 
 Release 0.106.3 écartée (4/12/2026)
 ==================================
+
 - Référence : `git fetch upstream --prune` puis `git fetch upstream --tags` (tag `0.106.3` récupéré ; tags du fork déjà présents refusés, sans écrasement) ; `upstream/main` = `820fe99c420ee8f8fb863a8cecd3c35759f7e327`, identique à `git ls-remote upstream refs/heads/main`.
 - Un seul commit : `820fe99c` (release 0.106.3), **écarté** : version workspace 0.106.3, `Cargo.lock`, manifeste release-please et changelog upstream, dont l’entrée cite `8ec75deb` (bindings sd.cpp 1175), depuis porté en `89da360c` (voir note ci-dessous). Le fork garde sa version 0.103.2 et son packaging ; aucun code produit par ce commit.
 - Note (3/12/2026) : `8ec75deb` est porté en `89da360c` (trailer) et `koharu-diffusion-sys` expose `RELEASE = "master-1175-ca21536"` ; les mentions « reste écarté » des sections 0.106.3 et 0.106 sont historiques.
@@ -102,6 +110,7 @@ Release 0.106.3 écartée (4/12/2026)
 
 Portage amont suivant du 4/12/2026 (ae2bb9c0 → 0335d65f)
 ========================================================
+
 - Référence : `git fetch upstream --prune` puis `git fetch upstream --tags` (tags du fork déjà présents refusés, sans écrasement) ; `upstream/main` = `0335d65fd9f2456f14b45f6498b27484242b3e94`, identique à `git ls-remote upstream refs/heads/main`.
 - Deux commits, aucun écarté dans cet intervalle :
   - `e9cec9c9` → `d63fe779` : llama.cpp **b12939** (headers `ggml.h`/`ggml-backend.h`, `RELEASE`) ; trailer `(cherry picked from commit e9cec9c9…)`. Pick propre.
@@ -113,6 +122,7 @@ Portage amont suivant du 4/12/2026 (ae2bb9c0 → 0335d65f)
 
 Portage amont du 4/12/2026 (3a78f7be → ae2bb9c0)
 ================================================
+
 - Référence : `git fetch upstream --prune` puis `git fetch upstream --tags` (tags du fork déjà présents refusés, sans écrasement) ; `upstream/main` = `ae2bb9c0d3a35352107c91dadf8775e900991725`, identique à `git ls-remote upstream refs/heads/main`.
 - `8ec75deb` (sd.cpp master-1175) **écarté** : il passe `koharu-diffusion-sys` de master-1171 à master-1175 et ajoute `sd_device_memory` au header. Le fork est pinné `master-1106-532d2c1.4` et aucun port bindings 1171 n’a été intégré ; appliquer seulement le header et `RELEASE` changerait l’ABI attendue sans runtime 1175 ni consommateur, et les commits bindings 1171 restent écartés. À reprendre si le fork monte de runtime sd.cpp.
 - `ae2bb9c0` → `0ae1cda0` : capture de la fenêtre déplacée de `debug` vers `canvas` (disponible en release, attachée au feedback Sentry), options capture/highlight retirées du formulaire, six clés `feedback.*` retirées des locales, `enableScreenshot: false`, touches du formulaire isolées des raccourcis.
@@ -124,6 +134,7 @@ Portage amont du 4/12/2026 (3a78f7be → ae2bb9c0)
 
 Contrôles amont du 3/12/2026 (historique)
 ==========================================
+
 - `git fetch --all --prune --tags` : le fetch global s’arrête sur un conflit de tags du fork (`v0.88.2`, `v0.88.3`, `v0.89.0` déjà présents, refusés sans écrasement) ; `git fetch upstream --prune` confirme `upstream/main` = `3a78f7be` (0.106.2), identique à `git ls-remote upstream refs/heads/main`.
 - Écart `3a78f7be..upstream/main` = **0 commit** : rien à cherry-picker, aucun conflit, aucun commit écarté ce tour.
 - Contrôles : `cargo test -p koharu-batch -p koharu-pipeline -p koharu-llm` 23/23, 47/47, 38/38 ; `cargo fmt --all -- --check` OK ; `bun x tsc --noEmit` OK ; `bun run test` 40/40 (13 fichiers) ; `bun run build` `BUILD_EXIT=0` en 65 s, sidecar reconstruit et exe produit.
@@ -133,6 +144,7 @@ Contrôles amont du 3/12/2026 (historique)
 
 Paquet reconstruit avec le portage amont (3/12/2026)
 ====================================================
+
 Objectif : livrer le paquet qui contient les correctifs 0.104–0.106.2 déjà commités, l’installer à la place du 0.103.2 précédent et vérifier le vrai dialogue.
 
 - Build : `bun run build` (`cargo tauri build --no-bundle`), `BUILD_EXIT=0` en 573 s ; côté `koharu-batch`, 4 min 00 s. Nouvel exe `koharu.exe` `7d2dd319e45b9a35c5e9e8ac634539ea96a850033d61132832919665533e8860`, sidecar `koharu-batch.exe` `e2d1c0e723669cefd6ec97d1ecb4702fe2fccf263ab33adb3c20506c0e2f9609` (`koharu-batch 0.103.2`).
@@ -143,6 +155,7 @@ Objectif : livrer le paquet qui contient les correctifs 0.104–0.106.2 déjà c
 
 Comparaison Hy-MT3 7B / Hy-MT2 7B (3/12/2026)
 =============================================
+
 Objectif : choisir le traducteur que `Auto` doit prendre par défaut sur la RTX 3070 8 GiB.
 
 - Protocole : 20 pages miroir de `installed-20-check/tree-in` (copie, sources inchangées), CLI `koharu-batch run` aux réglages par défaut (fr-FR, mêmes détecteur/OCR/inpainting), traducteurs explicites `koharu/hy-mt3-7b:Q4_K_M` puis `koharu/hy-mt2-7b:Q4_K_M`, même store, en séquence, poids déjà en cache. Chrono du processus et ligne `N pages in …s` du CLI ; textes relus dans le projet temporaire, rendu contrôlé sur les pages 12 et 20.
@@ -154,9 +167,11 @@ Objectif : choisir le traducteur que `Auto` doit prendre par défaut sur la RTX 
 
 Portage amont 0.104–0.106.2 (4/12/2026)
 ========================================
+
 Objectif : reprendre les correctifs amont publiés depuis 0.103, sans casser le lot validé. Référence utilisée : `upstream/main` = `3a78f7be` (0.106.2).
 
 Porté (`amont` → `local`) :
+
 - `a2781ede` → `179c0793` : i18n vietnamienne, réalignée sur le schéma de locales du fork (25 clés ajoutées, 116 clés d’une UI plus récente retirées).
 - `57dc415c` → `61ba3be6` : CLI tauri dont l’AppRun est 0755.
 - `8f83e96e` → `53351b09` : contexte entier du modèle local de l’agent.
@@ -174,6 +189,7 @@ Porté (`amont` → `local`) :
 - `8aeccf50` était déjà présent (`c27095eb`, même correctif de masque LaMa) : cherry-pick vide, rien à faire.
 
 Écarté, avec la refonte manquante à revisiter :
+
 - `b18a8d99` (texte vertical couché centré sur l’em box) : dépend de `962de5b7`, les spans à orientation et les marques d’emphase du format 1.3.0 ; le fork n’a ni `Orientation` dans `koharu-scene` ni `em_centre` dans le renderer.
 - `fdd04065` (mots vietnamiens non coupés) : dépend de la refonte du calcul de lignes qui note `inside_words` (`fit.rs`) et des fichiers `ruby.rs`/`emphasis.rs`, absents du fork ; le commit supprime d’ailleurs ces fichiers chez nous.
 - `62d4de9f` (JPEG/WebP avec qualité, CBZ des deux, PNG sans canaux inutiles) : dépend de `2d882afc`, l’export PDF et le format `ExportFormat`/`ImageFormat` structuré ; le fork n’a que `"png" | "psd" | "cbz"`.
@@ -188,11 +204,13 @@ Validation du paquet 0.103.2 par sa commande de dialogue (3/12/2026)
 
 Validation du paquet 0.103.2 par sa commande de dialogue (3/12/2026)
 ====================================================================
+
 Objectif : prouver sur le paquet lui-même, pas sur un binaire de debug, que le modèle choisi dans le dialogue arrive au moteur et que 20 pages hétérogènes tiennent sous 5 minutes. Détail et tableau par page : `docs/proof/batch-0.103.2/RESULTS.md`.
 
 Méthode : le paquet est lancé depuis son dossier avec `KOHARU_REMOTE_DEBUGGING_PORT=9333` (opt-in du build release) ; `run-dialog.ts` (Bun, CDP) exécute `window.__TAURI_INTERNALS__.invoke("start_batch", {input, output, lang, translator, onProgress: "__CHANNEL__:<id>"})`, la commande et le canal de progression du dialogue. Aucune souris ni clavier réels.
 
 Mesuré :
+
 - Auto, 20 pages synthétiques : `machine NVIDIA GeForce RTX 3070`, `budget 6.4 GiB of the 8.0 GiB card`, `translator koharu/hy-mt2-7b:Q4_K_M at 6.2 GiB; koharu/index-translate-9b:Q4_K_M is 7.3 GiB and doesn't fit` ; `20 pages in 134.8s` (135,9 s pour l’invoke), 20 PNG `p01.png`…`p20.png`, noms et dimensions des sources respectés (`p02.jpg` → `p02.png`).
 - Choix explicite `koharu/index-translate-9b:Q4_K_M`, 3 pages : `translator koharu/index-translate-9b:Q4_K_M`, `3 pages in 106.7s`, 3 PNG. Ce modèle raisonne (~25–35 s/page) et reste hors budget Auto.
 - Pages : 900×1300 à 1600×2400, 0 à 20 bulles, couleur et N&B, une page blanche (`generate-pages.ps1`) ; traduction par page 0,0 s (blanche) à 16,1 s (p20, la plus chargée), 18,1 s pour la première (chargement du modèle), 13,8 s d’étapes d’image pour les 20.
@@ -211,9 +229,11 @@ Non exercé : pages synthétiques et non des scans ; une seule machine ; le dial
 
 Lot repris de zéro, modèle choisi selon la machine (3/12/2026)
 =============================================================
+
 Objectif : reprendre le fonctionnement du lot, choisir le modèle de traduction selon les capacités de la machine, tenir 20 pages en moins de 5 minutes, et exporter les images traduites dans le dossier source ou dans un autre.
 
 Changements :
+
 - `koharu-batch` est réécrit autour de quatre modules : `machine` (sonde la carte, choisit le modèle), `source` (dossier, image ou `.cbz`, avec le nom de chaque page), `export` (un PNG par page sous le nom de sa source), `run` (orchestration). `preset.rs` disparaît : il budgétait 8 GiB sans interroger la carte.
 - `auto`, devenu le défaut, demande au runtime sa carte, lit sa mémoire, et prend le meilleur modèle de traduction du catalogue dont le pic estimé tient dans 80 % de la carte. Ces 20 % gardent de la place au contexte et aux trois modèles d’image, qui restent chargés pendant tout le chapitre ; un modèle chargé à ras bord reçoit un contexte réduit et ralentit les pages. `--vram-budget` remplace ce budget ; `koharu-batch models` liste chaque candidat, son estimation et s’il tient.
 - Les faits viennent du catalogue : `koharu-llm` expose `catalog_models` et `weights_bytes` (taille réelle du fichier une fois téléchargé), `koharu-runtime` expose `Repository::local_path`. L’ordre de préférence (Index-Translate 35B-A3B, 9B, Hy-MT2 7B, Index 2B, Hy-MT2 1.8B) vit dans `machine.rs`.
@@ -223,6 +243,7 @@ Changements :
 - Version 0.103.2 : `Cargo.toml`, `Cargo.lock`, `.github/release-please/manifest.json`.
 
 Mesuré (RTX 3070 8 GiB, Windows, store existant) :
+
 - `koharu-batch models` : carte 8.0 GiB, budget 6.4 GiB (80 %) ; Index 9B estimé 7.3 GiB (non), Hy-MT2 7B 6.2 GiB (oui), auto = `koharu/hy-mt2-7b:Q4_K_M`.
 - 20 pages 1200×1700 (20 copies de `docs/proof/ui-0.103.1/page_test.png`, 3 bulles) avec le sidecar du paquet 0.103.2 : 80 étapes, 20 PNG `001.png`…`020.png`, `20 pages in 41.1s`, processus 44 s. Même lot au build précédent : 36.1 s / 39 s.
 - Dossier source = dossier de sortie, 2 pages (`001.png`, `002.jpg`) : `001-translated.png` et `002.png` écrits, SHA-256 des deux sources inchangés.
@@ -232,17 +253,20 @@ Mesuré (RTX 3070 8 GiB, Windows, store existant) :
 - Démarrage du paquet : fenêtre `KoharuBatch`, MCP à l’écoute sur 7878, fermeture propre, aucun processus restant.
 
 Non exercé :
+
 - Le dialogue du lot n’a pas été cliqué sur ce build ; le passage de `--translator` est compilé et le paquet démarre, mais le parcours source → sortie → `Start` n’a pas été rejoué. Le sélecteur de dossier natif n’a pas été piloté.
 - Autres cartes (CUDA/ROCm/MPS), traducteurs hébergés, entrée `.cbz`.
 - Les 20 pages mesurées sont 20 copies d’une page de test à 3 bulles ; un chapitre réel porte plus de texte par page.
 
 Version locale 0.103.1 (2/12/2026)
 ==================================
+
 Objectif : aligner les fichiers de version locaux sur la dernière version réellement portée, puis reconstruire et vérifier le paquet avant de le déclarer prêt.
 
 Décision : la branche `port/upstream-0.103` reprend les correctifs amont jusqu’à **0.103.1**. La release amont plus récente `0.104.0` n’est pas portée dans ce fork ; afficher `0.104.0` serait donc faux. La version locale passe de `0.93.0` à `0.103.1`.
 
 Changements :
+
 - `Cargo.toml` : version de l’espace de travail `0.93.0` → `0.103.1` ; `Cargo.lock` régénéré avec les paquets `koharu*` en `0.103.1`.
 - `.github/release-please/manifest.json` : `0.93.0` → `0.103.1`.
 - `dist/KoharuBatch-0.103.1-port103-windows-x64-portable/` et son `.zip` remplacent le paquet `0.93.0-port103` ; `LISEZ-MOI.txt` et `dist/SHA256SUMS` alignés.
@@ -251,6 +275,7 @@ Changements :
 Build : `bun run build` (`cargo tauri build --no-bundle`) avec `$HOME/.cargo/bin` dans le `PATH`, `BUILD_EXIT=0` en 3 min 00 s. Nouvel exe `koharu.exe` 125 975 552 octets, SHA-256 `19c5b8e754dca22be9ef8be72231d977412014b51459c4e2f1e61c1b9ec8f7de` ; sidecar `koharu-batch.exe` 67 518 976 octets, SHA-256 `acffc08f28d524f7420cdcb1e759eea9f3c855ebe20525d78e170b0ff71a8a2c`. Les deux binaires installés dans `D:\Codex\KoharuBatch` ont ces hashs ; les versions `0.93.0` sont sauvegardées en `*.bak-20261202-1319`.
 
 Vérifié :
+
 - Nouvel exe lancé sans variable : fenêtre `KoharuBatch`, MCP `initialize` → `koharu 0.103.1`, aucun port CDP 9222.
 - `koharu-batch.exe --version` → `koharu-batch 0.103.1`.
 - Lot CLI `0.103.1` sur `.tmp-validation/version-0.103.1` avec `page_test.png` : `RUN_EXIT=0`, 4 étapes, `image1.png` 1200×1700 et `project.khr` écrits, `page_test.png` inchangé (`d9c04796…`), rapport 3 blocs traduits / 0 non.
@@ -258,6 +283,7 @@ Vérifié :
 - Paquet portable : `KoharuBatch-0.103.1-port103-windows-x64-portable.zip`, SHA-256 `76289f85413e4399d64caea64fa9f990571e0743b6665d7a7aefcc87b344289e`.
 
 Parcours UI natif 0.103.1 validé :
+
 - Application installée lancée sans variable, dialogue `Batch translate a folder`, puis sélecteur Windows `Sélectionner un dossier` pour la source et la sortie. Le dossier de test `v103` a été sélectionné dans la vue native et validé par le bouton natif `Sélectionner un dossier` ; les deux champs affichent `C:\Users\endymion\Documents\v103` et `Start` est actif (`docs/proof/ui-0.103.1/dialog-both-folders.png`).
 - `Start` cliqué dans l’interface : le processus `koharu-batch` a tourné, puis le projet s’est ouvert avec `3 / 3` et le rendu visible (`docs/proof/ui-0.103.1/translated-window.png`).
 - Sorties : `image1.png` 1200×1700 (SHA-256 `0df5b1a547cd2d25c59bc0e4d17d16cf306d95cd91830e696e4069a16cd986a9`), `project.khr` (SHA-256 `0d281cbe2bcfe4d59d267261c03d0cf93b22750a7e8f95a3b4390123835fc420`), source `page_test.png` inchangée (`d9c04796d9d41fbce9549d5a6a57adbc9fd52ad93577d4ee0eb8b8a29589c83d`) ; rapport `3 blocs traduits / 0 non` dans `docs/proof/ui-0.103.1/report.json`.
@@ -266,9 +292,11 @@ Parcours UI natif 0.103.1 validé :
 
 Lot même dossier et rendus `image` (2/12/2026)
 ==============================================
+
 Objectif : permettre de choisir le même dossier en entrée et en sortie du lot, sans écraser les pages sources, puis vérifier ce comportement sur le build installé.
 
 Changement :
+
 - `BatchDialog` n’impose plus deux dossiers distincts : les deux champs peuvent porter le même chemin et `Start` reste actif.
 - `koharu-batch` écrit les rendus `image1.png`, `image2.png`, … au lieu de `page1.png`, … ; tests, docs et locales mis à jour, clé `sameFolder` retirée.
 - `crates/koharu-batch/src/run.rs` documente le préfixe `image` pour le cas même dossier.
@@ -276,6 +304,7 @@ Changement :
 Build installé : `koharu.exe` 125 969 408 octets, SHA-256 `9b496f957ba0b609d82cf614b7a4a74edac40ee6b1983d09a376d90f74424c18` ; `koharu-batch.exe` 67 519 488 octets, SHA-256 `144537c1cbef16eb43b30ebb3867d4a79453c14800ca5c5f7cffe0520ab97e9b`. Les versions précédentes sont sauvegardées en `koharu.exe.bak-20261202-1240` (`d5fb…`) et `koharu-batch.exe.bak-20261202-1240` (`2cee…`).
 
 Vérifié :
+
 - CLI release, dossier `.tmp-validation/same-folder` utilisé à la fois en `--input` et `--output` : `source.png` garde son SHA-256 `d9c04796…`, `image1.png` (1200×1700) et `project.khr` sont écrits, 4 étapes, `BATCH_RUN_EXIT=0`.
 - Application installée lancée **sans variable** : le vrai sélecteur Windows a été ouvert pour chaque champ, le chemin `.tmp-validation/native-same-folder` saisi dans le champ natif `Dossier :` puis validé par le bouton natif `Sélectionner un dossier`. Les deux champs affichent le même chemin et `Start` est actif.
 - Le bouton `Start` de l’interface a lancé le batch ; le processus `koharu-batch` a tourné puis s’est terminé ; le projet s’est ouvert avec `3 / 3` et les textes français visibles. `source.png` garde `d9c04796…`, `image1.png` (1200×1700) et `project.khr` sont écrits dans le même dossier ; le rapport donne 3 blocs traduits et 0 non traduit.
@@ -288,11 +317,13 @@ Après le test : instance arrêtée, dossier de test supprimé, relance par le r
 
 Exe final installé : preuve GUI par opt-in (2/12/2026)
 =====================================================
+
 Objectif : prouver la traduction depuis l'interface d'un exe release installé, pas sur un build temporaire. L'exe `c9611a84…` ne pouvait pas être piloté (CDP désactivé en release) ; sur accord explicite, le flag `KOHARU_REMOTE_DEBUGGING_PORT` a été ajouté, le build release reconstruit et installé.
 
 Build installé : `koharu.exe` 125 969 408 octets, SHA-256 `d5fb6b5f1bc06b9d586acc85028d308b57e90601228bcad22112bf2958cba747`, reconstruit par `bun run build` (`cargo tauri build --no-bundle`) avec le flag opt-in. L'exe précédent (`c9611a84…`) est sauvegardé en `koharu.exe.bak-20261202-120754` ; la sauvegarde d'origine `fcf5cab1…` reste intacte.
 
 Vérifié :
+
 - Lancement de test par le raccourci, avec `KOHARU_REMOTE_DEBUGGING_PORT=9222` seulement pour cette instance : CDP sur 127.0.0.1:9222, page `http://tauri.localhost/`, MCP sur 7878.
 - Projet `projects/Proof.khr` (page 1200×1700, 0/3) ouvert dans la fenêtre par `open_project_path` via CDP ; l'interface affiche `0 / 3` puis `3 / 3`.
 - Pipeline `translate` lancé via MCP : `ended`/`done`, 3/3 ; textes relus par `get_page` : « Aujourd'hui, le temps est magnifique. », « Bonjour ! », « Le lendemain matin, la ville était silencieuse. » (`.tmp-validation/final-release-texts.json`).
@@ -302,6 +333,7 @@ Vérifié :
 - Sortie relue depuis le projet : `report --project …` → 3 blocs traduits, 0 non ; « Il fait beau aujourd'hui, n'est-ce pas ? », « Bonjour ! », « Le lendemain matin, la ville était silencieuse. » (`final-exe-report.json`) ; page rendue `.tmp-validation/final-exe-page1.png` avec ces textes.
 
 Le pilotage a été rendu possible sans affaiblir le lancement normal :
+
 - `crates/koharu-desktop/src/lib.rs` lit `KOHARU_REMOTE_DEBUGGING_PORT` uniquement dans le build release et n'active CDP que si la variable est présente, sur le profil `cef-debug` ; variable absente, le comportement release d'origine est conservé.
 - `crates/koharu/src/main.rs` garde `struct Cli {}` : aucun argument n'est accepté, la variable d'environnement est le seul canal.
 - Le build de test précédent avec `debug_assertions` n'est pas utilisé ; la preuve ci-dessus est celle de l'exe installé `d5fb6b5f…`.
@@ -314,11 +346,13 @@ Installation finale : `koharu.exe` = `d5fb6b5f…` (125 969 408 octets) ; `kohar
 
 Version de validation 0.103 (2/12/2026)
 =======================================
+
 Construite depuis `port/upstream-0.103` (35 commits d'avance sur `main`), version affichée inchangée : 0.93.0.
 
 Correctif de paquet : l'exe livré le 2/12 à 10:15 avait été compilé par `cargo build --release`, qui laisse Tauri en mode dev et charge `http://localhost:3000` (`ERR_CONNECTION_REFUSED`). Reconstruit par `bun run build` (`cargo tauri build --no-bundle`) : interface embarquée, `koharu.exe` 125 893 120 octets, SHA-256 `c9611a84a1d2f58fd31f903548f8833d51e308dea3056d600381ea9cbca52f87`. Le zip et `dist/SHA256SUMS` ont été refaits. Remplacé le 2/12 à 12:07 par le build opt-in `d5fb6b5f1bc06b9d586acc85028d308b57e90601228bcad22112bf2958cba747` (125 969 408 octets, voir la section en tête) ; l'exe `c9611a84…` est conservé en sauvegarde.
 
 Vérifié :
+
 - Démarrage depuis le dossier dist, sans argument : fenêtre « KoharuBatch », Responding=True, page Projects affichée, MCP à l'écoute sur 127.0.0.1:7878.
 - Chemin principal, sidecar du paquet dist avec `KOHARU_STORE=D:/Codex/koharu/store` : page de test 1200×1700 → détection, OCR (3 crops), nettoyage, traduction fr-FR des 3 textes, `BATCH_EXIT=0` ; sortie `page1.png` lisible (« Bonjour ! », « Il fait beau aujourd'hui, n'est-ce pas ? », « Le lendemain matin… »).
 - Rendu > 4096 px : page 5200×2300 traitée et rendue en 5200×2300 ; ouverte dans l'éditeur et affichée à 10 %.
@@ -329,11 +363,13 @@ Non exercé : `Ctrl+X` au caret (la saisie du canvas passe par la couche native 
 
 Installation `D:\Codex\KoharuBatch` (2/12/2026)
 ---------------------------------------------
+
 L'exe utilisé par les raccourcis portait l'ancien build défectueux (erreur `localhost`). Sauvegardé en `D:\Codex\KoharuBatch\koharu.exe.bak-20261202-111226` (108 601 344 octets, SHA-256 `fcf5cab1efc6cb1041f1744d693fb0e37ebc41f5f2eb44f55ed8f11ddb7d9c0c`), puis remplacé par l'exe corrigé du paquet dist : 125 893 120 octets, SHA-256 `c9611a84a1d2f58fd31f903548f8833d51e308dea3056d600381ea9cbca52f87`. Remplacé le 2/12 à 12:07 par le build opt-in `d5fb6b5f1bc06b9d586acc85028d308b57e90601228bcad22112bf2958cba747` (125 969 408 octets), après sauvegarde de l'exe `c9611a84…` en `koharu.exe.bak-20261202-120754`.
 
 Raccourcis Bureau et Menu Démarrer relus : cible `D:\Codex\KoharuBatch\koharu.exe`, dossier de travail `D:\Codex\KoharuBatch`, aucun argument. Un lien de dossier `D:\Codex\KoharuBatch\store` pointe vers `D:\Codex\koharu\store`, pour que les modèles se résolvent sans variable d'environnement.
 
 Vérifié :
+
 - Lancement par le raccourci, tous serveurs de dev arrêtés (rien n'écoute sur 3000 ni 4000) : page Projects affichée, aucune erreur `localhost`/`ERR_CONNECTION_REFUSED` ; MCP `initialize` et `tools/list` répondent sur 127.0.0.1:7878 (serveur `koharu 0.93.0`).
 - Chemin principal dans l'instance installée : l'ancienne preuve GUI utilisait un build release temporaire `debug_assertions` (CDP 4000) et le projet `projects/Validation.khr` ; elle est remplacée par la preuve sur l'exe installé `d5fb6b5f…` décrite en tête (« Exe final installé »), avec le flag opt-in. L'exe `c9611a84…` est conservé en `koharu.exe.bak-20261202-120754`.
 - Preuves dans `.tmp-validation/` : `installed-open.png`, `installed-translated.png`, `installed-view-0.png`, `installed-translated.khr`, `installed-final-clean.png`, journaux de build et de run.
@@ -343,15 +379,18 @@ Non exercé : `Ctrl+X` au caret (saisie canvas native hors de portée de CDP san
 
 Portage amont 0.103 (2/12/2026)
 ================================
+
 Décision : reprendre de koharu-rs/koharu les correctifs de 0.93.0→0.103.1 qui servent ce fork (branche locale `port/upstream-0.103`), sans les fonctions dont les dépendances n'existent pas ici. 32 commits amont repris avec `cherry-pick -x` ; deux ont été retirés après essai, le reste est écarté ci-dessous.
 
 Repris : rendu (calques > 4096 px, upload unique par raster, bords d'une image réduite, vignettes ×2), pipeline (cache libtorch vidé au déchargement, blocs verrouillés laissés tels quels, tone de l'édition, masques LaMa, ancres de bulle, lecture d'un JSON entouré de prose + relance, masque de lettrage), ML (padding MPS de LaMa, hull exact d'une bulle déplacée, glyphes repris par les masques, lettrage contouré mesuré par ses glyphes), LLM local (réponse coupée à la limite de tokens), runtime (reprise d'un téléchargement Hugging Face interrompu, tours CUDA/ROCm entre llama.cpp, sd.cpp et libtorch), desktop (pages PDF en parallèle, touches d'un IME laissées au champ, clé des cookies dans le keychain propre), UI (Ctrl+X au caret, calques supprimés/déplacés une fois, type bar par cadre, préférences après échec, survol sans pointeur, commandes sans réseau), agent (propriétés vides), builds debug (tables de lignes seules).
 
 Retirés après essai :
+
 - `5369aa1e` (demander aux fournisseurs de ne pas stocker les réponses) et `596db8cd` (nom affiché sur la page de connexion ChatGPT) : leur API n'existe qu'avec rig 0.47, le fork épingle 0.46.
 - `d06891e6` est gardé, mais `json_in_text` est réécrit dans `koharu-llm` (rig 0.46 ne l'a pas) et `AssistantContent::concat_text` est remplacé par la concaténation des parties texte.
 
 Écartés, avec raison :
+
 - chaîne rig 0.47 (`dc74e90a`, `2870c37b`, `78c71514`, `3cf6b964`, `8d5b7cbe`, `eef34b09`, `b99856a9`) : l'API de conversation et de relance diffère en 0.46 ;
 - galerie / Kindle / reader (`4d261936`, `ed745a23`, `547fc5db`, `db9de2cd`) : absents du fork ;
 - format de projet 1.1/1.3 et typographie (ruby, gras/italique, vertical, styles de noyau, vietnamien) : `62d0ac25`, `962de5b7`, `e9243541`, `7955303e`, `e1011543`, `c784a404`, `83cd4d96`, `3745d870`, `fdd04065` ;
@@ -360,21 +399,25 @@ Retirés après essai :
 - docs, CI, dépendances et releases : hors périmètre du fork.
 
 Vérifié :
+
 - `cargo check` : koharu-scene, renderer, canvas, llm, runtime, ml, pipeline, agent, desktop ; 0. Ninja manquait du PATH pour `cef-dll-sys` (CMake l'exige) ; ajouté depuis `%TEMP%` uniquement pour cette vérification.
 - `cargo test -p koharu-pipeline --lib stages::translate::turn` : 3 passés, dont la réponse en bloc de code.
 - `cargo clippy --lib -- -D warnings` sur les mêmes crates : 0. `--all-targets` échoue sur les exemples de `koharu-ml` qui exigent des features absentes (`koharu_llama`, `llguidance`, `encoding_rs`), avant ce portage.
 - `cargo fmt --all -- --check` : 0. `tsc -p packages/koharu/tsconfig.json --noEmit` : 0.
 
 Non exercé :
+
 - lancement de l'application et parcours UI ; comportements GPU (CUDA/ROCm/MPS).
 - aucun test de sortie modèle : les correctifs ML ne sont couverts que par compilation, et le pipeline par ses tests unitaires existants.
 - branche non poussée.
 
 Ménage code + branches (26/11/2026)
 ===================================
+
 Décisions : prune du store puis suppression du legacy 60 Go, suppression des 33 branches distantes, target et bench-profile nettoyés, dist conservé, doc commitée, HANDOFF/CLAUDE/.agents conservés.
 
 Vérifié :
+
 - 12 locales réécrites par PowerShell (indentation 4 espaces, échappements \u003c/\u003e/\u0027) remises au format du projet par oxfmt ; contenu identique (hash JSON comparé avant/après), diff vs 059238f0^ réduit aux ajouts batch du fork.
 - packages/bridge supprimé (wasm généré, plus référencé).
 - Commits locaux aaf962eb (docs fork fr/ja/zh) et a268d646 (style locales), sans Co-Authored-By ; non poussés.
@@ -386,6 +429,7 @@ Vérifié :
 - 33 branches supprimées sur origin (17 miroirs upstream, 14 dependabot, port/upstream-0.92, qwen-image-2.1) ; origin ne garde que main. Bundle de sauvegarde de qwen-image-2.1 dans D:\codex\koharu-data\backups (97 Mo).
 
 Non exercé :
+
 - aucun build complet après suppression de target (aucun code Rust/TS modifié) ; prochaine compilation ~5-6 min.
 - modèles du legacy absents du root courant : re-téléchargés au premier usage.
 - push de main non fait (2 commits locaux).
@@ -393,6 +437,7 @@ Non exercé :
 
 Bundle installé déplacé hors du dépôt (25/11/2026)
 =====================================================
+
 Le bundle installé (koharu.exe, DLL CEF, paks, locales, uninstall.exe) a été déplacé de la racine du dépôt vers D:\Codex\KoharuBatch.
 Les raccourcis Bureau et Menu Démarrer ont été mis à jour pour pointer vers D:\Codex\KoharuBatch\koharu.exe avec workdir D:\Codex\KoharuBatch.
 La clé registry de désinstallation HCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\koharu a été mise à jour pour rester cohérente (InstallLocation, UninstallString, DisplayIcon).
@@ -401,34 +446,40 @@ Le commit local 30b5d6d1 documente ce déplacement dans HANDOFF.md sans Co-Autho
 
 Vérification de clôture (raccourci bureau, 25/11/2026)
 ---------------------------------------------------------
+
 Ce qui a été vérifié :
+
 - déplacement du bundle vers D:\Codex\KoharuBatch
 - mise à jour des raccourcis (Bureau et Menu Démarrer) avec relire après écriture
 - lancement de l'app via le raccourci bureau (fenêtre KoharuBatch ouverte puis fermée)
 - point registry cohérent avec le nouveau chemin
-Ce qui reste non exercé :
+  Ce qui reste non exercé :
 - désinstallation réelle via uninstall.exe non lancée
 
 Résumé vérifié / non vérifié — déplacement du bundle (25/11/2026)
 ------------------------------------------------------------------
+
 Vérifié :
+
 - bundle déplacé vers D:\Codex\KoharuBatch (koharu.exe, DLL CEF, paks, locales, uninstall.exe, bootstrap.exe, bootstrapc.exe, CREDITS.html)
 - raccourcis Bureau et Menu Démarrer mis à jour et relus après écriture
 - lancement via raccourci bureau (fenêtre ouverte puis fermée)
 - clé registry Uninstall cohérente avec le nouveau chemin
 - .git/info/exclude sans le bloc bundle, git status propre
 - build release reconstruit depuis la source et app lancée depuis target/release avant le déplacement
-Non vérifié dans ce tour :
+  Non vérifié dans ce tour :
 - désinstallation réelle via uninstall.exe non lancée
 - raccourci du menu Démarrer testé de manière symétrique au bureau
 - confirmation que la prochaine distribution portable/installeur n'attend plus un runtime à la racine du dépôt
 
 Temp — scripts temporaires sous Windows (25/11/2026)
 ----------------------------------------------------
+
 Décision :
+
 - exclude.bak conservé dans %TEMP% sans le déplacer : sauvegarde hors dépôt, non suivie, issue d'une opération précédente ; la version actuelle de .git/info/exclude est déjà sans le bloc bundle, donc la sauvegarde n'a plus de valeur opérationnelle immédiate et peut être supprimée sans impact sur le dépôt. Conservé pour l'instant car non destructif et hors du périmètre du dépôt.
 - les scripts temporaires récents (%TEMP%/*.ps1, *.bat, *.cmd) ont été scannés pour des restes de commandes avant nettoyage : aucun .ps1/.bat/.cmd présent dans %TEMP% après le nettoyage ciblé déjà effectué cette session ; les fichiers .tmp et journaux Windows présents ne sont pas des scripts exécutables de cette session.
-Suppression des scripts temporaires sous Windows (%TEMP%) — 25/11/2026
+  Suppression des scripts temporaires sous Windows (%TEMP%) — 25/11/2026
 - script de lecture des raccourcis (read-lnk.ps1) supprimé
 - script de lancement du raccourci bureau (launch-koharu-lnk.bat) supprimé
 - script d'ajout au HANDOFF.md (append-handoff.ps1) supprimé
@@ -439,6 +490,7 @@ Suppression des scripts temporaires sous Windows (%TEMP%) — 25/11/2026
 
 Notes de la session (25/11/2026)
 --------------------------------
+
 - Ménage limité aux fichiers ignorés/non suivis jetables ; caches target/debug, target/release, .fingerprint conservés.
 - Bundle déplacé vers D:\Codex\KoharuBatch (dossier choisi comme « dédié hors du dépôt »).
 - bootstrap.exe, bootstrapc.exe et CREDITS.html déplacés avec le bundle car visés par les mêmes règles d'exclusion à retirer.
@@ -451,6 +503,7 @@ Notes de la session (25/11/2026)
 
 Nettoyage effectué avant ce tour (fin de la session précédente)
 --------------------------------------------------------------
+
 - Ménage racine : suppression de ipc.exe/.pdb/.d, koharu.pdb, koharu-batch.d, koharu.d, koharu_batch.pdb, libkoharu.rlib/.d, libkoharu_desktop.rlib/.d, libcef.lib, llguidance.h, CMakeLists.txt, archive.json, _up_/, .cargo-*-lock, debug.log, launch-release.log.
 - Nettoyage target/ (fichiers maxdepth 1 : logs, scripts, dumps, copies de bundles portable-test/, zip-check/, cli-check/, tmp/, restes CEF dupliqués).
 - dist/ : suppression de l'ancien paquet KoharuBatch-0.93.0-fork-windows-x64-portable/ et .zip ; paquet 0.93.0 + SHA256SUMS conservés.
@@ -468,6 +521,7 @@ Nettoyage effectué avant ce tour (fin de la session précédente)
 
 Dernières vérifications (fin de session précédente)
 ----------------------------------------------------
+
 - confirmer que la prochaine distribution portable/installeur n'attend plus un runtime à la racine du dépôt : non vérifié dans ce tour
 - retester le raccourci du menu Démarrer de manière symétrique au bureau : non vérifié dans ce tour
 - confirmer que le lancement via raccourci bureau est stable : vérifié pour le lancement (fenêtre ouverte puis fermée)
@@ -475,11 +529,15 @@ Dernières vérifications (fin de session précédente)
 
 État des vérifications (avant ce tour)
 ---------------------------------------
+
 ### Vérifié
+
 - déplacement du bundle hors du dépôt
 - mise à jour des raccourcis (Bureau et Menu Démarrer)
 - lancement via raccourci bureau
+
 ### Non exercé
+
 - désinstallation réelle via uninstall.exe
 - retest du raccourci du menu Démarrer de manière symétrique
 - vérification que la prochaine distribution portable/installeur n'attend plus un runtime à la racine du dépôt

@@ -170,8 +170,13 @@ export const useKoharuStore = create<KoharuStore>()(
     {
       name: 'koharu.workspace',
       // The choices a user makes once and expects again next time; what's running, selected,
-      // or open starts afresh, and the canvas color is the only preference this store keeps.
-      partialize: ({ canvasColor, customCanvasColor }) => ({ canvasColor, customCanvasColor }),
+      // or open starts afresh. Only the canvas color and the tools' options are kept.
+      partialize: ({ canvasColor, customCanvasColor, wand, stamp }) => ({
+        canvasColor,
+        customCanvasColor,
+        wand,
+        stamp,
+      }),
     },
   ),
 )
