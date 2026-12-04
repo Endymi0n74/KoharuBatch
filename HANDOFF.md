@@ -1,4 +1,4 @@
-> État actuel (paquet local 0.112.0 synchronisé sur l’amont, avec la baguette magique, le tampon de duplication, llama.cpp b12973, Qwen 4 35B A3B, la pression du stylet, le zoom, la couleur du canvas et la conversion sRGB) : exe `58523663…`, sidecar `bf221b03…`, zip portable `a5bf7606…` ; l’app et le sidecar sont reconstruits ensemble, le paquet portable et `D:\Codex\KoharuBatch` portent ces binaires. Les sections suivantes décrivent l’historique 0.93.0 à 0.104.1 et le portage amont.
+> État actuel (paquet local 0.112.0 synchronisé sur l’amont, avec la baguette magique, le tampon de duplication, llama.cpp b12973, Qwen 4 35B A3B, la pression du stylet, le zoom, la couleur du canvas et la conversion sRGB) : exe `58523663…`, sidecar `bf221b03…`, zip portable `a5bf7606…` ; l’app et le sidecar sont reconstruits ensemble, le paquet portable et `D:\Codex\KoharuBatch` portent ces binaires. Les sections suivantes décrivent l’historique 0.93.0 à 0.112.0 et le portage amont.
 
 Synchronisation amont — version 0.112.0
 ======================================
@@ -13,7 +13,7 @@ Synchronisation amont — version 0.112.0
 - Installation `D:\Codex\KoharuBatch` : binaires 0.111.0 précédents sauvegardés dans `_backup-20261204-0912-pre-0.112.0/` ; exe/sidecar 0.112.0 installés, hashs identiques au paquet, `FileVersion` 0.112.0.
 - App installée : projet `mt2-live` ouvert ; captures `docs/proof/ui-0.112.0/wand-options.png` (Tolérance 32, Pixels contigus, Lissage) et `clone-stamp-toolbar.png` (tampon sélectionné, Aligné actif). La tolérance réglée à 77 est revenue à 77 après fermeture propre et redémarrage de l’app, puis a été remise à 32.
 - Contrôles : `cargo fmt --all -- --check` 0 ; `cargo test -p koharu-canvas -p koharu-batch -p koharu-image` 54/54 + 23/23 + 3/3 ; `tsc --noEmit` koharu/ipc/ui 0 ; `bun run test` 40/40 ; `oxfmt --check` OK sur les fichiers touchés.
-- Release : `v0.112.0` (paquet portable, exe, sidecar et `SHA256SUMS`). Toutes les releases/tags antérieurs (`v0.111.0`, `v0.104.1-port103`, `v0.104.0-port103`, `v0.103.3-port103`, `v0.103.2-port103`, `v0.93.0`, `v0.89.0`, `v0.88.3`, `v0.88.2`) ont été supprimés du dépôt du fork ; seule `v0.112.0` reste publiée.
+- Release : `v0.112.0` (paquet portable, exe, sidecar, `SHA256SUMS` du paquet et `SHA256SUMS-assets` des fichiers téléchargés). Toutes les releases/tags antérieurs (`v0.111.0`, `v0.104.1-port103`, `v0.104.0-port103`, `v0.103.3-port103`, `v0.103.2-port103`, `v0.93.0`, `v0.89.0`, `v0.88.3`, `v0.88.2`) ont été supprimés du dépôt du fork ; seule `v0.112.0` reste publiée.
 - Limite : macOS échoue sur le certificat de signature du dépôt (`SecKeychainItemImport: Unable to decode the provided data`), pas sur le code.
 
 Portage amont du 4/12/2026 — version 0.104.1

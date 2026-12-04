@@ -2,7 +2,7 @@
 
 Frontière vérifiée après `git fetch upstream --prune` et `git fetch upstream main --tags` : `upstream/main` = `8b261ab9`, tag amont `0.112.0`. Le fork et l’amont n’ont toujours aucun ancêtre commun ; le tri se fait par sujet, `git cherry` et trailers, jamais par ascendance.
 
-27 commits séparent `1c4d689a` (dernière frontière) de `8b261ab9` : 14 sont portés, dont deux pour leur seule documentation applicable, et 13 sont écartés, dont les deux commits de release. Chaque écart est documenté ci-dessous ; aucun code d’un commit écarté n’est conservé.
+27 commits séparent `1c4d689a` (dernière frontière) de `8b261ab9` : 14 sont portés (12 dans le tableau **Portés**, plus `a122ca22` et `e6c0f73d` portés partiellement, listés dans **Écartés** pour leurs parties non applicables), et 13 sont écartés, dont les deux commits de release. Chaque écart est documenté ci-dessous ; aucun code d’un commit écarté n’est conservé.
 
 ## Portés
 
