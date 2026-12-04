@@ -44,6 +44,9 @@ const names: Record<string, string> = macOS
   ? { shift: '⇧', mod: '⌘', delete: '⌫' }
   : { mod: 'Ctrl', shift: 'Shift', delete: 'Del' }
 
+/** The keys that type a punctuation mark keep it, rather than their code's name. */
+const marks: Record<string, string> = { Equal: '=', Minus: '-' }
+
 /** A shortcut as a menu or a tooltip shows it, such as ⇧⌘Z or Ctrl+Shift+Z. */
 export function shortcutLabel(hotkey: string): string {
   const order = Object.keys(names)
@@ -51,6 +54,6 @@ export function shortcutLabel(hotkey: string): string {
   return hotkey
     .split('+')
     .sort((left, right) => rank(left) - rank(right))
-    .map((key) => names[key] ?? key.toUpperCase())
+    .map((key) => names[key] ?? marks[key] ?? key.toUpperCase())
     .join(macOS ? '' : '+')
 }
