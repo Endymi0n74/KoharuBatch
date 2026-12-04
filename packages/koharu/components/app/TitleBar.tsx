@@ -48,6 +48,10 @@ export function TitleBar() {
   const selectedLayers = useKoharuStore((state) => state.selectedLayers)
   const selectLayers = useKoharuStore((state) => state.selectLayers)
   const setSettingsOpen = useKoharuStore((state) => state.setSettingsOpen)
+  // Undo, Redo, Select All Layers and Delete act on the editor's page, Paste shows the page it
+  // adds there, and the View menu changes how the editor shows it, so, as their shortcuts, only
+  // while it shows.
+  const editing = !settingsOpen
   const { importPages, importing } = useImportPages()
   const paste = usePaste()
   const { run: exportProject, busy: exporting } = useCommand(
@@ -201,34 +205,34 @@ export function TitleBar() {
             <MenubarTrigger>{t('menu.edit')}</MenubarTrigger>
             <MenubarContent>
               <MenubarItem
-                disabled={!history || history.current === 0}
+                disabled={!editing || !history || history.current === 0}
                 onClick={() => send(commands.undo)}
               >
                 {t('menu.undo')}
                 <MenubarShortcut>{shortcutLabel(shortcuts.undo)}</MenubarShortcut>
               </MenubarItem>
               <MenubarItem
-                disabled={!history || history.current >= history.steps.length}
+                disabled={!editing || !history || history.current >= history.steps.length}
                 onClick={() => send(commands.redo)}
               >
                 {t('menu.redo')}
                 <MenubarShortcut>{shortcutLabel(shortcuts.redo)}</MenubarShortcut>
               </MenubarItem>
               <MenubarSeparator />
-              <MenubarItem disabled={!project || importing} onClick={() => paste.run()}>
+              <MenubarItem disabled={!editing || !project || importing} onClick={() => paste.run()}>
                 {t('menu.paste')}
                 <MenubarShortcut>{shortcutLabel(shortcuts.paste)}</MenubarShortcut>
               </MenubarItem>
               <MenubarSeparator />
               <MenubarItem
-                disabled={!page}
+                disabled={!editing || !page}
                 onClick={() => selectLayers(page?.layers.map((layer) => layer.id) ?? [])}
               >
                 {t('menu.selectAllLayers')}
                 <MenubarShortcut>{shortcutLabel(shortcuts.selectAll)}</MenubarShortcut>
               </MenubarItem>
               <MenubarItem
-                disabled={selectedLayers.length === 0}
+                disabled={!editing || selectedLayers.length === 0}
                 variant='destructive'
                 onClick={() => send(deleteSelection, selectedLayers, page?.layers ?? [])}
               >
@@ -246,24 +250,24 @@ export function TitleBar() {
           <MenubarMenu>
             <MenubarTrigger>{t('menu.view')}</MenubarTrigger>
             <MenubarContent>
-              <MenubarItem disabled={!page} onClick={() => zoomStep(1)}>
+              <MenubarItem disabled={!editing || !page} onClick={() => zoomStep(1)}>
                 {t('menu.zoomIn')}
                 <MenubarShortcut>{shortcutLabel(shortcuts.zoomIn)}</MenubarShortcut>
               </MenubarItem>
-              <MenubarItem disabled={!page} onClick={() => zoomStep(-1)}>
+              <MenubarItem disabled={!editing || !page} onClick={() => zoomStep(-1)}>
                 {t('menu.zoomOut')}
                 <MenubarShortcut>{shortcutLabel(shortcuts.zoomOut)}</MenubarShortcut>
               </MenubarItem>
-              <MenubarItem disabled={!page} onClick={() => send(commands.fit)}>
+              <MenubarItem disabled={!editing || !page} onClick={() => send(commands.fit)}>
                 {t('menu.fit')}
                 <MenubarShortcut>{shortcutLabel(shortcuts.fit)}</MenubarShortcut>
               </MenubarItem>
-              <MenubarItem disabled={!page} onClick={() => send(commands.setZoom, 1)}>
+              <MenubarItem disabled={!editing || !page} onClick={() => send(commands.setZoom, 1)}>
                 {t('menu.actualSize')}
                 <MenubarShortcut>{shortcutLabel(shortcuts.actualSize)}</MenubarShortcut>
               </MenubarItem>
               <MenubarCheckboxItem
-                disabled={!page}
+                disabled={!editing || !page}
                 checked={historyOpen}
                 onCheckedChange={setHistoryOpen}
                 closeOnClick
