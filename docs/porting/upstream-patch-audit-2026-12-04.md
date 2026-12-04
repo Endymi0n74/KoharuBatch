@@ -36,11 +36,11 @@ Frontière vérifiée après `git fetch upstream --prune` et `git fetch upstream
 
 - `cargo fmt --all -- --check` : 0.
 - `cargo check --workspace --all-targets` : 0.
-- `cargo test -p koharu-canvas -p koharu-batch` : 51/51 et 23/23, avec de vrais PNG pour la conversion sRGB.
+- `cargo test -p koharu-canvas -p koharu-batch -p koharu-image` : 51/51, 23/23 et 3/3. Le test `koharu-image` insère un profil ICC Adobe RGB dans un PNG, vérifie la conversion en sRGB (`128, 0, 0` → `150, 0, 0`) et l’identité des pages sans profil ou déjà sRGB.
 - `tsc --noEmit` sur `packages/koharu`, `packages/ipc` et `packages/ui` : 0.
 - `bun run test` : 40/40, 13 fichiers.
 - `bun run build` : exe et sidecar 0.104.1 ; exe `412a7c57…` (128 268 288 octets), sidecar `93295f5b…` (69 598 720 octets).
-- App installée : `koharu 0.104.1` et `koharu-batch 0.104.1` ; zoom exercé sur le projet `mt2-live` (`56% → 67% → 100%`, puis Ctrl+-, Ctrl+1 et Ctrl+0), couleur Gris clair conservée après rechargement et visible autour de la page ; captures `docs/proof/ui-0.104.0/`.
+- App installée : `koharu 0.104.1` et `koharu-batch 0.104.1` ; zoom exercé sur le projet `mt2-live` (`56% → 67% → 100%`, puis Ctrl+-, Ctrl+1 et Ctrl+0), couleur Gris clair conservée après rechargement et visible autour de la page ; captures `docs/proof/ui-0.104.1/`.
 
 ## Défaut trouvé et corrigé pendant la vérification
 
