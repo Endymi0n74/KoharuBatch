@@ -3,9 +3,9 @@
 Fenêtre amont close (4/12/2026) — `bda45309`
 ============================================
 
-- `git fetch upstream main --tags` (les tags du fork déjà présents sont refusés sans écrasement, d’où une sortie 1), puis `git ls-remote upstream refs/heads/main` = `bda45309eb30b3e442f1be7a8e30ee6034f81302`, identique à la frontière déjà traitée : `git rev-list --count bda45309..upstream/main` = **0**. Aucun cherry-pick, aucun conflit, aucun fichier modifié pour ce motif.
+- `git fetch upstream main --tags` (des tags déjà présents localement sont refusés sans écrasement, d’où une sortie 1), puis `git ls-remote upstream refs/heads/main` = `bda45309eb30b3e442f1be7a8e30ee6034f81302`, identique à la frontière déjà traitée : `git rev-list --count bda45309..upstream/main` = **0**. Aucun cherry-pick, aucun conflit, aucun fichier modifié pour ce motif.
 - Dernier portage intact : les six pages de `4361bc06` contiennent leurs lignes (quickstart EN/JA/ZH, `Ctrl+V` EN/JA/ZH dans `reference/shortcuts.mdx`), et `bda45309` reste écarté faute de page `how-it-works/rendering.mdx`.
-- Contrôles de la passe : `mint validate` → `success build passed` et `success validation passed` (exit 0) ; `oxfmt --check` propre sur les dix fichiers touchés par les deux derniers portages (six pages, `ColorSampling.tsx` et les trois modules Sentry) ; `bun run check` signale **25** fichiers, les 24 copies shadcn de `packages/ui` et `packages/ipc/src/protocol.ts` généré, conformément à la politique consignée ; arbre suivi propre, aucun fichier supprimé ; la branche est poussée à la fin de la passe.
+- Contrôles de la passe : `mint validate` → `success build passed` et `success validation passed` (exit 0) ; `oxfmt --check` propre sur les dix derniers fichiers touchés (six pages, `ColorSampling.tsx` et les trois modules Sentry) ; `bun run check` signale **25** fichiers, les 24 copies shadcn de `packages/ui` et `packages/ipc/src/protocol.ts` généré, conformément à la politique consignée ; arbre suivi propre, aucun fichier supprimé ; la branche est poussée à la fin de la passe.
 - Aucun paquet ni release reconstruit : rien n’a changé côté code depuis 0.112.0.
 
 Portage amont du 4/12/2026 — `4361bc06` et `bda45309`
@@ -238,7 +238,7 @@ Porté (`amont` → `local`) :
 - `801bdfed` (brouillon par couches MTP) : dépend de `f10adb26`, le découpage du moteur local en chargement, réutilisation de préfixe et choix de token ; le moteur du fork n’est pas découpé ainsi.
 - Les releases `97e1ce1e` et `3a78f7be` et les montées de dépendances n’ont pas de contenu fonctionnel.
 
-Contrôles : `cargo test -p koharu-pipeline -p koharu-llm` (47 + 38) et `cargo check -p koharu-llm --examples` 0 ; `cargo test -p koharu-batch` 23/23 ; `tsc --noEmit -p packages/koharu` 0 ; `vitest` 40/40 ; `oxfmt --check` passe sur les fichiers changés (le contrôle sur tout `packages` signale 29 fichiers déjà non formatés avant ce portage, soit 25 après le nettoyage du 4/12/2026, hors périmètre). Le paquet installé reste celui de 0.103.2 : l’app de `D:\Codex\KoharuBatch` n’a pas été reconstruite dans cette passe, et la comparaison Hy-MT3/Hy-MT2 reste à refaire.
+Contrôles : `cargo test -p koharu-pipeline -p koharu-llm` (47 + 38) et `cargo check -p koharu-llm --examples` 0 ; `cargo test -p koharu-batch` 23/23 ; `tsc --noEmit -p packages/koharu` 0 ; `vitest` 40/40 ; `oxfmt --check` passe sur les fichiers changés (le contrôle sur tout `packages` signalait 29 fichiers déjà non formatés avant ce portage, hors périmètre ; il en signale 25 depuis le nettoyage du 4/12/2026). Le paquet installé reste celui de 0.103.2 : l’app de `D:\Codex\KoharuBatch` n’a pas été reconstruite dans cette passe, et la comparaison Hy-MT3/Hy-MT2 reste à refaire.
 
 Validation du paquet 0.103.2 par sa commande de dialogue (3/12/2026)
 
