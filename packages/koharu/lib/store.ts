@@ -1,6 +1,7 @@
 'use client'
 
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
 import type {
   Bounds,
@@ -106,53 +107,63 @@ interface KoharuStore {
   dismissDownload: (id: number) => void
 }
 
-export const useKoharuStore = create<KoharuStore>()((set) => ({
-  initialized: false,
-  jobs: {},
-  downloads: {},
-  camera: null,
-  selectionBounds: null,
-  area: null,
-  typing: null,
-  picked: null,
-  selectedLayers: [],
-  canvasSelection: [],
-  selectedPages: [],
-  tool: 'select',
-  brush: { diameter: 48, color: '#FFFFFF' },
-  panel: 'layers',
-  storyHover: null,
-  processingScope: 'project',
-  processingStages: [...pipelineStages],
-  settingsOpen: false,
-  canvasColor: 'default',
-  customCanvasColor: '#808080',
-  historyOpen: false,
-  selectPages: (selectedPages) => set({ selectedPages: [...new Set(selectedPages)] }),
-  showPanel: (panel) => set({ panel, storyHover: null }),
-  setStoryHover: (storyHover) => set({ storyHover }),
-  setProcessingScope: (processingScope) => set({ processingScope }),
-  setProcessingStages: (processingStages) => set({ processingStages }),
-  setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
-  setCanvasColor: (canvasColor) => set({ canvasColor }),
-  setCustomCanvasColor: (customCanvasColor) => set({ customCanvasColor }),
-  setHistoryOpen: (historyOpen) => set({ historyOpen }),
-  selectLayers: (selectedLayers) => set({ selectedLayers: [...new Set(selectedLayers)] }),
-  setTool: (tool) => set({ tool }),
-  setBrush: (brush) => set({ brush }),
-  dismissJob: (id) =>
-    set((state) => {
-      const jobs = { ...state.jobs }
-      delete jobs[id]
-      return { jobs }
+export const useKoharuStore = create<KoharuStore>()(
+  persist(
+    (set) => ({
+      initialized: false,
+      jobs: {},
+      downloads: {},
+      camera: null,
+      selectionBounds: null,
+      area: null,
+      typing: null,
+      picked: null,
+      selectedLayers: [],
+      canvasSelection: [],
+      selectedPages: [],
+      tool: 'select',
+      brush: { diameter: 48, color: '#FFFFFF' },
+      panel: 'layers',
+      storyHover: null,
+      processingScope: 'project',
+      processingStages: [...pipelineStages],
+      settingsOpen: false,
+      canvasColor: 'default',
+      customCanvasColor: '#808080',
+      historyOpen: false,
+      selectPages: (selectedPages) => set({ selectedPages: [...new Set(selectedPages)] }),
+      showPanel: (panel) => set({ panel, storyHover: null }),
+      setStoryHover: (storyHover) => set({ storyHover }),
+      setProcessingScope: (processingScope) => set({ processingScope }),
+      setProcessingStages: (processingStages) => set({ processingStages }),
+      setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+      setCanvasColor: (canvasColor) => set({ canvasColor }),
+      setCustomCanvasColor: (customCanvasColor) => set({ customCanvasColor }),
+      setHistoryOpen: (historyOpen) => set({ historyOpen }),
+      selectLayers: (selectedLayers) => set({ selectedLayers: [...new Set(selectedLayers)] }),
+      setTool: (tool) => set({ tool }),
+      setBrush: (brush) => set({ brush }),
+      dismissJob: (id) =>
+        set((state) => {
+          const jobs = { ...state.jobs }
+          delete jobs[id]
+          return { jobs }
+        }),
+      dismissDownload: (id) =>
+        set((state) => {
+          const downloads = { ...state.downloads }
+          delete downloads[String(id)]
+          return { downloads }
+        }),
     }),
-  dismissDownload: (id) =>
-    set((state) => {
-      const downloads = { ...state.downloads }
-      delete downloads[String(id)]
-      return { downloads }
-    }),
-}))
+    {
+      name: 'koharu.workspace',
+      // The choices a user makes once and expects again next time; what's running, selected,
+      // or open starts afresh, and the canvas color is the only preference this store keeps.
+      partialize: ({ canvasColor, customCanvasColor }) => ({ canvasColor, customCanvasColor }),
+    },
+  ),
+)
 
 /** Every run's events so far, as the editor loads. */
 export function receiveRuns(events: PipelineEvent[]): void {
