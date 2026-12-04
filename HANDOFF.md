@@ -1,4 +1,18 @@
-> État actuel (paquet local 0.103.2 avec le feedback et llama.cpp b12939) : exe `932c98bc…`, sidecar `9ed07523…`, zip portable `9ec6ba15…` ; l’app et le sidecar sont reconstruits ensemble, le paquet portable et `D:\Codex\KoharuBatch` portent ces binaires. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.1 et le portage amont.
+> État actuel (paquet local 0.103.3 avec le feedback, llama.cpp b12939, le correctif OpenAI-compatible et le skew) : exe `da0a040e…`, sidecar `d1f45a93…`, zip portable `d3b7587b…` ; l’app et le sidecar sont reconstruits ensemble, le paquet portable et `D:\Codex\KoharuBatch` portent ces binaires. Les sections suivantes décrivent l’historique 0.93.0 à 0.103.2 et le portage amont.
+
+Portage amont du 4/12/2026 — version 0.103.3
+============================================
+- Référence vérifiée : `upstream/main` = `1c4d689a516a5782e4cb4727ffb7dad61b99d449`, identique à `git ls-remote` ; trois commits après la frontière `3187dfdb`.
+  - `7a07880e` → `c679e59e` (trailer) : fenêtre de contexte lue dans `/models` d’un serveur OpenAI-compatible quand aucune n’est configurée ; `Endpoint` documenté, `connect` asynchrone, `list_models` avec repli si la liste échoue. Les pages docs supprimées/réorganisées du fork (`how-it-works/translation.mdx`, settings) ne sont pas réintroduites ; les docs `providers.mdx` EN/JA/ZH sont mises à jour. `cargo check -p koharu-llm` 0.
+  - `e233c711` → `e90c5fb5` (trailer) : skew d’un calque par Ctrl-glisser d’un côté ; `Mode::Skew`, poignées, aperçu, libellé d’historique et 13 locales. `cargo test -p koharu-canvas` 50/50, dont `ctrl_on_a_side_skews_along_it`.
+  - `1c4d689a` **écarté** : distorsion/perspective et format projet 1.4.0. Le patch touche 53 fichiers et exige des briques amont non portées : `Meta` de projet et migration 1.2.0, `TextStyle.kernel`, `Font::faux_bold`/`growth`/`lean`/`em_centre`, `GlyphRun::turn`/`squeeze`, ruby/emphase, et les modules `placement/free.rs`/`size.rs` supprimés par le fork. Le forcer réintroduirait l’architecture 0.97–1.4 écartée ; aucun code de ce commit n’est conservé. Les conflits ont été inspectés puis annulés (`cherry-pick --abort`).
+- Version : `Cargo.toml`, `Cargo.lock` et `.github/release-please/manifest.json` passent à **0.103.3** ; `koharu.exe --version` et `koharu-batch --version` répondent 0.103.3.
+- Build : `bun run build` (`cargo tauri build --no-bundle`) exit 0 en 2 min 39 s. Exe `da0a040e5682e21c1796fc4c162934749c9d0141fa6aa4881c3e4e2c0489038b` (126 479 360 octets), sidecar `d1f45a93289b838183b27335435684e9f52008032e0d33161e14dbc2379980ba` (67 798 528 octets).
+- Paquet : `dist/KoharuBatch-0.103.3-port103-windows-x64-portable/` (236 fichiers) et zip `KoharuBatch-0.103.3-port103-windows-x64-portable.zip` (SHA-256 `d3b7587b6799fd90c290ebc7d22f2007c3dc0420c56546d41a5b8256878e43e9`) ; `dist/SHA256SUMS` 237 entrées, `sha256sum -c` OK.
+- Installation `D:\Codex\KoharuBatch` : binaires 0.103.2 sauvegardés dans `_backup-20261204-010151-pre-0.103.3-release/` avec `SHA256SUMS-backup.txt` ; exe/sidecar 0.103.3 installés, hashs identiques au paquet, `--version` 0.103.3.
+- Contrôles : `cargo fmt --all -- --check` 0 ; `cargo check --workspace --all-targets` 0 ; `cargo test -p koharu-llm` 47/47 ; `cargo test -p koharu-canvas` 50/50 ; `bun x tsc --noEmit` koharu/ipc/ui 0 ; `bun run test` 40/40 (13 fichiers).
+- Non couvert : distorsion/perspective (écartée), interaction réelle Ctrl-glisser dans l’app (le lancement GUI et CDP ont été vérifiés, le calcul est couvert par le test canvas).
+
 
 Frontière amont — vérifiée le 3/12/2026 (portage du 4/12/2026, 83164b6d → 3187dfdb)
 ====================================================================================

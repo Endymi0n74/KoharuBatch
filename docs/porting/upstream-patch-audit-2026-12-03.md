@@ -271,3 +271,14 @@ Ces commits précèdent la base 0.103.1 du fork et restent hors de la fenêtre 0
 
 ## Conclusion
 La frontière défendable est `48d3a452` (porté en `b3ecd784`, trailer), sous le sommet `3187dfdb` (release 0.107.1 écartée). Les 196 `+` antérieurs ou égaux à `dd544a5e` sont soit des ports adaptés (21 : 13 trailers + 8 sujets identiques), soit des écarts sans code (121), soit des écarts déjà documentés (34), soit les 20 fonctionnels pré-base listés ci-dessus. Les 7 `+` postérieurs à `dd544a5e` sont le port adapté `48d3a452`, la release 0.107.1 et les cinq releases/montées déjà écartées. Aucun commit fonctionnel postérieur à `48d3a452` n’est sans disposition documentée.
+
+## Nouvelle frontière : 1c4d689a — 4/12/2026
+`git fetch upstream --prune --force` a amené `upstream/main` de `3187dfdb` à `1c4d689a516a5782e4cb4727ffb7dad61b99d449` (`git ls-remote` identique). Trois commits fonctionnels suivent la frontière :
+
+| Commit | Sort | Détail |
+|---|---|---|
+| `7a07880e` | porté → `c679e59e` (trailer) | Fenêtre de contexte d’un serveur OpenAI-compatible lue dans `/models` quand le réglage est absent ; repli si la liste échoue. Docs de settings supprimées par le fork non réintroduites, docs providers mises à jour. `cargo check -p koharu-llm` 0. |
+| `e233c711` | porté → `e90c5fb5` (trailer) | Skew d’un calque par Ctrl-glisser d’un côté ; canvas et 13 locales. `cargo test -p koharu-canvas` 50/50. |
+| `1c4d689a` | **écarté** | Distorsion/perspective, format projet 1.4.0. 53 fichiers, mais dépend de `Meta`/migration 1.2.0, `TextStyle.kernel`, faux-bold (`Font::faux_bold`, `growth`, `lean`, `em_centre`), ruby/emphase, `GlyphRun::turn`/`squeeze` et des modules placement supprimés par le fork. Le forcer réintroduirait l’architecture 0.97–1.4 non portée ; aucun code conservé, cherry-pick annulé. |
+
+La version locale passe à `0.103.3` (`Cargo.toml`, `Cargo.lock`, `.github/release-please/manifest.json`). Build release `bun run build` exit 0 ; exe `da0a040e…`, sidecar `d1f45a93…` ; paquet portable 236 fichiers, zip `d3b7587b…`, 237 empreintes vérifiées. La release 0.103.2 déjà publiée reste séparée ; la nouvelle release porte `v0.103.3-port103`.
