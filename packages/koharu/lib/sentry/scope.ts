@@ -1,6 +1,6 @@
-import type { Integration, ScopeData } from '@sentry/core'
 // Vendored from getsentry/sentry-tauri js/scope.ts at f83b7225301e327884c3ba62a51bba6d324c3871
 // (v0.9.0).
+import type { Integration, ScopeData } from '@sentry/core'
 import { getCurrentScope, getGlobalScope, getIsolationScope } from '@sentry/nextjs'
 import { invoke } from '@tauri-apps/api/core'
 
