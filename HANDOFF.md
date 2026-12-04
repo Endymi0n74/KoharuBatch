@@ -17,7 +17,9 @@ Nettoyage du dossier de travail — 4/12/2026
 - `.tmp-validation/` (39 Mo : journaux de build, de tests et de formatage, projets `.khr` de validation, lots de pages, sorties de comparaison Hy-MT) est supprimé et désormais ignoré par `.gitignore`. Les preuves durables restent dans `docs/proof/` ; aucun fichier suivi ni code n'y était stocké.
 - `docs/proof/ui-0.103.1/` (captures, harnais UI Automation, `PROOF.md`, `report.json`, `project.khr`) est versionné : c'était la dernière preuve de validation hors Git.
 - `games/` (jeu `touge-densetsu`, 385 Ko) n'appartient pas au projet : il reste sur place et hors suivi via `.git/info/exclude`, qui n'est pas versionné.
-- Conservés volontairement : `target/` (build incrémental), `node_modules/` et `store/` (modèles téléchargés), et les 30 fichiers non formatés signalés par `bun run check` — shadcn/Sentry et `packages/ipc/src/protocol.ts` généré, que la politique du fork interdit de reformater à la main ; la CI ne lance pas ce script.
+- Conservés volontairement : `target/` (build incrémental), `node_modules/` et `store/` (modèles téléchargés), et les 29 fichiers non formatés restants de `bun run check` — copies vendorisées de shadcn, modules Sentry et `packages/ipc/src/protocol.ts` généré. Ils restent tels quels : la politique du fork interdit de reformater à la main le protocole généré et la CI ne lance pas ce script ; la passe de portage suivante a ramené le compte de 30 à 29 en formatant `zh/reference/shortcuts.mdx`.
+- Les chemins `.tmp-validation/…` et les paquets `dist/KoharuBatch-*` cités dans les sections plus bas sont **historiques** : ils n’existent plus sur le disque, seules les preuves de `docs/proof/` et les hashs consignés restent.
+- Le projet de validation `mt2-live` (`mt2-live.khr` et son `-wal`) et `mt3-live.khr` sont partis avec `.tmp-validation/`. `D:\Codex\KoharuBatch\projects` est vide : l’app installée ne peut plus rouvrir ce projet. Il était synthétique et se régénère ; aucune page utilisateur n’a été perdue.
 
 Synchronisation amont — version 0.112.0
 ======================================
