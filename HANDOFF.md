@@ -1,4 +1,18 @@
-> État actuel (paquet local 0.104.1 avec le feedback, llama.cpp b12939, le correctif OpenAI-compatible, le skew, la pression du stylet, le zoom, la couleur du canvas et la conversion sRGB) : exe `412a7c57…`, sidecar `93295f5b…`, zip portable `27f117cf…` ; l’app et le sidecar sont reconstruits ensemble, le paquet portable et `D:\Codex\KoharuBatch` portent ces binaires. Les sections suivantes décrivent l’historique 0.93.0 à 0.104.0 et le portage amont.
+> État actuel (paquet local 0.111.0 synchronisé sur l’amont, avec la baguette magique, le tampon de duplication, la pression du stylet, le zoom, la couleur du canvas et la conversion sRGB) : exe `c172d335…`, sidecar `345bcf12…`, zip portable `60289bbd…` ; l’app et le sidecar sont reconstruits ensemble, le paquet portable et `D:\Codex\KoharuBatch` portent ces binaires. Les sections suivantes décrivent l’historique 0.93.0 à 0.104.1 et le portage amont.
+
+Synchronisation amont — version 0.111.0
+======================================
+- Référence : `upstream/main` = `da923a45` (tag amont `0.111.0`). Le fork reprend ce numéro ; les commits compatibles restent portés par patch-id, jamais par ascendance.
+- Portés : `45049dac` baguette magique et tampon de duplication → `755e2070` ; docs `65a905d9` → `0e640bd8`. Le commit étendu ajoutait aussi Grid/Block/Facing/Ruby de commits amont déjà écartés : seules les parties baguette/tampon sont conservées, avec `Checkbox` ajouté à `@koharu/ui` et le protocole IPC étendu à la main (le générateur amont retire des types encore utilisés par le fork).
+- Baguette : tolérance 0–255, contigu, lissage ; `Shift` ajoute, `Alt` retire ; la page est lue sans lettrage. Tampon : `Alt`-clic pour la source, aperçu et croix, option Aligné, peinture limitée au raster/nettoyage/bloc sélectionné.
+- Version : `Cargo.toml`, `Cargo.lock` et `.github/release-please/manifest.json` passent à **0.111.0**.
+- Build : `bun run build` exit 0. Exe `c172d3359f22ecfc7f51fbeba2958f64c453ec24e8223a2f3506b25e953fbd6a` (128 234 496 octets), sidecar `345bcf123a3362c3a16e12a17ef03966af94b91d83085315f67a67b00fd11a8c` (69 553 152 octets).
+- Paquet : `dist/KoharuBatch-0.111.0-port103-windows-x64-portable/` (236 fichiers) et zip `KoharuBatch-0.111.0-port103-windows-x64-portable.zip` (275 192 320 octets, SHA-256 `60289bbd4ba18871bc6a905ee899ab6c0cc5c04b34a747363a040dc91fba0b0e`) ; `dist/SHA256SUMS` 237 entrées, `sha256sum -c` OK.
+- Installation `D:\Codex\KoharuBatch` : binaires 0.104.1 sauvegardés dans `_backup-20261204-0846-pre-0.111.0/` ; exe/sidecar 0.111.0 installés, hashs identiques au paquet, `--version` 0.111.0.
+- App installée : projet `mt2-live` ouvert ; captures `docs/proof/ui-0.111.0/wand-options.png` (Tolérance 32, Pixels contigus, Lissage) et `clone-stamp-toolbar.png` (tampon sélectionné, Aligné actif).
+- Contrôles : `cargo fmt --all -- --check` 0 ; `cargo test -p koharu-canvas -p koharu-batch -p koharu-image` 54/54 + 23/23 + 3/3 ; `tsc --noEmit` koharu/ipc/ui 0 ; `bun run test` 40/40 ; `oxfmt --check` OK sur les fichiers touchés.
+- Releases/tags antérieurs supprimés du dépôt du fork ; seule `v0.111.0` reste publiée.
+- Limite : macOS échoue sur le certificat de signature du dépôt (`SecKeychainItemImport: Unable to decode the provided data`), pas sur le code.
 
 Portage amont du 4/12/2026 — version 0.104.1
 ============================================
