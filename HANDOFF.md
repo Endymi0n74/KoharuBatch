@@ -19,6 +19,14 @@ Synchronisation amont — version 0.112.0
 - CI : `cargo clippy --workspace --all-targets -- -D warnings` 0 et `cargo test --workspace --tests` 0. Les deux avertissements clippy ont été corrigés sans `allow` dans `align.rs` (élimination de Gauss) et `source.rs` (lecture d’archive).
 - Limite : le job de release macOS a été retiré de `.github/workflows/release.yml` ; le certificat `.p12` du dépôt est absent ou illisible (`SecKeychainItemImport: Unable to decode the provided data`), donc aucune release macOS utilisable ne peut être produite. `latest.json` n’a pas d’entrée `darwin-aarch64`. Le calcul de taille d’un GGUF découpé (`weights_bytes`) ne somme que la première partie, comme l’amont ; Qwen 4 n’a pas été téléchargé.
 
+Rattrapage postérieur à 0.112.0 — 4/12/2026
+==========================================
+
+- Référence : `upstream/main` = `26e2eb45`, vérifié par `git ls-remote upstream refs/heads/main` après la passe ; deux commits après `8b261ab9`, aucune nouvelle release au-delà de 0.112.0.
+- `e5ca373f` (pression du stylet pour Brush et Remove) → `57df4516` (trailer) : docs EN/JA/ZH adaptées au texte local du fork.
+- `26e2eb45` **écarté** : il documente le skew, la distorsion et la perspective, ainsi que l’export PSD des textes déformés. Le fork n’a pas `Mode::Distort`/`Perspective` ni d’export PSD de texte déformé ; l’adapter reviendrait à documenter une fonctionnalité absente. Aucun code de ce commit n’est conservé.
+- Aucun paquet ni release n’est reconstruit : ces commits sont documentaires, et la version publiée reste 0.112.0.
+
 Portage amont du 4/12/2026 — version 0.104.1
 ============================================
 

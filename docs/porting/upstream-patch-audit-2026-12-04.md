@@ -61,3 +61,10 @@ La couleur du canvas revenait à « Thème » après rechargement. `useKoharuSto
 - La grille, les règles, l’ouverture par l’OS et les raccourcis configurables restent hors du fork ; ils sont écartés avec leur dépendance architecturale, pas reproduits partiellement.
 - Le paquet macOS a échoué sur le certificat de signature (`SecKeychainItemImport: Unable to decode the provided data`), pas sur le code. Le job macOS a depuis été retiré de la matrice de release : sans `.p12` valide, il ne peut produire d’app signée. La matrice a réussi sur Windows, Ubuntu x86_64 et Ubuntu ARM ; `latest.json` contient Linux et Windows, sans `darwin-aarch64`.
 - `weights_bytes` ne lit que la première partie d’un GGUF découpé, comportement repris de l’amont ; Qwen 4 (environ 50 Go, non utilisé pour la traduction) n’a été ni téléchargé ni chargé.
+
+## Rattrapage postérieur à 0.112.0 (4/12/2026)
+
+`upstream/main` = `26e2eb45`, stable après un fetch et `git ls-remote`. Aucune nouvelle release au-delà de 0.112.0.
+
+- `e5ca373f` → `57df4516` (trailer) : les docs EN/JA/ZH disent qu’un stylet règle la largeur du pinceau par sa pression et que son extrémité gomme efface comme **Eraser**. Les trois passages sont adaptés au texte local du fork.
+- `26e2eb45` **écarté** : skew, distorsion et perspective, et export PSD des textes déformés. `Mode::Distort`/`Perspective` et l’export PSD de texte déformé n’existent pas dans le fork ; ce commit documente une fonctionnalité hors périmètre. Aucun code n’est porté.
