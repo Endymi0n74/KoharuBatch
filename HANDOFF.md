@@ -1,5 +1,14 @@
 > État actuel (paquet local 0.112.0 synchronisé sur l’amont, avec la baguette magique, le tampon de duplication, llama.cpp b12973, Qwen 4 35B A3B, la pression du stylet, le zoom, la couleur du canvas et la conversion sRGB) : exe `58523663…`, sidecar `bf221b03…`, zip portable `a5bf7606…` ; l’app et le sidecar sont reconstruits ensemble, le paquet portable et `D:\Codex\KoharuBatch` portent ces binaires. Les sections suivantes décrivent l’historique 0.93.0 à 0.112.0 et le portage amont.
 
+Nettoyage du dossier de travail — 4/12/2026
+===========================================
+
+- `dist/` ne garde que le paquet publié : `KoharuBatch-0.112.0-port103-windows-x64-portable/` (236 fichiers) et son `.zip`, vérifiés par `sha256sum -c dist/SHA256SUMS` (237 entrées, 0). Les paquets 0.103.2, 0.103.3, 0.104.0, 0.104.1 et 0.111.0, dossiers et zips, sont supprimés — environ 4,3 Go ; leurs hashs restent consignés plus bas et chaque paquet se reconstruit depuis son commit. `dist/` passe de 5,1 Go à 862 Mo.
+- `.tmp-validation/` (39 Mo : journaux de build, de tests et de formatage, projets `.khr` de validation, lots de pages, sorties de comparaison Hy-MT) est supprimé et désormais ignoré par `.gitignore`. Les preuves durables restent dans `docs/proof/` ; aucun fichier suivi ni code n'y était stocké.
+- `docs/proof/ui-0.103.1/` (captures, harnais UI Automation, `PROOF.md`, `report.json`, `project.khr`) est versionné : c'était la dernière preuve de validation hors Git.
+- `games/` (jeu `touge-densetsu`, 385 Ko) n'appartient pas au projet : il reste sur place et hors suivi via `.git/info/exclude`, qui n'est pas versionné.
+- Conservés volontairement : `target/` (build incrémental), `node_modules/` et `store/` (modèles téléchargés), et les 30 fichiers non formatés signalés par `bun run check` — shadcn/Sentry et `packages/ipc/src/protocol.ts` généré, que la politique du fork interdit de reformater à la main ; la CI ne lance pas ce script.
+
 Synchronisation amont — version 0.112.0
 ======================================
 

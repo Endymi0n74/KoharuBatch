@@ -1,0 +1,24 @@
+{
+  "project": "docs/proof/ui-0.103.1/project.khr",
+  "translated": 3,
+  "untranslated": 0,
+  "pages": [
+    {
+      "page": 1,
+      "blocks": [
+        {
+          "source": "今日はいい天気ですね。",
+          "translation": "Il fait beau aujourd’hui, n’est-ce pas ?"
+        },
+        {
+          "source": "こんにちは!",
+          "translation": "Bonjour !"
+        },
+        {
+          "source": "翌朝、街は静かだった。",
+          "translation": "Le lendemain matin, la ville était calme."
+        }
+      ]
+    }
+  ]
+}

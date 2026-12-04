@@ -1,0 +1,9 @@
+# project
+
+3 blocks translated, 0 not.
+
+## Page 1
+
+- 今日はいい天気ですね。 — Il fait beau aujourd’hui, n’est-ce pas ?
+- こんにちは! — Bonjour !
+- 翌朝、街は静かだった。 — Le lendemain matin, la ville était calme.
