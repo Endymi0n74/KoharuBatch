@@ -5712,6 +5712,8 @@ name = "koharu-image"
 version = "0.104.1"
 dependencies = [
  "anyhow",
+ "crc32fast",
+ "flate2",
  "image",
  "moxcms",
 ]

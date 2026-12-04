@@ -66,3 +66,88 @@ pub fn to_srgb(image: Vec<u8>) -> Result<Vec<u8>> {
         .write_image(&pixels, width, height, color)?;
     Ok(png)
 }
+
+#[cfg(test)]
+mod tests {
+    use std::io::{Cursor, Write as _};
+
+    use flate2::{Compression, write::ZlibEncoder};
+    use image::{ImageFormat, RgbImage};
+
+    use super::*;
+
+    fn png(pixel: [u8; 3]) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        RgbImage::from_raw(1, 1, pixel.to_vec())
+            .expect("a pixel")
+            .write_to(&mut Cursor::new(&mut bytes), ImageFormat::Png)
+            .expect("a PNG");
+        bytes
+    }
+
+    /// `png` with an iCCP chunk after IHDR, as a page exported from an
+    /// image editor carries its profile.
+    fn tagged(mut png: Vec<u8>, icc: &[u8]) -> Vec<u8> {
+        let mut encoder = ZlibEncoder::new(Vec::new(), Compression::default());
+        encoder.write_all(icc).expect("the profile");
+        let compressed = encoder.finish().expect("the profile");
+        let mut data = b"Adobe RGB".to_vec();
+        data.push(0);
+        data.push(0);
+        data.extend_from_slice(&compressed);
+
+        let mut out = png[..8].to_vec();
+        let mut at = 8;
+        while at < png.len() {
+            let length = u32::from_be_bytes(png[at..at + 4].try_into().expect("a length")) as usize;
+            let end = at + 12 + length;
+            out.extend_from_slice(&png[at..end]);
+            if &png[at + 4..at + 8] == b"IHDR" {
+                out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+                out.extend_from_slice(b"iCCP");
+                out.extend_from_slice(&data);
+                let mut crc = crc32fast::Hasher::new();
+                crc.update(b"iCCP");
+                crc.update(&data);
+                out.extend_from_slice(&crc.finalize().to_be_bytes());
+            }
+            at = end;
+        }
+        png.clear();
+        out
+    }
+
+    #[test]
+    fn an_adobe_rgb_page_is_converted_to_srgb() {
+        let source = png([128, 0, 0]);
+        let profile = ColorProfile::new_adobe_rgb()
+            .encode()
+            .expect("an ICC profile");
+        let original = tagged(source, &profile);
+
+        let converted = to_srgb(original.clone()).expect("a converted page");
+
+        assert_ne!(converted, original, "the tagged page changed");
+        let pixel = image::load_from_memory(&converted)
+            .expect("a PNG")
+            .into_rgb8()
+            .get_pixel(0, 0)
+            .0;
+        assert_eq!(pixel, [150, 0, 0], "Adobe RGB mid red in sRGB");
+    }
+
+    #[test]
+    fn an_srgb_tagged_page_keeps_its_bytes() {
+        let source = png([12, 34, 56]);
+        let profile = ColorProfile::new_srgb().encode().expect("an ICC profile");
+        let original = tagged(source, &profile);
+
+        assert_eq!(to_srgb(original.clone()).expect("a page"), original);
+    }
+
+    #[test]
+    fn an_untagged_page_keeps_its_bytes() {
+        let source = png([12, 34, 56]);
+        assert_eq!(to_srgb(source.clone()).expect("a page"), source);
+    }
+}

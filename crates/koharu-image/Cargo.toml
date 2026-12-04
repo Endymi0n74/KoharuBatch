@@ -15,3 +15,7 @@ publish.workspace = true
 anyhow = { workspace = true }
 image = { workspace = true }
 moxcms = { workspace = true }
+
+[dev-dependencies]
+crc32fast = "1.5.5"
+flate2 = { workspace = true }
