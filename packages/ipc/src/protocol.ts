@@ -463,7 +463,12 @@ export type NewLayer = {
 } & Content;
 
 /**  Why a gesture did nothing, for the app to say in the user's language. */
-export type Notice = "eraser_needs_raster";
+export type Notice =
+	| "eraser_needs_raster"
+	/**  The clone stamp has no source until an Alt-click sets one. */
+	| "clone_needs_source"
+	/**  The clone stamp paints only a selected raster, clean-up, or block. */
+	| "clone_needs_layer";
 
 export type Offset = {
 	x: number,
@@ -769,6 +774,16 @@ export type Span = {
 /**  A stage, in the order a page's stages run. */
 export type Stage = "detect" | "recognize" | "inpaint" | "translate";
 
+/**  The clone stamp's options, as Photoshop's and with its defaults. */
+export type Stamp = {
+	/**
+	 *  Whether the offset between the source and the first stroke holds for
+	 *  every later stroke, rather than each stroke starting again from the
+	 *  source.
+	 */
+	aligned: boolean,
+};
+
 export type State = "Running" | "Finished" | { Failed: string };
 
 /**
@@ -849,7 +864,17 @@ export type Tool = "select" | "direct_select" |
  */
 "marquee" | 
 /**  Photoshop's Lasso: marks a freehand shape of the page's pixels. */
-"lasso" | "text" | "draw" | "eraser" | "color_picker" | "remove" | "pan";
+"lasso" | 
+/**
+ *  Photoshop's Magic Wand: marks the page's pixels near the clicked one's
+ *  colour.
+ */
+"magic_wand" | "text" | "draw" | "eraser" | "color_picker" | "remove" | 
+/**
+ *  Photoshop's Clone Stamp: paints the page's pixels from the spot an
+ *  Alt-click set.
+ */
+"clone_stamp" | "pan";
 
 /**  One transfer's whole state. */
 export type Transfer = {
@@ -933,6 +958,19 @@ export type Vendor = {
 	connected: boolean,
 };
 
+/**  The magic wand's options, as Photoshop's and with its defaults. */
+export type Wand = {
+	/**  How far a pixel's colour may be from the clicked one's, 0 to 255. */
+	tolerance: number,
+	/**
+	 *  Whether only the pixels connected to the clicked one count, rather
+	 *  than every one on the page.
+	 */
+	contiguous: boolean,
+	/**  Whether the edge is soft. */
+	antialias: boolean,
+};
+
 /**  A canvas element's rectangle, in CSS pixels from the window's corner. */
 export type Viewport = {
 	x: number,
@@ -1012,6 +1050,8 @@ export: (format: ExportFormat, labels: Labels) => runner("export", (options) => 
 setViewport: (viewport: Viewport | null) => runner("set_viewport", (options) => invoke<null>("set_viewport", { viewport }, options)),
 setTool: (tool: Tool) => runner("set_tool", (options) => invoke<null>("set_tool", { tool }, options)),
 setBrush: (brush: Brush) => runner("set_brush", (options) => invoke<null>("set_brush", { brush }, options)),
+setWand: (wand: Wand) => runner("set_wand", (options) => invoke<null>("set_wand", { wand }, options)),
+setStamp: (stamp: Stamp) => runner("set_stamp", (options) => invoke<null>("set_stamp", { stamp }, options)),
 setColors: (colors: Colors) => runner("set_colors", (options) => invoke<null>("set_colors", { colors }, options)),
 /** Whether the Story panel shows, and the text whose entry the pointer is on, which the canvas numbers and outlines. */
 setStory: (story: Story) => runner("set_story", (options) => invoke<null>("set_story", { story }, options)),

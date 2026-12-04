@@ -14,6 +14,7 @@ import {
   showError,
   type ProjectView,
 } from './queries'
+import { altLabel } from './shortcuts'
 import {
   receiveCanvasSelection,
   receiveDownload,
@@ -52,7 +53,7 @@ export function hear(active: () => boolean): Promise<void> {
       store.setBrush({ ...store.brush, diameter })
     }),
     listen(events.notice, (notice) =>
-      toast.add({ type: 'info', title: i18n.t(`canvas.notice.${notice}`) }),
+      toast.add({ type: 'info', title: i18n.t(`canvas.notice.${notice}`, { alt: altLabel }) }),
     ),
     listen(events.pipeline, receivePipeline),
     listen(events.download, receiveDownload),

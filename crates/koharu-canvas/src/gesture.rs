@@ -10,12 +10,12 @@ use kurbo::{Point, Rect};
 use parking_lot::Mutex;
 
 use crate::{
-    Brush, Colors, Effect, Tool,
+    Brush, Colors, Effect, Stamp, Tool, Wand,
     draw::overlay::Overlay,
     selection::Selection,
     snapshot::Snapshot,
     tools::{
-        brush::Stroke,
+        brush::{Source, Stroke},
         direct::{Pick, Reshape},
         mark::Mark,
         pan::Pan,
@@ -33,6 +33,10 @@ pub(crate) struct Context<'a> {
     pub selection: &'a Selection,
     pub tool: Tool,
     pub brush: Brush,
+    pub wand: Wand,
+    pub stamp: Stamp,
+    /// Where the clone stamp copies from, once an Alt-click set it.
+    pub source: Option<Source>,
     pub colors: Colors,
     /// Locked only to read pixels.
     pub session: &'a Mutex<Session>,
@@ -126,7 +130,7 @@ impl Gesture {
             Self::Transform(transform) => return transform.preview(overlay),
             Self::Draft(draft) => draft.preview(overlay),
             Self::Pan(_) => {}
-            Self::Stroke(stroke) => stroke.preview(cx, overlay),
+            Self::Stroke(stroke) => return stroke.preview(cx, overlay),
             Self::Reshape(reshape) => reshape.preview(overlay),
             Self::Pick(pick) => pick.preview(overlay),
             Self::Mark(mark) => mark.preview(overlay),

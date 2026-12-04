@@ -8,6 +8,7 @@ pub(crate) mod picker;
 pub(crate) mod select;
 pub(crate) mod text;
 pub(crate) mod transform;
+pub(crate) mod wand;
 
 use koharu_scene::{Attributes, Content, LayerId, NewLayer, Op, Opacity, Page, Ref, Uuid};
 use ui_events::keyboard::Modifiers;

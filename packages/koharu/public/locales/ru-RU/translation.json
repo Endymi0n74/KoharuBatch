@@ -58,6 +58,8 @@
   "canvas": {
     "empty": "Выберите страницу, чтобы начать.",
     "notice": {
+      "clone_needs_layer": "Выберите текстовый блок, очистку или растровый слой для клонирования.",
+      "clone_needs_source": "Щёлкните с {{alt}} по чистому месту, чтобы копировать оттуда.",
       "eraser_needs_raster": "Выберите растровый слой, чтобы стирать."
     }
   },
@@ -126,6 +128,7 @@
     "opened": "При открытии",
     "steps": {
       "add_text": "Добавление текста",
+      "clone_stamp": "Штамп",
       "delete_layers": "Удаление слоёв",
       "delete_pages": "Удаление страниц",
       "detect": "Обнаружение",
@@ -504,22 +507,31 @@
     "translate": "Перевести {{name}}"
   },
   "tools": {
+    "aligned": "Выравн.",
+    "antialias": "Сглаживание",
     "brushSize": "Размер кисти",
     "brushSizeInput": "Размер кисти",
     "brushSizePixels": "Размер кисти: {{size}} пикс.",
     "brushSizeShort": "{{size}} пкс",
+    "clone_stamp": "Штамп",
     "color_picker": "Пипетка",
+    "contiguous": "Смежные пикс.",
     "decreaseBrushSize": "Уменьшить размер кисти",
+    "decreaseTolerance": "Уменьшить допуск",
     "direct_select": "Стрелка",
     "draw": "Рисование",
     "eraser": "Ластик",
     "increaseBrushSize": "Увеличить размер кисти",
+    "increaseTolerance": "Увеличить допуск",
     "lasso": "Лассо",
+    "magic_wand": "Волшебная палочка",
     "marquee": "Прямоугольная область",
     "pan": "Перемещение",
     "remove": "Удаление",
     "select": "Выбор",
-    "text": "Текст"
+    "text": "Текст",
+    "tolerance": "Допуск",
+    "toleranceValue": "Допуск: {{tolerance}}"
   },
   "updater": {
     "available": {
