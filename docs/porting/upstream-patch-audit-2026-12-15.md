@@ -92,3 +92,9 @@ Sur ces 215 commits : **40 portés** (39 cherry-picks référencés dans les tra
 - `mint validate` dans `packages/docs` : `success build passed`, `success validation passed`.
 - Limites : les changements d’interface (menus désactivés dans Réglages, contrôles des calques verrouillés) n’ont pas été vus dans une capture ; le bureau et le runtime Tauri ont été compilés et leurs fonctions pures testées, mais pas lancés dans une session graphique.
 - À la fin de la passe de portage, aucun paquet ni release reconstruit : la version publiée du fork restait 0.112.0. La release **0.112.1** a été construite ensuite depuis `main` (voir `HANDOFF.md`, « Release 0.112.1 ») ; les versions amont 0.113.0 à 0.122.5 ne sont pas vendues comme publiées par le fork.
+
+## Release 0.112.1
+
+- Tag `v0.112.1` (`56c5c2ac`) et release GitHub `KoharuBatch 0.112.1` publiée le 15/12/2026, marquée Latest. Paquet portable Windows x64 : `koharu.exe` `2f20d699…` (128 732 160 octets), sidecar `4ce0d1f2…` (69 911 552), zip `5b254d91…` (274 533 107), 236 fichiers ; `SHA256SUMS` (237 entrées) et `SHA256SUMS-assets` vérifiés, digests GitHub identiques.
+- Matrice CI : run Release `49549219362` réussi sur `ubuntu-24.04`, `ubuntu-24.04-arm` et `windows-latest` (17 assets CI : paquets Linux deb/rpm/AppImage x86-64 et ARM64, installateurs Windows MSI/NSIS et leurs `.sig`, plus `latest.json` ; 22 assets au total). `latest.json` : version `0.112.1`, 11 plateformes, notes de release ; endpoint `releases/latest/download/latest.json` vérifié.
+- Correctif clippy `05ee8224` (après le tag, sans changement de comportement) : `Box<Usage>` dans `Asked::Done` et `return` retiré dans `turn.rs` ; `cargo fmt --all -- --check` 0, `cargo clippy -- -D warnings` 0, `cargo test -p koharu-pipeline` 39/39, Lint et Test verts sur `main`. Aucune vérification visuelle d’interface refaite ; installation locale non remplacée.
