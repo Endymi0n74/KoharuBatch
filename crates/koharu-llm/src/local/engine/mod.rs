@@ -296,15 +296,15 @@ impl<'m> Engine<'m> {
             )?;
             (Some(chunks), bitmaps)
         };
+        // Each token takes a cell of the sequence's cache, and an image's
+        // tokens outnumber the positions M-RoPE gives it, so a prompt is held
+        // to its tokens, as llama-server holds it (`task->n_tokens() >=
+        // slot.n_ctx`, tools/server/server-context.cpp at b12973).
         let prompt_tokens = head.len() + chunks.as_ref().map_or(0, MtmdInputChunks::total_tokens);
-        let prompt_positions = head.len() as i64
-            + chunks
-                .as_ref()
-                .map_or(0, |chunks| i64::from(chunks.total_positions()));
-        ensure!(prompt_positions > 0, "the prompt is empty");
-        if prompt_positions >= i64::from(self.size.context) {
+        ensure!(prompt_tokens > 0, "the prompt is empty");
+        if prompt_tokens >= self.size.context as usize {
             bail!(TooLong(format!(
-                "the prompt is too long: it takes {prompt_positions} positions, and the model has {} for each request",
+                "the prompt is too long: it takes {prompt_tokens} tokens, and the model has {} for each request",
                 self.size.context
             )));
         }
@@ -481,7 +481,8 @@ impl<'m> Engine<'m> {
         let limit = sequence
             .max_tokens
             .is_some_and(|max| sequence.output_tokens >= max);
-        if limit || sequence.position >= self.size.context as i32 {
+        let tokens = sequence.prompt_tokens + sequence.output_tokens;
+        if limit || tokens > u64::from(self.size.context) {
             debug_end(sequence);
             let _ = sequence.frames.send(Ok(sequence.end(true)));
             return Ok(false);
