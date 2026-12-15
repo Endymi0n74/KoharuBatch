@@ -70,7 +70,7 @@ pub(crate) fn draw(
                 true => color.with_alpha(1.0),
                 false => color,
             });
-            drawing.glyphs(font, run.size, turn, stroke, &glyphs.glyphs)?;
+            drawing.glyphs(font, run.size, turn, stroke, &glyphs.glyphs);
             if layered {
                 drawing.scene.pop_layer();
             }
