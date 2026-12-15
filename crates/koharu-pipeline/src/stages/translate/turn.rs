@@ -117,7 +117,7 @@ impl<'a> Turn<'a> {
             };
             match asked {
                 Asked::Done(translations, messages, usage) => {
-                    return Ok(Some((translations, messages, usage)));
+                    return Ok(Some((translations, messages, *usage)));
                 }
                 Asked::Blank(error) => match retries.next() {
                     Some(next) => {
@@ -198,7 +198,11 @@ impl<'a> Turn<'a> {
             .completion_calls
             .first()
             .map_or_else(Usage::default, |call| call.usage);
-        Ok(Some(Asked::Done(translations, response.messages, usage)))
+        Ok(Some(Asked::Done(
+            translations,
+            response.messages,
+            Box::new(usage),
+        )))
     }
 
     /// Whether `translations` repeat the `last` page's, in order, for at least
@@ -244,7 +248,7 @@ fn remembered(mut messages: Vec<Message>) -> Vec<Message> {
 /// A page's answer, or the one thing left to refuse once rig held it to the
 /// schema: a text left blank.
 enum Asked {
-    Done(Vec<String>, Vec<Message>, Usage),
+    Done(Vec<String>, Vec<Message>, Box<Usage>),
     Blank(anyhow::Error),
 }
 
@@ -310,7 +314,7 @@ fn answers(answer: &str, keys: &[String]) -> Result<Vec<String>> {
         .map(|key| match answer.remove(key) {
             Some(Value::String(text)) if !text.trim().is_empty() => Ok(text.trim().to_owned()),
             Some(Value::String(_)) => {
-                return Err(Blank(format!("the answer leaves text {key} blank")).into());
+                Err(Blank(format!("the answer leaves text {key} blank")).into())
             }
             Some(_) => bail!("the answer for text {key} isn't text"),
             None => bail!("the answer leaves text {key} out"),
