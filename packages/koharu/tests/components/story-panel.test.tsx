@@ -16,7 +16,6 @@ function project(ids: string[]): ProjectView {
     page: ids[0] ?? null,
     pages: ids.map(summary),
     history: { steps: [], current: 0 },
-    meta: {},
     revisions: {},
   }
 }

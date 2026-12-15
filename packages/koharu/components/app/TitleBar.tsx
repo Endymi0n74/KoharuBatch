@@ -47,6 +47,7 @@ export function TitleBar() {
   const setHistoryOpen = useKoharuStore((state) => state.setHistoryOpen)
   const selectedLayers = useKoharuStore((state) => state.selectedLayers)
   const selectLayers = useKoharuStore((state) => state.selectLayers)
+  const settingsOpen = useKoharuStore((state) => state.settingsOpen)
   const setSettingsOpen = useKoharuStore((state) => state.setSettingsOpen)
   // Undo, Redo, Select All Layers and Delete act on the editor's page, Paste shows the page it
   // adds there, and the View menu changes how the editor shows it, so, as their shortcuts, only
