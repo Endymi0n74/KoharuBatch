@@ -2,12 +2,14 @@
 
 Frontière vérifiée : `upstream/main` = `d1eed28e47ccf3b38504f8f4ec892722af3ff974`, commit de release **0.122.5** du 15/12/2026 18:01 +0900. `git rev-list --count bda45309..upstream/main` = **215** commits. Le fork et l’amont n’ont toujours aucun ancêtre commun ; le tri se fait par sujet, code et tests dans un worktree jetable, jamais par ascendance.
 
-Sur ces 215 commits : **38 portés** (37 cherry-picks référencés dans les trailers, plus `cac91b1e` dont seuls les tests sont adaptés dans `d9c1b4ae`), **177 écartés** (31 releases amont, 63 montées de dépendances, 3 métadonnées/CI, 80 autres). Chaque commit écarté est couvert ci-dessous ; aucun code d’un commit écarté n’est conservé. Les adaptations et compléments locaux sont regroupés dans les commits `0be737d4` (UI), `d9c1b4ae` (tests rendu), `4b35f943` (docs EN/JA/ZH), `f9f215c1` (formatage) et `6efc66d3` (redraw bureau).
+Sur ces 215 commits : **40 portés** (39 cherry-picks référencés dans les trailers, plus `cac91b1e` dont seuls les tests sont adaptés dans `d9c1b4ae`), **175 écartés** (31 releases amont, 63 montées de dépendances, 3 métadonnées/CI, 78 autres). Chaque commit écarté est couvert ci-dessous ; aucun code d’un commit écarté n’est conservé. Les adaptations et compléments locaux sont regroupés dans les commits `0be737d4` (UI), `d9c1b4ae` (tests rendu), `4b35f943` (docs EN/JA/ZH), `f9f215c1` (formatage), `6efc66d3` (redraw bureau) et `82eccbd2` (rendu PSD et ordonnancement de `finish_typing`).
 
 ## Portés
 
 | Amont | Local | Sujet et adaptation |
 | --- | --- | --- |
+| `2d22ab8b` | `29b104a1` | Lire et écrire les secrets sur un thread bloquant, un appel à la fois, pour qu’un trousseau OS verrouillé ne bloque plus les workers async ; adapté aux fournisseurs hébergés du fork (Grok, LM Studio, ChatGPT, OpenAI-compatible ; Copilot absent). |
+| `672e0015` | `5da04d61` | Montrer et cacher un calque verrouillé comme Photoshop, et n’offrir que les contrôles permis par les verrous (scène, panneau de calques, menu Edit, suppression) ; adapté à `LayersPanel`/`TitleBar` du fork, sans la mise à jour des sources du README scène. |
 | `ee924be6` | `7496c109` | Retirer `repeat_penalty` des modèles locaux généraux, qui laissaient des traductions vides. |
 | `6744cd97` | `64ebd1ef` | Épingler Qwen 4 35B A3B à une révision du Hub qui existe encore. |
 | `a251313f` | `25187e43` | Demander à ChatGPT les modèles de Codex 0.177.1 (GPT-6.3 Astra). |
@@ -52,8 +54,9 @@ Sur ces 215 commits : **38 portés** (37 cherry-picks référencés dans les tra
 | `c161b78e` | FLUX.3 Klein : déjà couvert, le fork plafonne déjà ses références à `REFERENCE_AREA = 1024*1024` dans `flux3_klein/processor.rs`. |
 | `5dd373c1`, `619ce143`, `49266eae`, `e66283bc`, `511aa3c1` | Ideogram 4.6, Qwen-Image 2.1 Turbo/Uncensored et leurs réglages : ces modèles et leurs inpainteurs n’existent pas dans le fork. |
 | `cd75d773`, `403e219f` | PLaMo 3 Translate : modèle et plomberie absents du fork. |
-| `ec1c4e02`, `42f43abd` | Agent local (projecteur, marge MTP) et fournisseurs Copilot/OpenCode : fonctions et fournisseurs absents du fork. |
 | `78d354ae` | Montée de `rig` 0.48.0-rc.1 : non retenue dans cette passe. |
+| `ec1c4e02` | Repli du contexte du drafter MTP et du projecteur : s’appuie sur le wrapper llama.cpp amont (`files.device` en `Device`, `with_load_mtp`, `new_context_with_ctx_other`, `Size` mutable), absent du wrapper épinglé du fork (llama.cpp b12973) ; non adaptable sans mise à jour du runtime. |
+| `42f43abd` | Fournisseurs Copilot/OpenCode et connexions rig : fournisseurs absents du fork. |
 | `2f2a0bd2`, `434ed306`, `ac42391c`, `9be3e866` | Montées des runtimes natifs stable-diffusion.cpp / llama.cpp / koharu-llama : synchronisation dédiée (skill `runtime`), hors cherry-pick fonctionnel. |
 | `391480d5`, `5996894e`, `ef4599e3` | AVIF et JPEG XL : formats absents de l’import et de l’export du fork (PNG/JPG/WebP/PDF/archives ; PNG/PSD/CBZ). |
 | `9e318994`, `efebacdd` | Long strip et galerie : fonctions absentes du fork. |
@@ -62,14 +65,12 @@ Sur ces 215 commits : **38 portés** (37 cherry-picks référencés dans les tra
 | `6fa13491`, `386ee929`, `37d13fb8` | Dossiers de migrations et masques de calques/clean-up en raster : format de scène et panneau de calques du fork différents. |
 | `8234d3a4`, `be2aa3b3`, `d9e62866` | Text block box et `Background.region` : structures absentes de la scène du fork. |
 | `a7a99abe`, `f484a9e3`, `99c68684` | PSD via `craft-psd` : le fork utilise son propre crate `koharu-psd` sans cette dépendance. |
-| `dcfc2de8` | Optimisation du placement/rooms et du cache de page : repose sur la refonte haute résolution des rooms de l’amont, absente du fork. |
+| `dcfc2de8` | Optimisation des rooms/placement et de la mesure haute résolution (386 insertions) : refonte lourde non retenue dans cette passe, faute de mesure avant/après sur ce poste (règle Performance d’AGENTS.md) ; à reprendre dans une passe dédiée avec benchmark. |
 | `25f2d135`, `847ffa14` | Refonte de l’écrivain des réponses d’historique de traduction et mise en page « one-line » : dépend de la nouvelle grammaire de sortie locale de l’amont, absente du fork. |
-| `672e0015` | Verrouillage des calques et contrôles associés du nouveau panneau amont : hors du panneau de calques du fork. |
 | `9cc88071`, `eef03dbc`, `0076fec6`, `e9530e4f`, `5e713337`, `d8edd032`, `73a55ef2`, `9fcb0c97`, `4ea4440e`, `fd7f5ec1`, `2af1cdb7`, `52ec0b9a`, `2e5a4670`, `7eae1c18`, `f7502f45`, `ecab1454` | Nouvelles fonctions/refactors de frappe, texte et outils (rotation de vue, tabulations, tracking, leading, orientation par plage, outil Texte auto, copies/déplacements, raccourcis) : ils s’appuient sur le système de texte/outils amont plus récent que le fork (pas de `Span.orientation`/`tracking`, pas d’`Effect::Tool`, `Draft`/`Typing` différents). |
 | `689dd784`, `220f497b`, `353f1dcc`, `f71a2b2e`, `c8f8f642`, `a8677ba9`, `48a52a69` | Conflits avec l’UI/store du fork, antérieure (sans lecteur, extensions, agent, `meta`/`revision`, `selectedPages` exportable, lecteur d’erreurs) ; non adaptés cette passe. |
 | `09bd4dcf` | Aide de debug liée à `d8edd032` (état de glissement de frappe) absent du fork. |
 | `90fda9fa`, `48c2c7ec` | Outils agent/MCP amont (`view_page`, import/export par l’agent, déchargement de modèles) : schéma d’outils et fonctions absents du fork. |
-| `2d22ab8b` | Refonte des secrets sur thread bloquant et des fournisseurs hébergés (Grok, Copilot, LM Studio absents) : non adaptée cette passe. |
 | `4932db91`, `d872b9aa`, `7ca69382` | Menu contextuel du navigateur retiré par une version du runtime Tauri épinglée par l’amont, différente de celle du fork. |
 | `392cc516` | Relance via Explorer sous élévation Windows : le fork n’utilise pas l’élévation. |
 | `29bdcfcd` | Chemin des fichiers de licence du packaging amont (`_up_/_up_`), différent du paquetage du fork. |
@@ -84,8 +85,10 @@ Sur ces 215 commits : **38 portés** (37 cherry-picks référencés dans les tra
 - `cargo check --workspace --all-targets` : 0.
 - `cargo test -p koharu-renderer` : 53 tests unitaires + 14 tests d’intégration, 0 échec.
 - `cargo test -p koharu-canvas -p koharu-batch -p koharu-pipeline` : 55/55, 23/23 et 39/39.
+- `cargo test -p koharu-llm hosted` : 7/7 ; `cargo test -p koharu-scene -p koharu-config` : 53 tests (13 + 1 + 2 + 17 + 6 + 7 + 3 + 4), 0 échec.
 - `tsc --noEmit` sur `packages/koharu`, `packages/ui` et `packages/ipc` : 0.
-- `bun run test` dans `packages/koharu` : 14 fichiers, 41 tests, 0 échec.
+- `bun run test` dans `packages/koharu` : 14 fichiers, 42 tests, 0 échec (dont le test `removableLayers`).
 - `oxfmt --check` sur les fichiers TypeScript touchés : propre.
 - `mint validate` dans `packages/docs` : `success build passed`, `success validation passed`.
+- Limites : les changements d’interface (menus désactivés dans Réglages, contrôles des calques verrouillés) n’ont pas été vus dans une capture ; le bureau et le runtime Tauri ont été compilés et leurs fonctions pures testées, mais pas lancés dans une session graphique.
 - Aucun paquet ni release reconstruit : la version publiée du fork reste 0.112.0 ; les versions amont 0.113.0 à 0.122.5 ne sont pas vendues comme publiées par le fork.
