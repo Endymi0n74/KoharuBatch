@@ -44,7 +44,7 @@ fix writes.
 | identity | a stored id that never changes, through undo and redo | PSD `lyid` [PSD spec]; Figma node `id` [Figma nodes]; Krita layer `uuid` [Krita file] |
 | `name` | string | PSD layer name [PSD spec]; Figma `name` [Figma nodes]; OpenRaster `name` [OpenRaster] |
 | `visible` | bool; hiding a group hides everything in it | PSD visible flag [PSD spec]; Figma `visible` [Figma nodes]; SVG `display: none` hides descendants [SVG rendering] |
-| `locked` | bool | Figma `locked` [Figma node properties]; PSD lock settings [PSD spec] |
+| `locked` | bool; a locked layer and everything in it take no edit but showing or hiding, and its own lock while no layer above it is locked | Figma `locked` [Figma node properties]; PSD lock settings [PSD spec] |
 | `opacity` | 0 to 1 | Figma `opacity` [Figma node properties]; OpenRaster `opacity` [OpenRaster] |
 | `blend` | normal, multiply, screen, and the other standard modes; pass-through for groups | PSD blend keys [PSD spec]; Figma `BlendMode`, including `PASS_THROUGH` [Figma property types]; OpenRaster `composite-op` [OpenRaster] |
 | `attributes` | see [section 3](#3-attributes) | |

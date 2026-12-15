@@ -12,6 +12,7 @@ import { AboutDialog } from '@/components/app/AboutDialog'
 import { BatchDialog } from '@/components/app/BatchDialog'
 import { useMacOS, WindowControls } from '@/components/app/WindowChrome'
 import { zoomStep } from '@/components/editor/CanvasWorkspace'
+import { removableLayers } from '@/lib/document'
 import { send, useCommand, useImportPages, usePage, usePaste, useProject } from '@/lib/queries'
 import { deleteSelection } from '@/lib/scene'
 import { shortcutLabel, shortcuts } from '@/lib/shortcuts'
@@ -233,7 +234,9 @@ export function TitleBar() {
                 <MenubarShortcut>{shortcutLabel(shortcuts.selectAll)}</MenubarShortcut>
               </MenubarItem>
               <MenubarItem
-                disabled={!editing || selectedLayers.length === 0}
+                disabled={
+                  !editing || removableLayers(page?.layers ?? [], selectedLayers).length === 0
+                }
                 variant='destructive'
                 onClick={() => send(deleteSelection, selectedLayers, page?.layers ?? [])}
               >
