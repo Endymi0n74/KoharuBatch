@@ -198,11 +198,7 @@ impl<'a> Turn<'a> {
             .completion_calls
             .first()
             .map_or_else(Usage::default, |call| call.usage);
-        Ok(Some(Asked::Done(
-            translations,
-            response.messages,
-            usage,
-        )))
+        Ok(Some(Asked::Done(translations, response.messages, usage)))
     }
 
     /// Whether `translations` repeat the `last` page's, in order, for at least

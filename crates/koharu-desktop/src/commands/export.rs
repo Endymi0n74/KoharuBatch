@@ -12,9 +12,9 @@ use image::ImageFormat;
 use koharu_psd::Labels;
 use koharu_renderer::{Frame, Raster};
 use koharu_scene::PageId;
+use rayon::prelude::*;
 use serde::Deserialize;
 use specta::Type;
-use rayon::prelude::*;
 use tauri::{State, Window};
 use tauri_runtime_cef::CefRuntime;
 
