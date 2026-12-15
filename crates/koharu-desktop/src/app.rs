@@ -285,10 +285,7 @@ impl App {
                         .flat_map(|change| change.pages.added.iter().chain(&change.pages.changed))
                         .copied()
                         .collect();
-                    let mut pages = shown
-                        .iter()
-                        .flat_map(|(_, page, facing)| [*page, facing.map(|facing| facing.page)])
-                        .flatten();
+                    let mut pages = shown.iter().flat_map(|(_, page)| *page);
                     let redraw = lagged || removed || pages.any(|page| drawn.contains(&page));
                     // The interface missed changes: it reads the project again.
                     if lagged {
