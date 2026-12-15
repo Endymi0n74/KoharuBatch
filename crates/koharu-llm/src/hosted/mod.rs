@@ -10,6 +10,7 @@ pub(crate) mod openai_compatible;
 use std::{collections::BTreeMap, num::NonZeroU32};
 
 use anyhow::{Context, Result, bail, ensure};
+use koharu_config::secrets;
 use rig_core::{
     catalog::{Catalog, ModelSpec, ReasoningSupport},
     driver::DynModel,
@@ -124,8 +125,10 @@ fn context_window(vendor: &str) -> Result<Option<u32>> {
 }
 
 /// The vendor's API key, stored under its rig name.
-fn key(vendor: &str) -> Result<Option<String>> {
-    Ok(koharu_config::secrets::get(vendor)?.map(|key| key.expose_secret().to_owned()))
+async fn key(vendor: &str) -> Result<Option<String>> {
+    Ok(secrets::get(vendor)
+        .await?
+        .map(|key| key.expose_secret().to_owned()))
 }
 
 /// The id rig's catalog files `vendor`'s models under.
@@ -136,8 +139,8 @@ fn catalog_id(vendor: &str) -> Result<ProviderId> {
 pub(crate) async fn connect(vendor: &str, id: &str) -> Result<DynModel<Completion>> {
     let base_url = base_url(vendor)?;
     match vendor {
-        grok::PROVIDER_NAME => return grok::connect(id, base_url),
-        lm_studio::PROVIDER_NAME => return lm_studio::connect(id, base_url),
+        grok::PROVIDER_NAME => return grok::connect(id, base_url).await,
+        lm_studio::PROVIDER_NAME => return lm_studio::connect(id, base_url).await,
         openai_compatible::PROVIDER_NAME => {
             return openai_compatible::connect(id, base_url, context_window(vendor)?).await;
         }
@@ -148,11 +151,11 @@ pub(crate) async fn connect(vendor: &str, id: &str) -> Result<DynModel<Completio
         // The HTTP client puts the sign-in's credential on each request.
         chatgpt::PROVIDER_NAME => ConnectOptions::new()
             .api_key(String::new())
-            .http(chatgpt::http()?),
+            .http(chatgpt::http().await?),
         _ => {
             // Given a key, even an empty one, rig reads no environment
             // variable; an optional bearer then sends none.
-            let key = key(vendor)?;
+            let key = key(vendor).await?;
             ensure!(
                 key.is_some() || !selection.requires_credential(),
                 "{vendor} has no API key"
@@ -206,7 +209,7 @@ pub(crate) async fn models(vendor: &str) -> Result<Vec<ModelSpec>> {
         _ => {}
     }
     let filed = catalog_id(vendor)?;
-    let key = key(vendor)?;
+    let key = key(vendor).await?;
     if key.is_none() && filed.requires_credential() {
         return Ok(Vec::new());
     }
