@@ -24,7 +24,12 @@ static RENDERER: LazyLock<Renderer> = LazyLock::new(|| Renderer::new(RendererCon
 
 /// Renders pages. Cloning it shares its retained content.
 #[derive(Clone)]
-pub struct Renderer(Arc<Inner>);
+pub struct Renderer {
+    inner: Arc<Inner>,
+    /// Whether its renders add what they build to `cache`; a passing
+    /// renderer's only reuse it.
+    keep: bool,
+}
 
 struct Inner {
     config: RwLock<RendererConfig>,
@@ -55,16 +60,30 @@ impl Renderer {
                     fonts::preload();
                 });
         });
-        Self(Arc::new(Inner {
-            config: RwLock::new(config),
-            cache: retained::cache(),
-        }))
+        Self {
+            inner: Arc::new(Inner {
+                config: RwLock::new(config),
+                cache: retained::cache(),
+            }),
+            keep: true,
+        }
+    }
+
+    /// This renderer for a draw the canvas doesn't show, as a thumbnail or
+    /// an export is: its renders reuse the retained content but add nothing
+    /// to it, so a page drawn there doesn't keep its full-size pixels.
+    #[must_use]
+    pub fn passing(&self) -> Self {
+        Self {
+            keep: false,
+            ..self.clone()
+        }
     }
 
     /// Follows a changed `[renderer]` preference. A text's layout is keyed on
     /// the families it falls back on, so text lays out again.
     pub fn set_config(&self, config: RendererConfig) {
-        *self.0.config.write() = config;
+        *self.inner.config.write() = config;
     }
 
     /// Renders `page` as `session` holds it: its background, then its layers,

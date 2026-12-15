@@ -64,19 +64,21 @@ fn canonical(value: &impl serde::Serialize) -> Result<Hash> {
 }
 
 impl Renderer {
-    /// What `key` holds, `build` building it when nothing does. Two renders
-    /// may both build it: one waiting on the other's build inside rayon could
-    /// deadlock.
+    /// What `key` holds, `build` building it when nothing does, and keeping
+    /// it unless the renderer is passing. Two renders may both build it: one
+    /// waiting on the other's build inside rayon could deadlock.
     fn retain(
         &self,
         key: Hash,
         build: impl FnOnce() -> Result<Option<Content>>,
     ) -> Result<Option<Content>> {
-        if let Some(retained) = self.0.cache.get(&key) {
+        if let Some(retained) = self.inner.cache.get(&key) {
             return Ok(retained);
         }
         let retained = build()?;
-        self.0.cache.insert(key, retained.clone());
+        if self.keep {
+            self.inner.cache.insert(key, retained.clone());
+        }
         Ok(retained)
     }
 
@@ -94,7 +96,7 @@ impl Renderer {
             language,
             transform: _,
         } = layer;
-        let families = self.0.config.read().font_families.clone();
+        let families = self.inner.config.read().font_families.clone();
         let key = canonical(&(content, style, frame, direction, language, &families))?;
         self.retain(key, || {
             let layout = text::layout(layer, |style, characters| {

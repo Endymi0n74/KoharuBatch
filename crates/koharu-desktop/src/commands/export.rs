@@ -80,9 +80,10 @@ fn write(
         ExportFormat::Cbz => Some(::zip::ZipWriter::new(File::create(destination)?)),
         ExportFormat::Png | ExportFormat::Psd => None,
     };
+    let renderer = app.renderer.passing();
     for (index, &page) in pages.iter().enumerate() {
         let number = format!("{:0digits$}", index + 1);
-        let frame = app.renderer.render(&session.lock(), page)?;
+        let frame = renderer.render(&session.lock(), page)?;
         match (format, &mut archive) {
             (ExportFormat::Psd, _) => {
                 let psd = koharu_psd::export(&session.lock(), &app.renderer, page, labels)?;
