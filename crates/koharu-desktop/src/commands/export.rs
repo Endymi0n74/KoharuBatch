@@ -48,9 +48,14 @@ pub async fn export(
     let destination = match format {
         ExportFormat::Png | ExportFormat::Psd => dialog.pick_folder().await,
         ExportFormat::Cbz => {
+            // Both cases on Linux, as import's Pages filter.
+            let pattern = match cfg!(target_os = "linux") {
+                true => "[cC][bB][zZ]",
+                false => "cbz",
+            };
             dialog
                 .set_file_name(format!("{name}.cbz"))
-                .add_filter("CBZ", &["cbz"])
+                .add_filter("CBZ", &[pattern])
                 .save_file()
                 .await
         }

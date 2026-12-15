@@ -131,6 +131,8 @@ fn ordered_page_files(paths: Vec<PathBuf>) -> io::Result<Vec<PathBuf>> {
         .map(page_files)
         .collect::<io::Result<Vec<_>>>()?
         .concat();
+    // Pages copied from a Mac keep a `._` file beside each, which isn't one.
+    files.retain(|path| path.file_name().is_none_or(|name| !METADATA.is_match(name)));
     alphanumeric_sort::sort_path_slice(&mut files);
     Ok(files)
 }
@@ -196,10 +198,17 @@ pub async fn import(
 ) -> Result<Option<PageId>> {
     let dialog = rfd::AsyncFileDialog::new().set_parent(&window);
     let picked: Vec<PathBuf> = match source {
-        ImportSource::Files => match dialog.add_filter("Pages", &EXTENSIONS).pick_files().await {
-            Some(files) => files.iter().map(|file| file.path().to_owned()).collect(),
-            None => return Ok(None),
-        },
+        ImportSource::Files => {
+            // rfd's `*.jpg` globs are case-sensitive on Linux; GTK makes them `*.[jJ][pP][gG]` too.
+            let extensions = EXTENSIONS.map(|e| match cfg!(target_os = "linux") {
+                true => String::from_iter(e.chars().map(|c| format!("[{c}{}]", c.to_uppercase()))),
+                false => e.to_owned(),
+            });
+            match dialog.add_filter("Pages", &extensions).pick_files().await {
+                Some(files) => files.iter().map(|file| file.path().to_owned()).collect(),
+                None => return Ok(None),
+            }
+        }
         ImportSource::Folder => match dialog.pick_folder().await {
             Some(folder) => vec![folder.path().to_owned()],
             None => return Ok(None),
