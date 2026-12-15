@@ -152,7 +152,8 @@ mod tests {
             .find_map(|family| library.family(family).ok())
             .expect("an installed sans-serif");
         let text = Text {
-            content: "L".into(),
+            // In a lowercase word, as a lone capital stands upright.
+            content: "Lx".into(),
             direction: koharu_scene::Direction::Vertical,
             ..Text::default()
         };

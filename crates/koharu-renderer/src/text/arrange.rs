@@ -759,7 +759,8 @@ mod tests {
     fn sideways_latin_runs_down_its_column_centred_across_it() -> Result<()> {
         let font = styled("").spans[0].fonts[0].clone();
         let text = koharu_scene::Text {
-            content: "AV".into(),
+            // Lowercase, as a lone capital stands upright.
+            content: "av".into(),
             direction: koharu_scene::Direction::Vertical,
             ..koharu_scene::Text::default()
         };
