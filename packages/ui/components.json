@@ -17,8 +17,7 @@
     "components": "@koharu/ui/components",
     "utils": "@koharu/ui/lib/utils",
     "ui": "@koharu/ui/components",
-    "lib": "@koharu/ui/lib",
-    "hooks": "@koharu/ui/hooks"
+    "lib": "@koharu/ui/lib"
   },
   "registries": {}
 }

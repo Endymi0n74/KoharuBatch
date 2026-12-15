@@ -50,7 +50,6 @@ pub(super) struct HayaiConfig {
     pub(super) vocab_size: i64,
     pub(super) d_model: i64,
     pub(super) d_vision: i64,
-    #[allow(dead_code)]
     pub(super) d_ffn: i64,
     pub(super) n_layers: usize,
     pub(super) n_vision_layers: usize,

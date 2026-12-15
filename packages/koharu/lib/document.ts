@@ -143,17 +143,6 @@ export function expandLayerSelection(layers: Layer[], selected: LayerId[]): Laye
   return result
 }
 
-/** Whether a layer shows, and how opaque, with the containers above it. */
-export function effectiveLayerVisibility({ layer, ancestors }: Placed) {
-  let visible = layer.visible
-  let opacity = layer.opacity
-  for (const ancestor of ancestors) {
-    visible &&= ancestor.visible
-    opacity *= ancestor.opacity
-  }
-  return { visible, opacity }
-}
-
 /** Whether a layer or a container above it is locked. */
 export function isLockedLayer({ layer, ancestors }: Placed): boolean {
   return layer.locked || ancestors.some((ancestor) => ancestor.locked)

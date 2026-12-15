@@ -1,6 +1,5 @@
 'use client'
 
-import { Input } from '@koharu/ui/components/input'
 import {
   NumberField as NumberFieldRoot,
   NumberFieldGroup,
@@ -74,30 +73,6 @@ export function PreferenceRow({
       </div>
       <div className='min-w-0'>{children}</div>
     </div>
-  )
-}
-
-export function TextField({
-  label,
-  value,
-  type = 'text',
-  onChange,
-}: {
-  label: string
-  value: string
-  type?: 'text' | 'url'
-  onChange: (value: string) => void
-}) {
-  return (
-    <label className='grid gap-1 text-[10px] text-muted-foreground'>
-      {label}
-      <Input
-        type={type}
-        value={value}
-        className='h-8 text-[12px] text-foreground'
-        onChange={(event) => onChange(event.currentTarget.value)}
-      />
-    </label>
   )
 }
 
