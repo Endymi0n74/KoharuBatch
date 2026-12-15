@@ -2,10 +2,9 @@
 //! what changes them, so a render after an edit rebuilds only what it
 //! touched.
 
-use std::{io::Cursor, sync::Arc};
+use std::sync::Arc;
 
 use anyhow::{Context as _, Result, anyhow};
-use image::ImageReader;
 use koharu_scene::{FillRule, Hash, LayerId, Offset, Session, Shape, Text};
 use kurbo::{BezPath, Cap, Join, Shape as _, Stroke};
 use vello_gpu::peniko::{Color, Fill};
@@ -14,7 +13,7 @@ use super::Renderer;
 use crate::{
     fonts,
     frame::{Content, ShapeVector},
-    pixels::{Pixels, assemble, check_size},
+    pixels::{Pixels, assemble, check_size, image_reader},
     text,
 };
 
@@ -139,11 +138,7 @@ impl Renderer {
         self.retain(file, || {
             let bytes = session.file(&file)?;
             let unsupported = || format!("file {file} is not a supported image");
-            let reader = || {
-                ImageReader::new(Cursor::new(&bytes))
-                    .with_guessed_format()
-                    .with_context(unsupported)
-            };
+            let reader = || image_reader(&bytes).with_context(unsupported);
             let (width, height) = reader()?.into_dimensions().with_context(unsupported)?;
             check_size(width, height)?;
             let image = reader()?.decode().with_context(unsupported)?.into_rgba8();

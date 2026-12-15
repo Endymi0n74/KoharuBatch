@@ -13,6 +13,7 @@ use std::{sync::Arc, time::Instant};
 
 use anyhow::anyhow;
 use image::{DynamicImage, GrayImage, Luma};
+use koharu_renderer::image_reader;
 use koharu_scene::{Block, Content, Edit, LayerId, Op, PageId, Project, Rect, Session};
 use kurbo::{BezPath, ParamCurve as _};
 use parking_lot::Mutex;
@@ -63,7 +64,7 @@ impl Member {
             (project, bytes)
         };
         let _span = info_span!("decode").entered();
-        Ok(Some((project, image::load_from_memory(&bytes)?)))
+        Ok(Some((project, image_reader(&bytes)?.decode()?)))
     }
 
     /// The blocks of `project`'s page the task works on, in reading order,
