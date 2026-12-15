@@ -91,4 +91,4 @@ Sur ces 215 commits : **40 portés** (39 cherry-picks référencés dans les tra
 - `oxfmt --check` sur les fichiers TypeScript touchés : propre.
 - `mint validate` dans `packages/docs` : `success build passed`, `success validation passed`.
 - Limites : les changements d’interface (menus désactivés dans Réglages, contrôles des calques verrouillés) n’ont pas été vus dans une capture ; le bureau et le runtime Tauri ont été compilés et leurs fonctions pures testées, mais pas lancés dans une session graphique.
-- Aucun paquet ni release reconstruit : la version publiée du fork reste 0.112.0 ; les versions amont 0.113.0 à 0.122.5 ne sont pas vendues comme publiées par le fork.
+- À la fin de la passe de portage, aucun paquet ni release reconstruit : la version publiée du fork restait 0.112.0. La release **0.112.1** a été construite ensuite depuis `main` (voir `HANDOFF.md`, « Release 0.112.1 ») ; les versions amont 0.113.0 à 0.122.5 ne sont pas vendues comme publiées par le fork.
