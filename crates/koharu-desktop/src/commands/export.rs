@@ -10,10 +10,11 @@ use anyhow::Context as _;
 use fs_err::File;
 use image::ImageFormat;
 use koharu_psd::Labels;
-use koharu_renderer::Frame;
+use koharu_renderer::{Frame, Raster};
 use koharu_scene::PageId;
 use serde::Deserialize;
 use specta::Type;
+use rayon::prelude::*;
 use tauri::{State, Window};
 use tauri_runtime_cef::CefRuntime;
 
@@ -83,28 +84,45 @@ fn write(
         .map(|page| page.id)
         .collect();
     let digits = pages.len().to_string().len().max(3);
+    let renderer = app.renderer.passing();
+    if let ExportFormat::Psd = format {
+        for (index, &page) in pages.iter().enumerate() {
+            let number = format!("{:0digits$}", index + 1);
+            let psd = koharu_psd::export(&session.lock(), &app.renderer, page, labels)?;
+            fs_err::write(destination.join(format!("{number}.psd")), psd)?;
+        }
+        return Ok(());
+    }
     let mut archive = match format {
         ExportFormat::Cbz => Some(::zip::ZipWriter::new(File::create(destination)?)),
         ExportFormat::Png | ExportFormat::Psd => None,
     };
-    let renderer = app.renderer.passing();
-    for (index, &page) in pages.iter().enumerate() {
-        let number = format!("{:0digits$}", index + 1);
-        let frame = renderer.render(&session.lock(), page)?;
-        match (format, &mut archive) {
-            (ExportFormat::Psd, _) => {
-                let psd = koharu_psd::export(&session.lock(), &app.renderer, page, labels)?;
-                fs_err::write(destination.join(format!("{number}.psd")), psd)?;
-            }
-            (_, Some(archive)) => {
-                // Already-compressed PNGs gain nothing from deflate.
-                let options = ::zip::write::SimpleFileOptions::default()
-                    .compression_method(::zip::CompressionMethod::Stored);
-                archive.start_file(format!("{number}.png"), options)?;
-                archive.write_all(&png(&frame)?)?;
-            }
-            (_, None) => {
-                fs_err::write(destination.join(format!("{number}.png")), png(&frame)?)?;
+    // Drawing takes the session, so pages are drawn in order, a batch at a
+    // time, and each batch is encoded across rayon, as PDF import renders its
+    // pages.
+    let width = rayon::current_num_threads();
+    for (batch, pages) in pages.chunks(width).enumerate() {
+        let drawn: Vec<anyhow::Result<Raster>> = pages
+            .iter()
+            .map(|&page| Ok(renderer.render(&session.lock(), page)?.rasterize()?))
+            .collect();
+        let encoded: Vec<anyhow::Result<Vec<u8>>> = drawn
+            .into_par_iter()
+            .map(|raster| Ok(png(&raster?)?))
+            .collect();
+        for (offset, bytes) in encoded.into_iter().enumerate() {
+            let number = format!("{:0digits$}", batch * width + offset + 1);
+            match &mut archive {
+                Some(archive) => {
+                    // Already-compressed PNGs gain nothing from deflate.
+                    let options = ::zip::write::SimpleFileOptions::default()
+                        .compression_method(::zip::CompressionMethod::Stored);
+                    archive.start_file(format!("{number}.png"), options)?;
+                    archive.write_all(&bytes?)?;
+                }
+                None => {
+                    fs_err::write(destination.join(format!("{number}.png")), bytes?)?;
+                }
             }
         }
     }
@@ -114,8 +132,7 @@ fn write(
     Ok(())
 }
 
-fn png(frame: &Frame) -> anyhow::Result<Vec<u8>> {
-    let raster = frame.rasterize()?;
+fn png(raster: &Raster) -> anyhow::Result<Vec<u8>> {
     let mut png = Cursor::new(Vec::new());
     raster.image.write_to(&mut png, ImageFormat::Png)?;
     Ok(png.into_inner())
