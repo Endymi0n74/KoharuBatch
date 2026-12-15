@@ -14,7 +14,7 @@ use anyhow::{Context as _, Result};
 use koharu_pipeline::{Pipeline, PipelineConfig};
 use koharu_renderer::{Gpu, Renderer, RendererConfig};
 use sentry::protocol::GpuContext;
-use tauri::Manager as _;
+use tauri::{Manager as _, RunEvent};
 use tauri_plugin_log::{Target, TargetKind, log::LevelFilter};
 use tauri_plugin_window_state::StateFlags;
 use tauri_runtime_cef::{Cef, CefRuntime};
@@ -169,6 +169,11 @@ pub fn run(context: tauri::Context<CefRuntime>) -> Result<()> {
             app.start(tauri.handle().clone());
             Ok(screen::open(tauri.handle(), &app.screen, gpu, shared)?)
         })
-        .run(context)?;
+        .build(context)?
+        .run(|tauri, event| {
+            if let RunEvent::Exit = event {
+                tauri.state::<Arc<App>>().let_go_of_clipboard();
+            }
+        });
     Ok(())
 }

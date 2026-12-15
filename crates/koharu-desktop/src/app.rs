@@ -41,6 +41,10 @@ pub struct App {
     handle: OnceLock<AppHandle<CefRuntime>>,
     /// Set once it listens; serves the open project.
     mcp: OnceLock<McpServer>,
+    /// Kept from first use, as X11 serves copied text from the handle that
+    /// copied it, and that text goes with the handle unless a clipboard
+    /// manager takes it.
+    clipboard: Mutex<Option<arboard::Clipboard>>,
 }
 
 /// The open project, and what runs on it, which go when it closes.
@@ -67,7 +71,28 @@ impl App {
             project: Mutex::new(None),
             handle: OnceLock::new(),
             mcp: OnceLock::new(),
+            clipboard: Mutex::new(None),
         }
+    }
+
+    /// Uses the clipboard, made on first use.
+    fn clipboard<T>(
+        &self,
+        f: impl FnOnce(&mut arboard::Clipboard) -> Result<T, arboard::Error>,
+    ) -> Result<T, arboard::Error> {
+        let mut clipboard = self.clipboard.lock();
+        let clipboard = match &mut *clipboard {
+            Some(clipboard) => clipboard,
+            none => none.insert(arboard::Clipboard::new()?),
+        };
+        f(clipboard)
+    }
+
+    /// Lets the clipboard go as Koharu quits, as X11 then hands its copied
+    /// text to a clipboard manager. The app itself is never dropped: it
+    /// holds the window's app, which holds it.
+    pub fn let_go_of_clipboard(&self) {
+        self.clipboard.lock().take();
     }
 
     /// Starts telling the interface every run's events and every download,
@@ -365,13 +390,13 @@ impl App {
                     self.emit(events::NOTICE, notice);
                     Ok(())
                 }
-                Effect::Copy(text) => arboard::Clipboard::new()
-                    .and_then(|mut clipboard| clipboard.set_text(text))
+                Effect::Copy(text) => self
+                    .clipboard(|clipboard| clipboard.set_text(text))
                     .context("the clipboard took no text"),
                 // Windows' clipboard ends lines with CR LF; text breaks
                 // lines with LF.
-                Effect::Paste => arboard::Clipboard::new()
-                    .and_then(|mut clipboard| clipboard.get_text())
+                Effect::Paste => self
+                    .clipboard(|clipboard| clipboard.get_text())
                     .map(|text| self.screen.insert(text.replace("\r\n", "\n")))
                     .context("the clipboard has no text"),
                 Effect::Inpaint { page, rect, mask } => self
