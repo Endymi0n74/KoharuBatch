@@ -11,7 +11,7 @@ Typography is saved in the project. The canvas and every export draw the page th
     Translation places each block's text in its room in the balloon, or in its source's frame when it has no balloon, so resizing the frame reflows the text. To add text yourself, click with **Text** for point text or drag for a text box.
   </Step>
   <Step title="Choose fonts with the right coverage">
-    The font list includes your installed fonts and the families of Koharu's font dataset, which download when a text first needs them. If a font lacks a glyph, Koharu tries the preferred fonts in **Settings → Renderer**, then Arial, then the system's fallback for the text's script, then symbol and emoji fonts.
+    The font list includes your installed fonts and the families of Koharu's font dataset, which download when a text first needs them. If a font lacks a glyph, Koharu tries the preferred fonts in **Settings → Renderer**, then Arial, then the system's fallback for the text's script, then symbol and emoji fonts. An emoji stored as a PNG picture, as Noto Color Emoji's and Apple Color Emoji's are, shows blank, and the rest of the text draws.
 
     Use fonts that cover the target script. A Latin display font alone is insufficient for Japanese or Chinese dialogue.
 
@@ -29,7 +29,7 @@ Typography is saved in the project. The canvas and every export draw the page th
 
 ## Vertical CJK text
 
-Vertical columns run right to left. Latin letters and digits turn a quarter clockwise, `!` and `?` set full width, and a run of two or three of them sits upright in one cell. A translation is vertical only when its source is and the target is Japanese or Chinese; any other language runs horizontally, turned by its source's tilt.
+Vertical columns run right to left. Latin letters and digits turn a quarter clockwise, though a single letter or a word of capitals and digits on its own stands upright, `!` and `?` set full width, and a run of two or three of them sits upright in one cell. A translation is vertical only when its source is and the target is Japanese or Chinese; any other language runs horizontally, turned by its source's tilt.
 
 Inspect punctuation, emphasis marks, Latin runs, and small kana individually. Font coverage, vertical metrics, and translation length still determine the quality of the result. Right-to-left scripts are laid out in their own direction.
 
