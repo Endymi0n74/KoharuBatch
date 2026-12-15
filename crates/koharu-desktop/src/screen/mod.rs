@@ -184,16 +184,24 @@ impl Screen {
     /// Commits typing, as leaving its page does, and returns once the commit
     /// is in the project.
     pub async fn finish_typing(&self, app: Arc<App>) {
-        self.answer(app, |main| {
-            main.canvas
-                .as_mut()
-                .map_or_else(Vec::new, Canvas::finish_typing)
-        });
-        // Changes run in the order asked, so this one runs after the commit.
+        let Some(handle) = self.0.get() else {
+            return;
+        };
         let (done, finished) = oneshot::channel();
-        self.change(move |_| {
+        let run = move || {
+            let mut effects = Vec::new();
+            change(|main| {
+                effects = main
+                    .canvas
+                    .as_mut()
+                    .map_or_else(Vec::new, Canvas::finish_typing);
+            });
+            input::carry(&app, effects);
             let _ = done.send(());
-        });
+        };
+        if let Err(error) = handle.run_on_main_thread(run) {
+            tracing::warn!("failed to change the window: {error}");
+        }
         let _ = finished.await;
     }
 

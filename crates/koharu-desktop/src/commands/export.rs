@@ -88,7 +88,7 @@ fn write(
     if let ExportFormat::Psd = format {
         for (index, &page) in pages.iter().enumerate() {
             let number = format!("{:0digits$}", index + 1);
-            let psd = koharu_psd::export(&session.lock(), &app.renderer, page, labels)?;
+            let psd = koharu_psd::export(&session.lock(), &renderer, page, labels)?;
             fs_err::write(destination.join(format!("{number}.psd")), psd)?;
         }
         return Ok(());
@@ -102,14 +102,18 @@ fn write(
     // pages.
     let width = rayon::current_num_threads();
     for (batch, pages) in pages.chunks(width).enumerate() {
-        let drawn: Vec<anyhow::Result<Raster>> = pages
+        let drawn = pages
             .iter()
-            .map(|&page| Ok(renderer.render(&session.lock(), page)?.rasterize()?))
-            .collect();
-        let encoded: Vec<anyhow::Result<Vec<u8>>> = drawn
+            .map(|&page| {
+                renderer
+                    .render(&session.lock(), page)
+                    .and_then(|frame| frame.rasterize())
+            })
+            .collect::<Vec<_>>();
+        let encoded = drawn
             .into_par_iter()
-            .map(|raster| Ok(png(&raster?)?))
-            .collect();
+            .map(|raster| png(&raster?))
+            .collect::<Vec<_>>();
         for (offset, bytes) in encoded.into_iter().enumerate() {
             let number = format!("{:0digits$}", batch * width + offset + 1);
             match &mut archive {
