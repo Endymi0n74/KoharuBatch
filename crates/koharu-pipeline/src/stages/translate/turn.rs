@@ -87,12 +87,55 @@ impl<'a> Turn<'a> {
     }
 
     /// The page asked after `history`: its translations, the turn's
-    /// messages, and their usage; `None` when the run stopped first.
+    /// messages, and their usage; `None` when the run stopped first. An answer
+    /// that leaves a text blank is asked again once, as a sentence split over
+    /// balloons ends sooner in the target; a local model, which decodes
+    /// greedily, is asked twice at 0.4 and 0.8, as Whisper falls back.
     async fn ask(
         &self,
         model: &DynModel<Completion>,
         history: Vec<Message>,
     ) -> Result<Option<(Vec<String>, Vec<Message>, Usage)>> {
+        let message = self.message(model)?;
+        let schema = schema(&self.keys)?;
+        let local = model
+            .spec()
+            .is_some_and(|spec| spec.provider.vendor() == koharu_llm::KOHARU);
+        let retries: Vec<Option<f64>> = if local {
+            vec![Some(0.4), Some(0.8)]
+        } else {
+            vec![self.temperature]
+        };
+        let mut retries = retries.into_iter();
+        let mut temperature = self.temperature;
+        loop {
+            let Some(asked) = self
+                .attempt(model, &schema, &message, &history, temperature)
+                .await?
+            else {
+                return Ok(None);
+            };
+            match asked {
+                Asked::Done(translations, messages, usage) => {
+                    return Ok(Some((translations, messages, usage)));
+                }
+                Asked::Blank(error) => match retries.next() {
+                    Some(next) => {
+                        tracing::info!(
+                            temperature = ?next,
+                            "the answer left a text blank; asking the page again"
+                        );
+                        temperature = next;
+                    }
+                    None => return Err(error),
+                },
+            }
+        }
+    }
+
+    /// The page as the model reads it: the image, when it sees pages, and its
+    /// numbered texts.
+    fn message(&self, model: &DynModel<Completion>) -> Result<Message> {
         let mut content = Vec::new();
         if let Some(image) = self.image {
             ensure!(
@@ -107,19 +150,33 @@ impl<'a> Turn<'a> {
             }));
         }
         content.push(UserContent::text(self.page.clone()));
+        Ok(Message::from(content))
+    }
+
+    /// `message` asked after `history` at `temperature`; `None` when the run
+    /// stopped first. What's left to refuse once rig holds the answer to the
+    /// schema is a blank text.
+    async fn attempt(
+        &self,
+        model: &DynModel<Completion>,
+        schema: &schemars::Schema,
+        message: &Message,
+        history: &[Message],
+        temperature: Option<f64>,
+    ) -> Result<Option<Asked>> {
         let mut options = GenerationOptions::default();
         if let Some(reasoning) = self.reasoning {
             options = options.reasoning(reasoning);
         }
-        let mut request = koharu_llm::answers(model, schema(&self.keys)?)
+        let mut request = koharu_llm::answers(model, schema.clone())
             .preamble(&self.system)
             .options(options)
             .build()
-            .prompt(Message::from(content));
-        if let Some(temperature) = self.temperature {
+            .prompt(message.clone());
+        if let Some(temperature) = temperature {
             request = request.temperature(temperature);
         }
-        let request = request.history(history);
+        let request = request.history(history.to_vec());
         let response = tokio::select! {
             response = request.into_future() => response.map_err(|error| match error {
                 // The answer was cut off, which rig words as a cancelled run.
@@ -128,14 +185,24 @@ impl<'a> Turn<'a> {
             })?,
             () = self.cancel.cancelled() => return Ok(None),
         };
-        let translations = answers(&response.output(), &self.keys)?;
+        let translations = match answers(&response.output(), &self.keys) {
+            Ok(translations) => translations,
+            Err(error) if error.downcast_ref::<Blank>().is_some() => {
+                return Ok(Some(Asked::Blank(error)));
+            }
+            Err(error) => return Err(error),
+        };
         // The first call's covers the history, the page, and an answer, as the
         // conversation keeps them; one asked again also read the first answer.
         let usage = response
             .completion_calls
             .first()
             .map_or_else(Usage::default, |call| call.usage);
-        Ok(Some((translations, response.messages, usage)))
+        Ok(Some(Asked::Done(
+            translations,
+            response.messages,
+            usage,
+        )))
     }
 
     /// Whether `translations` repeat the `last` page's, in order, for at least
@@ -178,10 +245,33 @@ fn remembered(mut messages: Vec<Message>) -> Vec<Message> {
         .collect()
 }
 
+/// A page's answer, or the one thing left to refuse once rig held it to the
+/// schema: a text left blank.
+enum Asked {
+    Done(Vec<String>, Vec<Message>, Usage),
+    Blank(anyhow::Error),
+}
+
+/// An answer that leaves a text blank, which may fill on the next ask.
+#[derive(Debug)]
+struct Blank(String);
+
+impl std::fmt::Display for Blank {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Blank {}
+
 /// A key for each of `count` texts, numbered from 1 and padded to one width,
-/// so they sort in reading order wherever an object's keys are sorted.
+/// so they sort in reading order wherever an object's keys are sorted. The
+/// width has a digit to spare, so every key opens with a 0: JavaScript puts
+/// a key that reads as a whole number, such as `10`, at the front of an
+/// object, and LM Studio, which parses the schema so, would ask for the
+/// answer's texts in that order.
 fn keys(count: usize) -> Vec<String> {
-    let width = count.to_string().len();
+    let width = count.to_string().len() + 1;
     (1..=count)
         .map(|number| format!("{number:0width$}"))
         .collect()
@@ -223,7 +313,9 @@ fn answers(answer: &str, keys: &[String]) -> Result<Vec<String>> {
         .iter()
         .map(|key| match answer.remove(key) {
             Some(Value::String(text)) if !text.trim().is_empty() => Ok(text.trim().to_owned()),
-            Some(Value::String(_)) => bail!("the answer leaves text {key} blank"),
+            Some(Value::String(_)) => {
+                return Err(Blank(format!("the answer leaves text {key} blank")).into());
+            }
             Some(_) => bail!("the answer for text {key} isn't text"),
             None => bail!("the answer leaves text {key} out"),
         })
@@ -267,27 +359,29 @@ mod tests {
     }
 
     #[test]
-    fn keys_sort_in_reading_order() {
+    fn keys_sort_in_reading_order_and_none_is_a_whole_number() {
         let mut sorted = keys(12);
         sorted.sort();
         assert_eq!(sorted, keys(12));
-        assert_eq!(keys(12)[0], "01");
+        assert_eq!(keys(12)[0], "001");
+        assert!(keys(12).iter().all(|key| key.starts_with('0')));
     }
 
     #[test]
     fn an_answer_must_hold_every_text_and_no_other() {
         let keys = keys(2);
         assert_eq!(
-            answers(r#"{"1": " One ", "2": "Two"}"#, &keys).expect("an answer"),
+            answers(r#"{"01": " One ", "02": "Two"}"#, &keys).expect("an answer"),
             ["One", "Two"]
         );
-        assert!(answers(r#"{"1": "One"}"#, &keys).is_err());
-        assert!(answers(r#"{"1": "One", "2": " "}"#, &keys).is_err());
-        assert!(answers(r#"{"1": "One", "2": "Two", "3": "Three"}"#, &keys).is_err());
+        assert!(answers(r#"{"01": "One"}"#, &keys).is_err());
+        let blank = answers(r#"{"01": "One", "02": " "}"#, &keys).unwrap_err();
+        assert!(blank.downcast_ref::<Blank>().is_some());
+        assert!(answers(r#"{"01": "One", "02": "Two", "03": "Three"}"#, &keys).is_err());
         assert!(answers("One, Two", &keys).is_err());
         let fenced = indoc! {r#"
             ```json
-            {"1": "One", "2": "Two"}
+            {"01": "One", "02": "Two"}
             ```"#
         };
         assert_eq!(answers(fenced, &keys).expect("an answer"), ["One", "Two"]);
