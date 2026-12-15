@@ -2,6 +2,16 @@
 
 > Le paquet publié précède le correctif de tilt `141c3ac3` et le passage clippy `79cb4b57` ; la reconstruction est reportée à la prochaine version amont (voir « Décision de reconstruction »). Les sections suivantes décrivent l’historique 0.93.0 à 0.112.0, les décisions de release et le portage amont.
 
+Portage amont du 15/12/2026 — `bda45309` → `d1eed28e` (0.122.5)
+===============================================================
+
+- Référence : `upstream/main` = `d1eed28e47ccf3b38504f8f4ec892722af3ff974` (release amont 0.122.5, 15/12/2026), **215** commits depuis `bda45309`. Aucun ancêtre commun fork/amont : tri par sujet et code dans un worktree jetable (retiré depuis).
+- Bilan : **38 commits amont portés** (37 cherry-picks référencés par trailers + `cac91b1e` adapté dans `d9c1b4ae`) via 34 commits cherry-pickés et 5 commits locaux d’adaptation/test/format/doc sur `port/upstream-0.103` ; **177 écartés** (31 releases amont, 63 montées de dépendances, 3 métadonnées/CI, 80 fonctions/structure) — détail et raisons commit par commit dans `docs/porting/upstream-patch-audit-2026-12-15.md`.
+- Fonctionnalités portées : LLM et traduction (repeat penalty retiré, Qwen 4 épinglé, modèles ChatGPT 0.177.1, clés zéro-paddées et texte vide redemandé, limite de tokens, threads CPU), inpaint/OCR/pipeline/runtime (tone match hors masque, blanking OCR en une passe, arrêt propre du pipeline et du chargement, texture GPU perdue, tuiles écrites, verrou `.lock` conservé), rendu (tiret vertical, emoji PNG couleur laissé blanc, décodage jusqu’aux limites du renderer, cache `passing()`, majuscules/acronymes debout en vertical et tests), bureau/canvas (geste lié à son bouton, texte saisi commité avant export/fermeture, redraw ciblé page, miniatures WebP larges, fichiers `._*`, filtres Linux, presse-papiers unique X11, export parallèle, zoom réinitialisé, entrées IME/CEF, menus désactivés dans Réglages, Story, Sentry, clic hors texte).
+- Écartés explicitement : releases 0.113.0–0.122.5 ; montées de dépendances et de runtimes natifs (llama.cpp b13171, sd.cpp master-1206/1236, rig 0.48, tauri) ; nouveaux modèles (PLaMo 3, Ideogram, Qwen-Image 2.1) ; AVIF/JXL, JPEG, long strip, galerie ; PSD craft-psd ; block box/régions et migrations de scène ; nouvelles fonctions de frappe (tracking, leading, rotation de vue, onglets, etc.) et refontes UI/agent dépendant de modules amont absents du fork ; macOS-only, renommage Koharu, élévation Windows, docs de pages absentes. `c161b78e` (FLUX.3 Klein 1 MP) est déjà couvert par le plafond `REFERENCE_AREA` du fork.
+- Contrôles : `cargo fmt --all -- --check` 0 ; `cargo check --workspace --all-targets` 0 ; `cargo test -p koharu-renderer` 53 + 14 OK ; `cargo test -p koharu-canvas -p koharu-batch -p koharu-pipeline` 55 + 23 + 39 OK ; `tsc --noEmit` koharu/ui/ipc 0 ; `bun run test` 14 fichiers / 41 tests OK ; `oxfmt --check` propre ; `mint validate` (`success build passed`, `success validation passed`). Détails dans l’audit daté.
+- Aucun paquet ni release reconstruit : version publiée du fork toujours 0.112.0.
+
 Fenêtre amont close (4/12/2026) — `bda45309`
 ============================================
 
