@@ -85,6 +85,46 @@ impl Context {
             .await
     }
 
+    /// Makes room for a request that sends `beside` the history and may take
+    /// `answer` tokens: compacts as [`Context::fit`] does, then drops the
+    /// oldest turns until the remaining history leaves room for both in the
+    /// model's window. A model with no known limit is left as [`Context::fit`]
+    /// leaves it.
+    pub async fn fit_request(
+        &mut self,
+        model: &DynModel<Completion>,
+        beside: &[Message],
+        answer: u64,
+    ) -> Result<()> {
+        self.fit(model).await?;
+        let spec = spec(model)?.clone();
+        let Some(limit) = spec.input_limit() else {
+            return Ok(());
+        };
+        let limit = u64::from(limit);
+        let beside = estimate_tokens(beside);
+        while self.tokens().saturating_add(beside).saturating_add(answer) > limit {
+            let messages = self.conversation.messages();
+            if messages.is_empty() {
+                break;
+            }
+            // A turn is a page's user message and the reply that follows it,
+            // so a cut never leaves a reply that answers nothing.
+            let cut = messages
+                .iter()
+                .enumerate()
+                .skip(1)
+                .find_map(|(index, message)| {
+                    matches!(**message, Message::User { .. }).then_some(index)
+                })
+                .unwrap_or(messages.len());
+            self.conversation
+                .splice(..cut, std::iter::empty(), summary_author());
+            self.count = None;
+        }
+        Ok(())
+    }
+
     /// Compacts now, because the user asked or the model refused the
     /// request.
     pub async fn compact(
@@ -280,6 +320,31 @@ mod tests {
         };
         assert!(format!("{content:?}").contains("The story so far."));
         assert!(context.tokens() < 3000);
+    }
+
+    #[tokio::test]
+    async fn a_request_leaves_room_for_its_beside_and_its_answer() {
+        let script = scripted_kind(Some(&FUNCTION_TAGS), Some(TRANSLATION), 4096, Vec::new());
+        let mut context = Context::default();
+        let messages = (0..8)
+            .flat_map(|_| [Message::user(long(1000)), Message::assistant(long(1000))])
+            .collect();
+        context.record([(messages, Usage::default())]);
+        let beside = [Message::system(long(1200)), Message::user(long(1200))];
+        context
+            .fit_request(&script.model, &beside, 2_048)
+            .await
+            .unwrap();
+        let kept = estimate_tokens(context.messages());
+        let room = kept + estimate_tokens(&beside[..]) + 2_048;
+        assert!(room <= 4_096, "kept {kept}, room {room}");
+        assert!(context.messages().len() < 16);
+        assert!(
+            context.messages().len() % 2 == 0,
+            "{}",
+            context.messages().len()
+        );
+        assert!(matches!(*context.messages()[0], Message::User { .. }));
     }
 
     #[tokio::test]

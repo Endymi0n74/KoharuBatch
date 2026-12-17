@@ -4,7 +4,7 @@ use std::future::IntoFuture;
 
 use anyhow::{Context as _, Result, anyhow, bail, ensure};
 use koharu_llm::{
-    PromptError, json_in_text,
+    KOHARU, PromptError, json_in_text,
     rig::{
         completion::{
             AssistantContent, GenerationOptions, Message, Reasoning, Usage,
@@ -18,6 +18,13 @@ use serde_json::{Map, Value, json};
 use tokio_util::sync::CancellationToken;
 
 use super::Conversation;
+use crate::stages::Failed;
+
+/// The temperatures a local model is asked at again after its answer was cut
+/// off or left a text blank, as one that kept repeating itself is: greedy, it
+/// would answer the same way. OpenAI's Whisper falls back so
+/// (`decode_with_fallback`, whisper/transcribe.py at 86098128).
+const FALLBACK: [f64; 2] = [0.4, 0.8];
 
 pub(super) struct Turn<'a> {
     system: String,
@@ -60,14 +67,27 @@ impl<'a> Turn<'a> {
         conversation: &mut Conversation,
         model: &DynModel<Completion>,
     ) -> Result<Option<Vec<String>>> {
-        conversation.context.fit(model).await?;
+        let message = self.message(model)?;
+        match Self::answer_tokens(model) {
+            Some(answer) => {
+                conversation
+                    .context
+                    .fit_request(
+                        model,
+                        &[Message::system(self.system.clone()), message.clone()],
+                        answer,
+                    )
+                    .await?;
+            }
+            None => conversation.context.fit(model).await?,
+        }
         let history: Vec<Message> = conversation
             .context
             .messages()
             .iter()
             .map(|message| Message::clone(message))
             .collect();
-        let Some(mut asked) = self.ask(model, history).await? else {
+        let Some(mut asked) = self.ask(model, &message, history).await? else {
             return Ok(None);
         };
         // A small model can answer a page with its answer to the page
@@ -75,7 +95,7 @@ impl<'a> Turn<'a> {
         // Blue Archive pages; without that answer to copy, it reads the page.
         if self.echoes(&asked.0, conversation.last.as_ref()) {
             tracing::info!("the answer echoed the page before's; asking again without the history");
-            let Some(again) = self.ask(model, Vec::new()).await? else {
+            let Some(again) = self.ask(model, &message, Vec::new()).await? else {
                 return Ok(None);
             };
             asked = again;
@@ -86,31 +106,41 @@ impl<'a> Turn<'a> {
         Ok(Some(translations))
     }
 
-    /// The page asked after `history`: its translations, the turn's
-    /// messages, and their usage; `None` when the run stopped first. An answer
-    /// that leaves a text blank is asked again once, as a sentence split over
-    /// balloons ends sooner in the target; a local model, which decodes
-    /// greedily, is asked twice at 0.4 and 0.8, as Whisper falls back.
+    /// The most tokens an answer may take of `model`'s window when the model
+    /// runs here: a quarter, or half of a small window so a page's JSON still
+    /// fits when memory is short and the load shrinks the context. A hosted
+    /// provider keeps its own limit.
+    fn answer_tokens(model: &DynModel<Completion>) -> Option<u64> {
+        let spec = model.spec()?;
+        if spec.provider.vendor() != KOHARU {
+            return None;
+        }
+        let limit = u64::from(spec.input_limit()?);
+        Some((limit / 4).max((limit / 2).min(2_048)))
+    }
+
+    /// The page asked after `history`, and again with each remedy for a
+    /// refusal that's the page's own: its translations, the turn's messages,
+    /// and their usage; `None` when the run stopped first.
     async fn ask(
         &self,
         model: &DynModel<Completion>,
+        message: &Message,
         history: Vec<Message>,
     ) -> Result<Option<(Vec<String>, Vec<Message>, Usage)>> {
-        let message = self.message(model)?;
         let schema = schema(&self.keys)?;
         let local = model
             .spec()
-            .is_some_and(|spec| spec.provider.vendor() == koharu_llm::KOHARU);
-        let retries: Vec<Option<f64>> = if local {
-            vec![Some(0.4), Some(0.8)]
-        } else {
-            vec![self.temperature]
-        };
-        let mut retries = retries.into_iter();
+            .is_some_and(|spec| spec.provider.vendor() == KOHARU);
+        let max_tokens = Self::answer_tokens(model);
+        let mut sent = history;
         let mut temperature = self.temperature;
+        let mut fallback = 0usize;
+        let mut reductions = 0usize;
+        let mut blank_retried = false;
         loop {
             let Some(asked) = self
-                .attempt(model, &schema, &message, &history, temperature)
+                .attempt(model, &schema, message, &sent, temperature, max_tokens)
                 .await?
             else {
                 return Ok(None);
@@ -119,16 +149,78 @@ impl<'a> Turn<'a> {
                 Asked::Done(translations, messages, usage) => {
                     return Ok(Some((translations, messages, *usage)));
                 }
-                Asked::Blank(error) => match retries.next() {
-                    Some(next) => {
-                        tracing::info!(
-                            temperature = ?next,
-                            "the answer left a text blank; asking the page again"
-                        );
-                        temperature = next;
+                Asked::Refused(why, error) => {
+                    let retry = match why {
+                        Refusal::Blank if local => match FALLBACK.get(fallback) {
+                            Some(&next) => {
+                                fallback += 1;
+                                temperature = Some(next);
+                                tracing::info!(
+                                    temperature = ?temperature,
+                                    "the answer left a text blank; asking the page again"
+                                );
+                                true
+                            }
+                            None => false,
+                        },
+                        Refusal::Blank if !blank_retried => {
+                            blank_retried = true;
+                            tracing::info!("the answer left a text blank; asking the page again");
+                            true
+                        }
+                        Refusal::CutOff if local => match FALLBACK.get(fallback) {
+                            Some(&next) => {
+                                fallback += 1;
+                                temperature = Some(next);
+                                if reductions == 0 {
+                                    sent = halve(&sent);
+                                    reductions = 1;
+                                } else {
+                                    sent.clear();
+                                    reductions = 2;
+                                }
+                                tracing::info!(
+                                    temperature = ?temperature,
+                                    history = sent.len(),
+                                    "the answer was cut off; asking the page again"
+                                );
+                                true
+                            }
+                            None => false,
+                        },
+                        Refusal::CutOff | Refusal::TooLong if !sent.is_empty() => {
+                            let before = sent.len();
+                            if reductions == 0 {
+                                sent = halve(&sent);
+                            } else {
+                                sent.clear();
+                            }
+                            reductions = (reductions + 1).min(2);
+                            if sent.len() == before {
+                                sent.clear();
+                            }
+                            temperature = self.temperature;
+                            tracing::info!(
+                                history = sent.len(),
+                                "the page didn't fit; asking it again with less history"
+                            );
+                            sent.len() < before
+                        }
+                        Refusal::Blocked if !sent.is_empty() => {
+                            sent.clear();
+                            reductions = 2;
+                            temperature = self.temperature;
+                            tracing::info!(
+                                "the page was blocked; asking again without the history"
+                            );
+                            true
+                        }
+                        _ => false,
+                    };
+                    if !retry {
+                        return Err(Failed(error).into());
                     }
-                    None => return Err(error),
-                },
+                }
             }
         }
     }
@@ -154,8 +246,8 @@ impl<'a> Turn<'a> {
     }
 
     /// `message` asked after `history` at `temperature`; `None` when the run
-    /// stopped first. What's left to refuse once rig holds the answer to the
-    /// schema is a blank text.
+    /// stopped first. A request that failed for the page's own reason is
+    /// refused, with what the model answered or why it stopped.
     async fn attempt(
         &self,
         model: &DynModel<Completion>,
@@ -163,6 +255,7 @@ impl<'a> Turn<'a> {
         message: &Message,
         history: &[Message],
         temperature: Option<f64>,
+        max_tokens: Option<u64>,
     ) -> Result<Option<Asked>> {
         let mut options = GenerationOptions::default();
         if let Some(reasoning) = self.reasoning {
@@ -176,21 +269,38 @@ impl<'a> Turn<'a> {
         if let Some(temperature) = temperature {
             request = request.temperature(temperature);
         }
+        if let Some(max_tokens) = max_tokens {
+            request = request.max_tokens(max_tokens);
+        }
         let request = request.history(history.to_vec());
         let response = tokio::select! {
-            response = request.into_future() => response.map_err(|error| match error {
-                // The answer was cut off, which rig words as a cancelled run.
-                PromptError::Cancelled { reason, .. } => anyhow!(reason),
-                error => error.into(),
-            })?,
+            response = request.into_future() => match response {
+                Ok(response) => response,
+                Err(error) => {
+                    let why = Refusal::of(&error);
+                    let error = match error {
+                        // The answer was cut off, which rig words as a cancelled run.
+                        PromptError::Cancelled { reason, .. } => anyhow!(reason),
+                        error => error.into(),
+                    };
+                    return match why {
+                        Some(why) => Ok(Some(Asked::Refused(why, error))),
+                        None => Err(error),
+                    };
+                }
+            },
             () = self.cancel.cancelled() => return Ok(None),
         };
         let translations = match answers(&response.output(), &self.keys) {
             Ok(translations) => translations,
-            Err(error) if error.downcast_ref::<Blank>().is_some() => {
-                return Ok(Some(Asked::Blank(error)));
+            Err(error) => {
+                let why = if error.downcast_ref::<Blank>().is_some() {
+                    Refusal::Blank
+                } else {
+                    Refusal::Misfit
+                };
+                return Ok(Some(Asked::Refused(why, error)));
             }
-            Err(error) => return Err(error),
         };
         // The first call's covers the history, the page, and an answer, as the
         // conversation keeps them; one asked again also read the first answer.
@@ -220,6 +330,32 @@ impl<'a> Turn<'a> {
     }
 }
 
+/// The newer half of `history`'s turns, each a page's texts and its answer;
+/// none when one turn or fewer is left.
+fn halve(history: &[Message]) -> Vec<Message> {
+    let turns = history
+        .iter()
+        .filter(|message| matches!(message, Message::User { .. }))
+        .count();
+    if turns <= 1 {
+        return Vec::new();
+    }
+    let keep = turns.div_ceil(2);
+    let skip = turns - keep;
+    let mut seen = 0;
+    let mut start = 0;
+    for (index, message) in history.iter().enumerate() {
+        if matches!(message, Message::User { .. }) {
+            if seen == skip {
+                start = index;
+                break;
+            }
+            seen += 1;
+        }
+    }
+    history[start..].to_vec()
+}
+
 /// A turn's messages as the conversation keeps them: the page's texts and
 /// the answer. The image, the reasoning, and an answer that had to be asked for
 /// again served this turn alone; kept, every later turn would send them again,
@@ -245,11 +381,37 @@ fn remembered(mut messages: Vec<Message>) -> Vec<Message> {
         .collect()
 }
 
-/// A page's answer, or the one thing left to refuse once rig held it to the
-/// schema: a text left blank.
+/// Why a page got no answer it can take; a refusal is the page's alone.
+#[derive(Clone, Copy, Debug)]
+enum Refusal {
+    /// The provider blocked the page, or its answer, for its content.
+    Blocked,
+    /// The page doesn't fit the model's window.
+    TooLong,
+    /// The answer was cut off.
+    CutOff,
+    /// The answer doesn't fit its schema.
+    Misfit,
+    /// The answer leaves a text blank, which the schema allows.
+    Blank,
+}
+
+impl Refusal {
+    fn of(error: &PromptError) -> Option<Self> {
+        match error {
+            PromptError::Report(report) if report.refusal => Some(Self::Blocked),
+            PromptError::Report(report) if report.is_context_overflow() => Some(Self::TooLong),
+            // rig words an answer that was cut off as a cancelled run.
+            PromptError::Cancelled { .. } => Some(Self::CutOff),
+            _ => None,
+        }
+    }
+}
+
+/// A page's answer, or why the page was refused.
 enum Asked {
     Done(Vec<String>, Vec<Message>, Box<Usage>),
-    Blank(anyhow::Error),
+    Refused(Refusal, anyhow::Error),
 }
 
 /// An answer that leaves a text blank, which may fill on the next ask.
@@ -327,9 +489,124 @@ fn answers(answer: &str, keys: &[String]) -> Result<Vec<String>> {
 #[cfg(test)]
 mod tests {
     use indoc::indoc;
-    use koharu_llm::rig::completion::AssistantMessage;
+    use koharu_llm::rig::completion::{AssistantMessage, FinishReason};
+    use rig_core::{
+        catalog::ModelSpec,
+        providers::registry::ProviderId,
+        test_utils::{MockCompletionModel, MockTurn},
+    };
 
     use super::*;
+
+    fn local(window: u32) -> ModelSpec {
+        ModelSpec::new(ProviderId::declare(KOHARU).expect("a vendor"), "mock")
+            .with_context_window(window)
+    }
+
+    async fn answer(mock: &MockCompletionModel) -> Result<Option<Vec<String>>> {
+        let cancel = CancellationToken::new();
+        let texts = ["ぎゃああ".to_owned()];
+        let turn = Turn::new("Translate.".to_owned(), &texts, None, None, None, &cancel);
+        turn.take(&mut Conversation::new(), &mock.clone().erase())
+            .await
+    }
+
+    #[tokio::test]
+    async fn a_local_answer_cut_off_is_asked_for_again_sampled() -> Result<()> {
+        let mock = MockCompletionModel::from_turns([
+            MockTurn::text(r#"{"01": "Aaaaaa"#).with_finish_reason(FinishReason::Length),
+            MockTurn::text(r#"{"01": "Argh!"}"#),
+        ])
+        .priced_as(local(4096));
+        assert_eq!(answer(&mock).await?.expect("an answer"), ["Argh!"]);
+        let requests = mock.requests();
+        let temperatures: Vec<_> = requests.iter().map(|asked| asked.temperature).collect();
+        assert_eq!(temperatures, [None, Some(FALLBACK[0])]);
+        assert!(requests.iter().all(|asked| asked.max_tokens == Some(2_048)));
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn a_local_answer_cut_off_twice_fails_its_page_alone() -> Result<()> {
+        let cut = || MockTurn::text(r#"{"01": "Aaaaaa"#).with_finish_reason(FinishReason::Length);
+        let mock = MockCompletionModel::from_turns([cut(), cut(), cut()]).priced_as(local(4096));
+        let error = answer(&mock).await.expect_err("a refused page");
+        assert!(error.is::<Failed>(), "{error:#}");
+        let temperatures: Vec<_> = mock
+            .requests()
+            .iter()
+            .map(|asked| asked.temperature)
+            .collect();
+        assert_eq!(temperatures, [None, Some(FALLBACK[0]), Some(FALLBACK[1])]);
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn a_failed_hosted_page_leaves_the_next_page_to_be_translated() -> Result<()> {
+        let mock = MockCompletionModel::from_turns([
+            MockTurn::text(r#"{"01": " "}"#),
+            MockTurn::text(r#"{"01": " "}"#),
+            MockTurn::text(r#"{"01": "Hello"}"#),
+        ])
+        .priced_as(ModelSpec::new(
+            ProviderId::declare("lmstudio").expect("a vendor"),
+            "mock",
+        ));
+        let model = mock.clone().erase();
+        let cancel = CancellationToken::new();
+        let mut conversation = Conversation::new();
+        let first = ["ぎゃああ".to_owned()];
+        let first = Turn::new("Translate.".to_owned(), &first, None, None, None, &cancel);
+        let error = first
+            .take(&mut conversation, &model)
+            .await
+            .expect_err("a blank page fails alone");
+        assert!(error.is::<Failed>(), "{error:#}");
+        let next_texts = ["やあ".to_owned()];
+        let next = Turn::new(
+            "Translate.".to_owned(),
+            &next_texts,
+            None,
+            None,
+            None,
+            &cancel,
+        );
+        assert_eq!(
+            next.take(&mut conversation, &model)
+                .await?
+                .expect("the next page's answer"),
+            ["Hello"]
+        );
+        assert_eq!(mock.requests().len(), 3, "one retry, then the next page");
+        assert_eq!(
+            conversation.last,
+            Some((next_texts.to_vec(), vec!["Hello".to_owned()]))
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn a_full_window_keeps_a_quarter_for_the_answer() -> Result<()> {
+        let mock = MockCompletionModel::from_turns([MockTurn::text(r#"{"01": "Argh!"}"#)])
+            .priced_as(local(32_768));
+        assert_eq!(answer(&mock).await?.expect("an answer"), ["Argh!"]);
+        assert_eq!(mock.requests()[0].max_tokens, Some(8_192));
+        Ok(())
+    }
+
+    #[test]
+    fn a_halved_history_keeps_the_newer_turns_whole() {
+        let turn = |n: usize| {
+            vec![
+                Message::user(format!("page {n}")),
+                Message::assistant(format!("answer {n}")),
+            ]
+        };
+        let history: Vec<Message> = (1..=4).flat_map(turn).collect();
+        assert_eq!(halve(&history), [turn(3), turn(4)].concat());
+        assert!(halve(&history[..2]).is_empty());
+        assert!(halve(&[]).is_empty());
+    }
 
     #[test]
     fn the_conversation_keeps_no_image_reasoning_or_refused_answer() {

@@ -3,7 +3,8 @@
 //! source's names.
 
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeSet, HashMap},
+    fmt::{self, Display},
     path::{Path, PathBuf},
     sync::Arc,
     time::{Duration, Instant},
@@ -26,6 +27,54 @@ use crate::{
 
 // The working project file name inside the temporary work folder.
 const PROJECT_FILE: &str = "project.khr";
+
+/// A page stage that failed for the page's own reason, numbered from 1 in
+/// reading order.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct PageFailure {
+    pub(crate) page: usize,
+    pub(crate) stage: Stage,
+    pub(crate) reason: String,
+}
+
+impl PageFailure {
+    /// One progress line, naming the stage once.
+    fn line(&self) -> String {
+        format!(
+            "{} failed on page {}: {}",
+            self.stage, self.page, self.reason
+        )
+    }
+}
+
+/// A chapter that finished with pages failed, with how many and which.
+#[derive(Debug)]
+pub(crate) struct PageFailures(pub(crate) Vec<PageFailure>);
+
+impl Display for PageFailures {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&summary(&self.0))
+    }
+}
+
+impl std::error::Error for PageFailures {}
+
+/// One final line naming the number of failed pages, each page, and its unique
+/// reason.
+fn summary(failures: &[PageFailure]) -> String {
+    let pages = if failures.len() == 1 { "page" } else { "pages" };
+    let details = failures
+        .iter()
+        .map(|failure| {
+            format!(
+                "page {} ({} failed: {})",
+                failure.page, failure.stage, failure.reason
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("; ");
+    format!("{} {pages} failed: {details}", failures.len())
+}
 
 pub async fn run(arguments: &Run) -> Result<()> {
     let started = Instant::now();
@@ -78,6 +127,14 @@ pub async fn run(arguments: &Run) -> Result<()> {
     // The app's dialog counts this line with the per-stage ones below, so it
     // stays one line before them.
     println!("{} page stages to run", selected * stages.len());
+    let page_numbers: Arc<HashMap<PageId, usize>> = Arc::new(
+        page_ids
+            .iter()
+            .copied()
+            .enumerate()
+            .map(|(index, page)| (page, index + 1))
+            .collect(),
+    );
     let pipeline = Pipeline::new(config);
     // A chapter's image stages and its translation run one after the other:
     // both use the same card, and a 7B translator decoding beside detection
@@ -88,11 +145,30 @@ pub async fn run(arguments: &Run) -> Result<()> {
         .iter()
         .copied()
         .partition(|stage| *stage != Stage::Translate);
+    let mut failures = Vec::new();
     if !imaging.is_empty() {
-        execute(&pipeline, &session, &target, imaging, arguments.wait).await?;
+        let history = execute(
+            &pipeline,
+            &session,
+            &target,
+            imaging,
+            arguments.wait,
+            Arc::clone(&page_numbers),
+        )
+        .await?;
+        merge_failures(&mut failures, &history, &page_numbers);
     }
     if !translating.is_empty() {
-        execute(&pipeline, &session, &target, translating, arguments.wait).await?;
+        let history = execute(
+            &pipeline,
+            &session,
+            &target,
+            translating,
+            arguments.wait,
+            Arc::clone(&page_numbers),
+        )
+        .await?;
+        merge_failures(&mut failures, &history, &page_numbers);
     }
     {
         let session = session.lock();
@@ -112,7 +188,11 @@ pub async fn run(arguments: &Run) -> Result<()> {
         started.elapsed().as_secs_f64(),
         output.display()
     );
-    Ok(())
+    if failures.is_empty() {
+        return Ok(());
+    }
+    failures.sort_by_key(|failure| failure.page);
+    Err(PageFailures(failures).into())
 }
 
 /// Runs `stages` on `target` and waits for the run to end, or `wait` seconds.
@@ -122,13 +202,14 @@ async fn execute(
     target: &Target,
     stages: BTreeSet<Stage>,
     wait: u64,
-) -> Result<()> {
+    pages: Arc<HashMap<PageId, usize>>,
+) -> Result<Vec<Event>> {
     let request = Request {
         target: target.clone(),
         stages,
         config: None,
     };
-    let progress = tokio::spawn(progress(pipeline.events()));
+    let progress = tokio::spawn(progress(pipeline.events(), pages));
     let run = pipeline
         .run(Arc::clone(session), request)
         .context("the run wasn't queued")?;
@@ -140,7 +221,8 @@ async fn execute(
     } else {
         progress.abort();
     }
-    outcome(&history, wait)
+    outcome(&history, wait)?;
+    Ok(history)
 }
 
 /// The project to work on: a new one imported from the chapter's pages in the
@@ -199,14 +281,58 @@ fn outcome(history: &[Event], wait: u64) -> Result<()> {
     }
 }
 
-/// One line per page stage the run finishes, so a chapter of thirty pages says
-/// where it is.
-async fn progress(mut events: tokio::sync::broadcast::Receiver<Event>) {
+/// One line per page stage the run finishes or fails on, so a chapter of
+/// thirty pages says where it is.
+async fn progress(
+    mut events: tokio::sync::broadcast::Receiver<Event>,
+    pages: Arc<HashMap<PageId, usize>>,
+) {
     while let Ok(event) = events.recv().await {
         match event {
             Event::Finished { page, stage, .. } => println!("{stage} done on {page}"),
+            Event::Failed {
+                page,
+                stage,
+                reason,
+                ..
+            } => {
+                let failure = PageFailure {
+                    page: pages[&page],
+                    stage,
+                    reason,
+                };
+                println!("{}", failure.line());
+            }
             Event::Ended { .. } => break,
             _ => {}
+        }
+    }
+}
+
+/// Adds the unique failed pages in `history` to `failures`, numbered in the
+/// chapter's reading order.
+fn merge_failures(
+    failures: &mut Vec<PageFailure>,
+    history: &[Event],
+    pages: &HashMap<PageId, usize>,
+) {
+    for event in history {
+        let Event::Failed {
+            page,
+            stage,
+            reason,
+            ..
+        } = event
+        else {
+            continue;
+        };
+        let page = pages[page];
+        if !failures.iter().any(|seen| seen.page == page) {
+            failures.push(PageFailure {
+                page,
+                stage: *stage,
+                reason: reason.clone(),
+            });
         }
     }
 }
@@ -356,6 +482,7 @@ fn page(pages: &[PageId], index: usize) -> Result<PageId> {
 #[cfg(test)]
 mod tests {
     use clap::Parser as _;
+    use koharu_pipeline::RunId;
 
     use super::*;
     use crate::cli::{Arguments, Command};
@@ -397,6 +524,91 @@ mod tests {
             "xx",
         ]);
         assert!(config(&arguments, "koharu/hy-mt2-7b:Q4_K_M".to_owned()).is_err());
+    }
+
+    #[test]
+    fn failed_pages_are_counted_and_reported_with_one_reason_each() {
+        let pages = [
+            PageId(koharu_scene::Uuid::now_v7()),
+            PageId(koharu_scene::Uuid::now_v7()),
+            PageId(koharu_scene::Uuid::now_v7()),
+        ];
+        let numbers = HashMap::from([(pages[0], 1), (pages[1], 2), (pages[2], 3)]);
+        let cut_off = "the model's answer ran on too long and was cut off";
+        let blank = "the answer leaves text 01 blank";
+        let history = [
+            Event::Queued {
+                run: RunId(0),
+                steps: 6,
+            },
+            Event::Failed {
+                run: RunId(0),
+                page: pages[2],
+                stage: Stage::Translate,
+                reason: blank.to_owned(),
+            },
+            Event::Failed {
+                run: RunId(0),
+                page: pages[1],
+                stage: Stage::Translate,
+                reason: cut_off.to_owned(),
+            },
+            Event::Failed {
+                run: RunId(0),
+                page: pages[1],
+                stage: Stage::Translate,
+                reason: "a repeated failure on the same page".to_owned(),
+            },
+            Event::Finished {
+                run: RunId(0),
+                page: pages[0],
+                stage: Stage::Translate,
+            },
+            Event::Ended {
+                run: RunId(0),
+                outcome: Outcome::Done,
+            },
+        ];
+        assert!(outcome(&history, 30).is_ok(), "the run itself completed");
+
+        let mut failures = Vec::new();
+        merge_failures(&mut failures, &history[..history.len() - 1], &numbers);
+        failures.sort_by_key(|failure| failure.page);
+        assert_eq!(failures.len(), 2);
+        assert_eq!(failures[0].page, 2);
+        assert_eq!(failures[0].reason, cut_off);
+        assert_eq!(failures[1].page, 3);
+        assert_eq!(failures[1].reason, blank);
+
+        let line = failures[0].line();
+        assert_eq!(line, format!("translate failed on page 2: {cut_off}"));
+        assert_eq!(line.matches("translate failed").count(), 1);
+
+        let error = PageFailures(failures).to_string();
+        assert!(error.starts_with("2 pages failed: page 2 "), "{error}");
+        assert!(
+            !error.contains("translate failed: translate failed"),
+            "{error}"
+        );
+        assert_eq!(error.matches("translate failed").count(), 2, "{error}");
+        assert!(error.contains(cut_off) && error.contains(blank), "{error}");
+        assert!(!error.contains("a repeated failure"), "{error}");
+    }
+
+    #[test]
+    fn a_run_level_failure_keeps_one_stage_prefix() {
+        let page = PageId(koharu_scene::Uuid::now_v7());
+        let history = [Event::Ended {
+            run: RunId(0),
+            outcome: Outcome::Failed {
+                page,
+                stage: Stage::Translate,
+                reason: "the provider was unreachable".to_owned(),
+            },
+        }];
+        let error = outcome(&history, 30).expect_err("a failed run").to_string();
+        assert_eq!(error, "translate failed: the provider was unreachable");
+        assert_eq!(error.matches("translate failed").count(), 1);
     }
 
     #[test]

@@ -25,9 +25,16 @@ import { Input } from '@koharu/ui/components/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@koharu/ui/components/popover'
 import { toast } from '@koharu/ui/components/toast'
 
-/** A page stage's line, and the run's total, as `koharu-batch` prints them. */
+/** A page stage's finished or failed line, and the run's total, as `koharu-batch` prints them. */
 const STAGE = /^\w+ done on \S+$/
+const FAILED = /^(\w+) failed on page (\d+): (.+)$/
 const QUEUED = /^(\d+) page stages to run$/
+
+interface FailedStage {
+  stage: string
+  page: string
+  reason: string
+}
 
 /** Lets the user pick a source folder, an output folder, and options, then
  * runs `koharu-batch` over the folder. The output may be the source folder:
@@ -47,7 +54,11 @@ export function BatchDialog({
   const [language, setLanguage] = useState<string | null>(null)
   const [translator, setTranslator] = useState('')
   const [modelOpen, setModelOpen] = useState(false)
-  const [steps, setSteps] = useState<{ done: number; total: number } | null>(null)
+  const [steps, setSteps] = useState<{
+    done: number
+    total: number
+    failed: FailedStage[]
+  } | null>(null)
 
   // The saved target, so the dialog and the editor translate into the same
   // language; a fresh install starts on the CLI's own French default.
@@ -74,21 +85,55 @@ export function BatchDialog({
   // A failed start shows its reason through the mutation cache's toast; a run
   // that ends fires the done toast with the folder that now holds the images.
   const start = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       setSteps(null)
       let done = 0
       let total = 0
+      const failed: FailedStage[] = []
       const channel = new Channel<string>((line) => {
         const queued = QUEUED.exec(line)
-        if (queued) total = Number(queued[1])
-        else if (STAGE.test(line)) done += 1
-        else return
-        setSteps({ done, total })
+        if (queued) {
+          total = Number(queued[1])
+        } else {
+          const finished = STAGE.test(line)
+          const failure = FAILED.exec(line)
+          if (finished) done += 1
+          else if (failure) {
+            done += 1
+            if (!failed.some((seen) => seen.page === failure[2])) {
+              failed.push({ stage: failure[1], page: failure[2], reason: failure[3] })
+            }
+          } else return
+        }
+        setSteps({ done, total, failed: [...failed] })
       })
-      return commands.startBatch(source ?? '', output ?? '', target, translator || null, channel)
+      const result = await commands.startBatch(
+        source ?? '',
+        output ?? '',
+        target,
+        translator || null,
+        channel,
+      )
+      return { result, failed }
     },
-    onSuccess: () => {
-      toast.add({ type: 'success', title: t('batch.done'), description: output ?? undefined })
+    onSuccess: ({ result, failed }) => {
+      if (failed.length > 0) {
+        toast.add({
+          type: 'error',
+          title: t('errors.actionFailed'),
+          description: failed
+            .map((failure) =>
+              t('batch.pageFailed', {
+                page: failure.page,
+                stage: t(`phase.${failure.stage}`, { defaultValue: failure.stage }),
+                reason: failure.reason,
+              }),
+            )
+            .join('; '),
+        })
+        return
+      }
+      toast.add({ type: 'success', title: t('batch.done'), description: result })
       onOpenChange(false)
     },
   })
@@ -205,10 +250,29 @@ export function BatchDialog({
             </Popover>
           </div>
 
-          {start.isPending && steps ? (
-            <p className='text-[11px] text-muted-foreground'>
-              {t('batch.progress', { done: steps.done, total: steps.total })}
-            </p>
+          {steps ? (
+            <div className='grid gap-1'>
+              <p className='text-[11px] text-muted-foreground'>
+                {`${t('batch.progress', { done: steps.done, total: steps.total })}${
+                  steps.failed.length > 0
+                    ? ` · ${t('batch.failed', { count: steps.failed.length })}`
+                    : ''
+                }`}
+              </p>
+              {steps.failed.length > 0 ? (
+                <ul className='grid gap-1 text-[11px] text-destructive'>
+                  {steps.failed.map((failure, index) => (
+                    <li key={`${failure.page}-${failure.stage}-${index}`}>
+                      {t('batch.pageFailed', {
+                        page: failure.page,
+                        stage: t(`phase.${failure.stage}`, { defaultValue: failure.stage }),
+                        reason: failure.reason,
+                      })}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
           ) : null}
         </div>
 

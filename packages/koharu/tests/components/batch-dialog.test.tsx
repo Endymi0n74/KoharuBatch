@@ -75,6 +75,7 @@ describe('BatchDialog', () => {
     vi.spyOn(commands, 'pickBatchFolder').mockResolvedValue('C:/pages')
     vi.spyOn(commands, 'pickBatchOutput').mockResolvedValue('C:/pages')
     const start = vi.spyOn(commands, 'startBatch').mockResolvedValue('C:/pages')
+    const add = vi.spyOn(toast, 'add').mockImplementation(() => 'toast')
 
     renderDialog()
     const [source, output] = screen.getAllByRole('button', { name: 'Choose…' })
@@ -88,6 +89,15 @@ describe('BatchDialog', () => {
     fireEvent.click(startButton)
     await waitFor(() =>
       expect(start).toHaveBeenCalledWith('C:/pages', 'C:/pages', 'en', null, expect.anything()),
+    )
+    await waitFor(() =>
+      expect(add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'success',
+          title: 'Batch finished',
+          description: 'C:/pages',
+        }),
+      ),
     )
   })
 
@@ -120,5 +130,84 @@ describe('BatchDialog', () => {
       }
     })
     expect(screen.getByText('3/8 steps')).toBeInTheDocument()
+  })
+
+  it('counts failed pages and shows their reasons without announcing success', async () => {
+    vi.spyOn(commands, 'pickBatchFolder').mockResolvedValue('C:/pages')
+    vi.spyOn(commands, 'pickBatchOutput').mockResolvedValue('C:/output')
+    let emit: (line: string) => void = () => undefined
+    const pending = Promise.withResolvers<string>()
+    const start = vi
+      .spyOn(commands, 'startBatch')
+      .mockImplementation((_input, _output, _lang, _translator, channel) => {
+        emit = (line) => channel.onmessage?.(line)
+        return pending.promise
+      })
+    const add = vi.spyOn(toast, 'add').mockImplementation(() => 'toast')
+
+    renderDialog()
+    const [source, output] = screen.getAllByRole('button', { name: 'Choose…' })
+    fireEvent.click(source)
+    fireEvent.click(output)
+    const startButton = screen.getByRole('button', { name: 'Start' })
+    await waitFor(() => expect(startButton).toBeEnabled())
+    fireEvent.click(startButton)
+    await waitFor(() => expect(start).toHaveBeenCalled())
+
+    const reason = "the model's answer ran on too long and was cut off"
+    act(() => emit('2 page stages to run'))
+    act(() => emit(`translate failed on page 1: ${reason}`))
+    expect(screen.getByText('1/2 steps · 1 page failed')).toBeInTheDocument()
+    expect(screen.getByText(`Page 1 — Translation: ${reason}`)).toBeInTheDocument()
+    act(() => emit('translate done on 987e6543-e21b-7000-8000-000000000000'))
+    expect(screen.getByText('2/2 steps · 1 page failed')).toBeInTheDocument()
+
+    const summary = `1 page failed: page 1 (translate failed: ${reason})`
+    await act(async () => pending.reject(new Error(summary)))
+    await waitFor(() =>
+      expect(add).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'error', description: summary }),
+      ),
+    )
+    expect(add).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }))
+  })
+
+  it('does not announce success when a failed page line came from a resolved run', async () => {
+    vi.spyOn(commands, 'pickBatchFolder').mockResolvedValue('C:/pages')
+    vi.spyOn(commands, 'pickBatchOutput').mockResolvedValue('C:/output')
+    let emit: (line: string) => void = () => undefined
+    const pending = Promise.withResolvers<string>()
+    const start = vi
+      .spyOn(commands, 'startBatch')
+      .mockImplementation((_input, _output, _lang, _translator, channel) => {
+        emit = (line) => channel.onmessage?.(line)
+        return pending.promise
+      })
+    const add = vi.spyOn(toast, 'add').mockImplementation(() => 'toast')
+
+    renderDialog()
+    const [source, output] = screen.getAllByRole('button', { name: 'Choose…' })
+    fireEvent.click(source)
+    fireEvent.click(output)
+    const startButton = screen.getByRole('button', { name: 'Start' })
+    await waitFor(() => expect(startButton).toBeEnabled())
+    fireEvent.click(startButton)
+    await waitFor(() => expect(start).toHaveBeenCalled())
+
+    act(() => {
+      emit('2 page stages to run')
+      emit('translate failed on page 1: blank')
+    })
+    await act(async () => pending.resolve('C:/output'))
+    await waitFor(() =>
+      expect(add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'error',
+          title: 'Could not complete that action',
+          description: 'Page 1 — Translation: blank',
+        }),
+      ),
+    )
+    expect(add).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }))
   })
 })

@@ -22,12 +22,13 @@ use tokio::{
     time::{self, Instant},
 };
 
+use self::run::Job;
 pub(crate) use self::run::{Plan, Run};
 use crate::{
     Event, Outcome, PipelineConfig, RunId, Stage,
     event::Events,
     gpu::{Gpu, Key, Turn},
-    stages::{self, Inputs, Member, Task, translate::Conversations},
+    stages::{self, Failed, Inputs, Member, Task, translate::Conversations},
 };
 
 /// Pages admitted and not yet written: one reading its input, one on the
@@ -92,7 +93,7 @@ pub(crate) struct Scheduler {
     runs: Vec<Run>,
     /// A permit for each page in flight, which its task holds.
     ahead: Arc<Semaphore>,
-    tasks: JoinSet<Result<(), String>>,
+    tasks: JoinSet<anyhow::Result<()>>,
     running: HashMap<task::Id, Running>,
     conversations: Conversations,
     /// When the models no setting uses leave: `KEEP` after a run last ended.
@@ -177,67 +178,75 @@ impl Scheduler {
         }
     }
 
-    fn done(&mut self, joined: Result<(task::Id, Result<(), String>), JoinError>) {
-        let id = match &joined {
-            Ok((id, _)) => *id,
-            Err(error) => error.id(),
-        };
-        let Running { stage, jobs, page } = self
+    fn done(&mut self, joined: Result<(task::Id, anyhow::Result<()>), JoinError>) {
+        let (id, result) = joined.unwrap_or_else(|error| (error.id(), Err(error.into())));
+        let task = self
             .running
             .remove(&id)
             .expect("every task is recorded when it starts");
-        let result = match joined {
-            Ok((_, result)) => result,
-            Err(error) => Err(format!("{stage} failed: {error}")),
-        };
-        let runs = std::mem::take(&mut self.runs);
-        let mut ended = false;
+        let runs = self.runs.len();
         match result {
-            Ok(()) => {
-                for mut run in runs {
-                    for &(id, job) in &jobs {
-                        if id == run.id
-                            && let Some(job) = run.graph.remove_node(job)
-                        {
-                            self.emit(Event::Finished {
-                                run: id,
-                                page: job.page,
-                                stage: job.stage,
-                            });
-                        }
-                    }
-                    if run.graph.node_count() == 0 {
-                        ended = true;
-                        self.emit(Event::Ended {
-                            run: run.id,
-                            outcome: Outcome::Done,
-                        });
-                    } else {
-                        self.runs.push(run);
-                    }
-                }
-            }
-            Err(reason) => {
-                for run in runs {
-                    if jobs.iter().any(|&(id, _)| id == run.id) {
-                        ended = true;
-                        run.cancel.cancel();
-                        self.emit(Event::Ended {
-                            run: run.id,
-                            outcome: Outcome::Failed {
-                                page,
-                                stage,
-                                reason: reason.clone(),
-                            },
-                        });
-                    } else {
-                        self.runs.push(run);
-                    }
+            Ok(()) => self.leave(&task, None),
+            Err(error) => {
+                let reason = format!("{error:#}");
+                match error.is::<Failed>() {
+                    true => self.leave(&task, Some(&reason)),
+                    false => self.fail(&task, &reason),
                 }
             }
         }
-        if ended {
+        if self.runs.len() < runs {
             self.rest();
+        }
+    }
+
+    /// `task`'s jobs leave their runs, finished or failed for `reason`, and a
+    /// run ends with its last.
+    fn leave(&mut self, task: &Running, reason: Option<&str>) {
+        for mut run in std::mem::take(&mut self.runs) {
+            for &(id, job) in &task.jobs {
+                if id == run.id
+                    && let Some(Job { page, stage, .. }) = run.graph.remove_node(job)
+                {
+                    let run = id;
+                    self.emit(match reason {
+                        None => Event::Finished { run, page, stage },
+                        Some(reason) => Event::Failed {
+                            run,
+                            page,
+                            stage,
+                            reason: reason.to_owned(),
+                        },
+                    });
+                }
+            }
+            if run.graph.node_count() == 0 {
+                self.emit(Event::Ended {
+                    run: run.id,
+                    outcome: Outcome::Done,
+                });
+            } else {
+                self.runs.push(run);
+            }
+        }
+    }
+
+    /// The runs `task` worked for end, failed for `reason`.
+    fn fail(&mut self, task: &Running, reason: &str) {
+        for run in std::mem::take(&mut self.runs) {
+            if task.jobs.iter().any(|&(id, _)| id == run.id) {
+                run.cancel.cancel();
+                self.emit(Event::Ended {
+                    run: run.id,
+                    outcome: Outcome::Failed {
+                        page: task.page,
+                        stage: task.stage,
+                        reason: reason.to_owned(),
+                    },
+                });
+            } else {
+                self.runs.push(run);
+            }
         }
     }
 
@@ -384,7 +393,16 @@ impl Scheduler {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
+
+    use anyhow::anyhow;
+    use koharu_scene::{Created, Edit, Session};
+    use parking_lot::Mutex;
+    use serde_json::json;
+    use tokio::sync::broadcast;
+
     use super::*;
+    use crate::Target;
 
     #[test]
     fn interactive_runs_go_first_then_the_oldest_page_in_stage_order() {
@@ -406,5 +424,150 @@ mod tests {
             ..pages
         };
         assert!(interactive < pages && pages < next_stage && next_stage < later);
+    }
+
+    /// A project of two pages, each with one block of source text.
+    fn project() -> anyhow::Result<(tempfile::TempDir, Session, Vec<PageId>, ProjectId)> {
+        let dir = tempfile::tempdir()?;
+        let mut session = Session::create(dir.path().join("test.khr"))?;
+        let ops = [
+            json!({"op": "add_page", "id": "$first", "index": 0, "size": {"width": 100, "height": 100}}),
+            json!({"op": "add_page", "id": "$second", "index": 1, "size": {"width": 100, "height": 100}}),
+            json!({"op": "add_layer", "page": "$first", "index": 0, "layer": {"kind": "block", "source": {"language": "ja", "content": "一"}}}),
+            json!({"op": "add_layer", "page": "$second", "index": 0, "layer": {"kind": "block", "source": {"language": "ja", "content": "二"}}}),
+        ];
+        let change = session.apply(Edit {
+            label: "test".to_owned(),
+            ops: ops
+                .into_iter()
+                .map(serde_json::from_value)
+                .collect::<Result<_, _>>()?,
+        })?;
+        assert!(matches!(change.created.first(), Some(Created::Page { .. })));
+        let pages: Vec<PageId> = session.project().pages().map(|page| page.id).collect();
+        let project = session.project().id();
+        Ok((dir, session, pages, project))
+    }
+
+    /// A scheduler with `run` admitted, and its event stream.
+    fn scheduler(
+        run: Run,
+    ) -> (
+        Scheduler,
+        mpsc::UnboundedSender<Command>,
+        broadcast::Receiver<Event>,
+    ) {
+        let events = Events::new();
+        let stream = events.subscribe();
+        let (commands, receiver) = mpsc::unbounded_channel();
+        let scheduler = Scheduler {
+            commands: receiver,
+            events,
+            gpu: Gpu::spawn(Handle::current()),
+            config: Arc::new(RwLock::new(PipelineConfig::default())),
+            runs: vec![run],
+            ahead: Arc::new(Semaphore::new(AHEAD)),
+            tasks: JoinSet::new(),
+            running: HashMap::new(),
+            conversations: Conversations::default(),
+            idle: None,
+        };
+        (scheduler, commands, stream)
+    }
+
+    #[tokio::test]
+    async fn a_failed_translation_leaves_the_next_page_to_finish_the_run() -> anyhow::Result<()> {
+        let (_dir, session, pages, project) = project()?;
+        let stages = BTreeSet::from([Stage::Translate]);
+        let plan = Plan::new(&session.project(), &Target::Project, &stages)?;
+        let session = Arc::new(Mutex::new(session));
+        let run = Run::new(
+            RunId(0),
+            Arc::clone(&session),
+            project,
+            PipelineConfig::default(),
+            plan,
+            &stages,
+        );
+        let job = |run: &Run, page: PageId| {
+            run.graph
+                .node_indices()
+                .find(|&node| {
+                    run.graph[node].page == page && run.graph[node].stage == Stage::Translate
+                })
+                .expect("a translation job")
+        };
+        let first = job(&run, pages[0]);
+        let second = job(&run, pages[1]);
+        let (mut scheduler, _commands, mut events) = scheduler(run);
+
+        // The first page's translation fails on its own.
+        scheduler.tasks.spawn(async {
+            Err::<(), anyhow::Error>(Failed(anyhow!("the answer left text 01 blank")).into())
+        });
+        let joined = scheduler.tasks.join_next_with_id().await.expect("the task");
+        let id = match &joined {
+            Ok((id, _)) => *id,
+            Err(error) => error.id(),
+        };
+        scheduler.running.insert(
+            id,
+            Running {
+                stage: Stage::Translate,
+                jobs: vec![(RunId(0), first)],
+                page: pages[0],
+            },
+        );
+        scheduler.done(joined);
+
+        assert_eq!(scheduler.runs.len(), 1, "the run goes on");
+        let ready: Vec<PageId> = scheduler.runs[0]
+            .graph
+            .externals(Incoming)
+            .map(|node| scheduler.runs[0].graph[node].page)
+            .collect();
+        assert_eq!(ready, [pages[1]], "the next page is ready");
+        match events.try_recv().expect("the failure event") {
+            Event::Failed {
+                page,
+                stage,
+                reason,
+                ..
+            } => {
+                assert_eq!((page, stage), (pages[0], Stage::Translate));
+                assert_eq!(reason, "the answer left text 01 blank");
+            }
+            other => panic!("unexpected event: {other:?}"),
+        }
+        assert!(events.try_recv().is_err(), "the run has not ended yet");
+
+        // The next page finishes and ends the run cleanly.
+        scheduler.leave(
+            &Running {
+                stage: Stage::Translate,
+                jobs: vec![(RunId(0), second)],
+                page: pages[1],
+            },
+            None,
+        );
+        let mut after = Vec::new();
+        while let Ok(event) = events.try_recv() {
+            after.push(event);
+        }
+        assert_eq!(
+            after,
+            [
+                Event::Finished {
+                    run: RunId(0),
+                    page: pages[1],
+                    stage: Stage::Translate,
+                },
+                Event::Ended {
+                    run: RunId(0),
+                    outcome: Outcome::Done,
+                },
+            ]
+        );
+        Ok(())
     }
 }
