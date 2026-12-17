@@ -1,3 +1,22 @@
+## [0.112.2](https://github.com/Endymi0n74/KoharuBatch/compare/v0.112.1..v0.112.2) - 2026-12-17
+
+### 🐛 Bug Fixes
+
+- *(pipeline)* Box the usage in Asked::Done and drop a needless return, as clippy requires - ([05ee822](https://github.com/Endymi0n74/KoharuBatch/commit/05ee8224ca9a2135f864e3aa5eeb9fa8a389bbdd))
+- *(translate)* Report failed pages and cut off overlong answers - ([709dfef](https://github.com/Endymi0n74/KoharuBatch/commit/709dfefe4b5c3cf2be2565937081624a3b55f150))
+
+### 📚 Documentation
+
+- Record the 0.112.1 minisign verification - ([fe88234](https://github.com/Endymi0n74/KoharuBatch/commit/fe8823492c16fb370693bf2e6e9d571b28909127))
+- Install 0.112.1 locally and record its UI verification captures - ([6e5f82c](https://github.com/Endymi0n74/KoharuBatch/commit/6e5f82c2aafd090b159f1531b02d65c96bfa756c))
+- Correct the release record's build time, commit count and limits - ([d38c7f4](https://github.com/Endymi0n74/KoharuBatch/commit/d38c7f498fa6684129e2f3a7c86b1d0310ec8515))
+- Keep the release record's main pointer timeless - ([7a53474](https://github.com/Endymi0n74/KoharuBatch/commit/7a534745b4651ac0866f6dad553e5a918277635b))
+- Record the 0.112.1 release, its CI assets and latest.json, and the clippy follow-up - ([2d37940](https://github.com/Endymi0n74/KoharuBatch/commit/2d37940b79a29b4365c9da3e2853410de5b12f00))
+
+### ⚙️ Miscellaneous Tasks
+
+- Require signed updater versions and remove dead code - ([053d001](https://github.com/Endymi0n74/KoharuBatch/commit/053d00191ddc2ce9b722e2874f347e4722ce2af8))
+
 ## [0.92.0](https://github.com/koharu-rs/koharu/compare/0.91.1..0.92.0) - 2026-11-22
 
 ### ⛰️  Features
