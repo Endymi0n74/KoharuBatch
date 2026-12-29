@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
 
 import { TitleBar } from '@/components/app/TitleBar'
 import { ActivityCenter } from '@/components/editor/ActivityCenter'
@@ -13,21 +12,19 @@ import { useKoharuStore } from '@/lib/store'
 import { cn } from '@koharu/ui/lib/utils'
 
 export function KoharuApp() {
-  const { t } = useTranslation()
   const project = useProject().data
   const selectedPages = useKoharuStore((state) => state.selectedPages)
   const selectPages = useKoharuStore((state) => state.selectPages)
   const selectLayers = useKoharuStore((state) => state.selectLayers)
-  const projectLoaded = project !== undefined
   const settingsOpen = useKoharuStore((state) => state.settingsOpen)
   const activePage = project?.page
   const editorOpen = project !== undefined && project !== null && !settingsOpen
 
   useEffect(() => {
-    if (!projectLoaded || selectedPages.length > 0) return
+    if (selectedPages.length > 0) return
     selectPages(activePage ? [activePage] : [])
     selectLayers([])
-  }, [activePage, projectLoaded, selectLayers, selectPages, selectedPages.length])
+  }, [activePage, selectLayers, selectPages, selectedPages.length])
 
   return (
     <div
@@ -39,20 +36,7 @@ export function KoharuApp() {
       <TitleBar />
       {/* Runs everywhere a job can run: on the start screen, in the editor, and in settings. */}
       <ActivityCenter />
-      {settingsOpen ? (
-        <SettingsPage />
-      ) : project === undefined ? (
-        <main className='grid min-h-0 flex-1 place-items-center bg-[var(--surface-canvas)]'>
-          <div className='flex items-center gap-3 text-[12px] text-muted-foreground'>
-            <span className='size-2 rounded-full bg-primary' />
-            {t('startup.opening')}
-          </div>
-        </main>
-      ) : project === null ? (
-        <StartView />
-      ) : (
-        <Editor />
-      )}
+      {settingsOpen ? <SettingsPage /> : project ? <Editor /> : <StartView />}
     </div>
   )
 }

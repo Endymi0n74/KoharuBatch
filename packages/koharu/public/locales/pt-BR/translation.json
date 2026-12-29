@@ -497,7 +497,6 @@
   },
   "startup": {
     "description": "Carregando os runtimes locais de IA e preparando o espaço de trabalho. A primeira inicialização pode levar alguns instantes.",
-    "opening": "Abrindo o KoharuBatch…",
     "status": "Inicializando runtimes locais",
     "title": "Preparando o KoharuBatch"
   },

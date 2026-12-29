@@ -497,7 +497,6 @@
   },
   "startup": {
     "description": "Yerel yapay zekâ çalışma zamanları yükleniyor ve çalışma alanı hazırlanıyor. İlk açılış biraz sürebilir.",
-    "opening": "KoharuBatch açılıyor…",
     "status": "Yerel çalışma zamanları başlatılıyor",
     "title": "KoharuBatch hazırlanıyor"
   },

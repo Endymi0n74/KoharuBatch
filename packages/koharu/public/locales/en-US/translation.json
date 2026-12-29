@@ -497,7 +497,6 @@
   },
   "startup": {
     "description": "Loading local AI runtimes and preparing the workspace. First launch can take a moment.",
-    "opening": "Opening KoharuBatch…",
     "status": "Initializing local runtimes",
     "title": "Preparing KoharuBatch"
   },

@@ -497,7 +497,6 @@
   },
   "startup": {
     "description": "来勒加载本地 AI 运行时搭准备工作区。头一趟启动作兴要等一歇。",
-    "opening": "来勒打开 KoharuBatch…",
     "status": "来勒初始化本地运行时",
     "title": "来勒准备 KoharuBatch"
   },
