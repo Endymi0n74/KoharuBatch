@@ -22,4 +22,4 @@
 
 ## Effet hors projet (pilote NVIDIA)
 
-- Le lancement de l’exe de test exécute le nouveau `screen::gsync()` : le pilote NVIDIA a créé son profil « KoharuBatch » (G-SYNC forcé hors service pour `koharu.exe`, quel que soit le dossier) et modifié sa base `C:\ProgramData\NVIDIA Corporation\Drs` (`nvdrsdb0.bin`/`nvdrssel.bin`, 21:21). Ce profil n’a pas été retiré (aucune suppression sous `C:\` sans accord) ; il s’appliquera aussi à l’installation `D:\Codex\KoharuBatch\koharu.exe` au prochain lancement.
+- Le lancement de l’exe de test a exécuté le nouveau `screen::gsync()` : le pilote NVIDIA a créé son profil « KoharuBatch » (G-SYNC forcé hors service pour `koharu.exe`, quel que soit le dossier) et modifié sa base `C:\ProgramData\NVIDIA Corporation\Drs` (`nvdrsdb0.bin`/`nvdrssel.bin`, 21:21). Ce profil a été retiré le 29/12/2026 à 21:55 (`Profiles::delete` + `save`, base du pilote mise à jour) ; après rechargement, vérification `named(KoharuBatch)=None` et `find(koharu.exe)=None`.
