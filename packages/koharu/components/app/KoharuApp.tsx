@@ -18,7 +18,7 @@ export function KoharuApp() {
   const selectLayers = useKoharuStore((state) => state.selectLayers)
   const settingsOpen = useKoharuStore((state) => state.settingsOpen)
   const activePage = project?.page
-  const editorOpen = project !== undefined && project !== null && !settingsOpen
+  const editorOpen = project && !settingsOpen
 
   useEffect(() => {
     if (selectedPages.length > 0) return
