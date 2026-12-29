@@ -5,7 +5,7 @@
 - Frontend : `bun run --filter @koharu/app build` (export statique dans `packages/koharu/out`), servi sur `http://127.0.0.1:3000` par `python -m http.server`.
 - App : `cargo build --release -p koharu` (sans la feature Tauri `custom-protocol`, l’exe charge l’URL de dev `http://localhost:3000`) ; exe, ressources CEF (liens durs depuis `D:\Codex\KoharuBatch`) et `libcef.dll` placés dans un dossier jetable sous `.tmp-validation/run/`, supprimé après la vérification. `KOHARU_STORE` pointait vers `.tmp-validation/ui-store`, supprimé aussi ; `KOHARU_REMOTE_DEBUGGING_PORT=9335`.
 - Pilotage CDP avec de vrais événements souris/clavier (`Input.dispatchMouseEvent`, `Input.dispatchKeyEvent`) sur le webview. Clavier français (réglages locaux existants).
-- Projet de test `ui-port-20261229` : trois pages importées par IPC (`p01.png`, `p09.jpg`, `p19.png`), puis trois calques raster par page créés par IPC (`add_layer`). Le projet vit sous le dossier d’exécution jetable et a été supprimé avec lui ; l’app et le serveur de test sont arrêtés.
+- Projet de test `ui-port-20261229` : trois pages importées par IPC (`p01.png`, `p09.jpg`, `p19.png`), puis trois calques raster créés par IPC (`add_layer`) sur chaque page, et trois de plus sur la Page 1 au second passage (d’où les 6 lignes de la Page 1 sur `03-layers-context-menu.png`). Le projet vit sous le dossier d’exécution jetable et a été supprimé avec lui ; l’app et le serveur de test sont arrêtés.
 
 ## Captures
 
@@ -19,3 +19,7 @@
 - Les captures viennent du webview via CDP ; le canvas natif n’y figure pas (zone de page blanche). Les calques du projet de test sont vides (créés par IPC) : les captures valident les menus, la sélection multiple et la boîte de suppression, pas le rendu des pixels.
 - L’affichage de la fenêtre après le premier rendu et l’écran de préparation transitoire ne sont pas visibles dans une capture du webview ; `01-start.png` montre seulement l’interface prête.
 - Aucun test des entrées « Afficher »/« Déverrouiller » propre à la sélection multiple : les calques de test sont tous visibles et déverrouillés.
+
+## Effet hors projet (pilote NVIDIA)
+
+- Le lancement de l’exe de test exécute le nouveau `screen::gsync()` : le pilote NVIDIA a créé son profil « KoharuBatch » (G-SYNC forcé hors service pour `koharu.exe`, quel que soit le dossier) et modifié sa base `C:\ProgramData\NVIDIA Corporation\Drs` (`nvdrsdb0.bin`/`nvdrssel.bin`, 21:21). Ce profil n’a pas été retiré (aucune suppression sous `C:\` sans accord) ; il s’appliquera aussi à l’installation `D:\Codex\KoharuBatch\koharu.exe` au prochain lancement.
