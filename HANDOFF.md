@@ -29,6 +29,16 @@ Nettoyage du dossier de travail et du code mort — 15/12/2026
 - Contrôles : `oxlint` app et ui 0 avertissement ; `tsc --noEmit` koharu/ui/ipc 0 ; `bun run --filter @koharu/app test` 14 fichiers / 42 tests OK ; `oxfmt --check` sur les fichiers TS/JSON modifiés propre ; `cargo check -p koharu-ml --lib` 0 ; `bun install --frozen-lockfile --ignore-scripts` 0 après mise à jour du lock.
 - Non relancé : `bun run build` après suppression des sorties générées (elles se régénèrent au prochain build).
 
+Portage amont du 29/12/2026 — `d1eed28e` → `6a19d11d` (0.128.0)
+===============================================================
+
+- Référence : `upstream/main` = `6a19d11d071256b4fb6d499467452b6880806890` (release 0.128.0 + dépendances, 29/12/2026) ; `git rev-list --count --no-merges d1eed28e..upstream/main` = **134** commits, sans ancêtre commun fork/amont : tri par sujet et code.
+- Bilan : **8 commits amont portés/adaptés** via 9 commits locaux (`630a8309`, `2fd88306`, `beb46bf2`, `8d603e4d`, `4264197b`, `af18f7af`, `31866554`, `758344cd`, `e0d53c3a`) ; **126 écartés** (11 releases, 76 montées de dépendances, 1 sponsors, 38 autres : runtimes natifs, modèles absents du fork, PaddleOCR-VL, fonctions éditeur/texte récentes, etc.) — détail dans `docs/porting/upstream-patch-audit-2026-12-29.md`.
+- Portés : téléchargement (octets comptés à leur arrivée, annulation terminée), Qwen 4 35B A3B Uncensored (catalogue + README), docs des modèles non censurés (EN/JA/ZH), schéma `Ref` de l’agent, G-SYNC désactivé pour KoharuBatch par profil NVIDIA (`nvidia-profile` 0.2.0), pilotes NVIDIA CUDA 13.0+, fenêtre affichée après le premier rendu et écran de démarrage unique, menu contextuel sur toute la sélection de pages/calques avec boîte de suppression multiple.
+- Contrôles : `cargo fmt --all -- --check` 0 ; `cargo check --release -p koharu-runtime -p koharu-agent -p koharu-llm -p koharu-scene` et `-p koharu-desktop` 0 ; tests ciblés runtime (`a_cancelled_transfer_is_over`), llm (`entries_are_unique_and_complete`), agent (`edit_offers_the_ops_agents_send`) OK ; `tsc --noEmit` app 0 ; `bun run --filter @koharu/app test` 14 fichiers / 45 tests OK ; `oxfmt --check` propre (TS/TSX + 13 locales) ; `mint validate` OK ; `bun run --filter @koharu/app build` 0 ; `cargo build --release -p koharu` 0.
+- UI (29/12/2026) : app lancée depuis un dossier jetable (store temporaire, frontend bâti servi sur `localhost:3000`, CDP 9335), projet `ui-port-20261229` à 3 pages et 3 calques par page, piloté par de vrais événements souris : menu des pages sur 2 pages (« Sélection : 2 » : Détecter, Reconnaître, Retoucher, Traduire, Supprimer), boîte « Supprimer les pages sélectionnées ? … 2 pages … », menu des calques sur 2 calques (Masquer, Verrouiller, Supprimer) ; captures dans `docs/proof/ui-port-2026-12-29/README.md` (4 captures). Projet, store et dossier d’exécution supprimés, aucun processus restant. Limites : canvas natif invisible via CDP, calques de test vides, affichage de fenêtre et écran de préparation non capturables dans le webview.
+- État : commits sur `main` local, non poussés ; aucun paquet ni release reconstruits, version publiée du fork toujours 0.112.1.
+
 Portage amont du 15/12/2026 — `bda45309` → `d1eed28e` (0.122.5)
 ===============================================================
 
