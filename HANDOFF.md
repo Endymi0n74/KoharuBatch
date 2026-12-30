@@ -2,6 +2,13 @@
 
 > Les sections suivantes décrivent l’historique 0.93.0 à 0.112.1, les décisions de release et le portage amont ; la section « Release 0.113.1 » ci-dessous détaille la dernière publication (documentation seule), puis celle de 0.113.0. Le portage amont `d1eed28e` → `6a19d11d` (section du 29/12) et l’alignement OCR ont été publiés dans la 0.113.0 le 30/12/2026.
 
+Garde-fou « Latest » — checklist release
+=========================================
+
+- [ ] Ne marquer une release Latest qu’après publication et vérification de son `latest.json` : le 30/12/2026, `v0.113.1` marquée Latest sans `latest.json` a fait répondre 404 à `https://github.com/Endymi0n74/KoharuBatch/releases/latest/download/latest.json` et cassé la mise à jour des installations 0.113.0.
+- [ ] Voie release-please : la release est créée en brouillon avec son tag (`draft: true`, `force-tag-creation: true` dans `.github/release-please/config.json`) ; le workflow Release la lance sur le tag et le job `publish` vérifie `latest.json` (version = tag, 11 plateformes, URL et signatures non vides, assets présents) avant de publier le brouillon et de le marquer Latest. Un échec de build ou de vérification laisse la release en brouillon et la version précédente Latest.
+- [ ] Voie manuelle : créer la release avec `make_latest=false`, vérifier que `releases/latest/download/latest.json` sert toujours la version précédente, puis la passer Latest seulement après publication et vérification de son `latest.json` et de ses `.sig`.
+
 Release 0.113.1 — 30/12/2026
 =============================
 

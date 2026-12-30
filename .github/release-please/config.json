@@ -1,6 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/v17.11.2/schemas/config.json",
   "release-type": "koharu",
+  "draft": true,
+  "force-tag-creation": true,
   "include-component-in-tag": false,
   "include-v-in-tag": true,
   "include-v-in-release-name": true,

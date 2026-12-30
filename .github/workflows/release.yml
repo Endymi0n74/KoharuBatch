@@ -105,6 +105,50 @@ jobs:
           releaseBody: ${{ steps.release.outputs.body }}
           args: ${{ matrix.args }}
 
+  # release-please creates the release as a draft, so a release is never Latest
+  # before its assets exist. Publish it only after all three builds uploaded
+  # their assets and latest.json matches the tag; an interrupted or failed run
+  # leaves the draft unpublished and the updater on the previous release.
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify latest.json, then publish the release as latest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > release.json
+          id=$(python3 -c 'import json; print(json.load(open("release.json"))["id"])')
+          test "$(python3 -c 'import json; print(str(json.load(open("release.json"))["draft"]).lower())')" = true
+          asset=$(python3 -c 'import json; print(next((a["id"] for a in json.load(open("release.json"))["assets"] if a["name"] == "latest.json"), ""))')
+          test -n "$asset"
+          gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > latest.json
+          TAG="$TAG" python3 - <<'PY'
+          import json, os
+
+          expected = {
+              'linux-aarch64', 'linux-aarch64-appimage', 'linux-aarch64-deb', 'linux-aarch64-rpm',
+              'linux-x86_64', 'linux-x86_64-appimage', 'linux-x86_64-deb', 'linux-x86_64-rpm',
+              'windows-x86_64', 'windows-x86_64-msi', 'windows-x86_64-nsis',
+          }
+          version = os.environ['TAG'].removeprefix('v')
+          manifest = json.load(open('latest.json', encoding='utf-8'))
+          assert manifest.get('version') == version, (manifest.get('version'), version)
+          platforms = manifest.get('platforms', {})
+          assert set(platforms) == expected, sorted(set(platforms) ^ expected)
+          assets = {asset['url'] for asset in json.load(open('release.json', encoding='utf-8'))['assets']}
+          for key in expected:
+              entry = platforms[key]
+              url = entry.get('url', '')
+              assert url and entry.get('signature'), key
+              assert url in assets, (key, url)
+          PY
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" \
+            -F draft=false -f make_latest=true --jq .html_url
+
 # Winget publishing is intentionally not maintained on this fork (the
 # mayocream.koharu package belongs to upstream); the old job template is
 # kept in git history.
