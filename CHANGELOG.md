@@ -3,6 +3,7 @@
 ### 📚 Documentation
 
 - Record the 0.113.0 release and verified assets - ([f283c02](https://github.com/Endymi0n74/KoharuBatch/commit/f283c025c4b98e45f5942f5203da8f0b81d1ffdf))
+- Record the 0.113.0 verification campaign and translator default - ([7276291](https://github.com/Endymi0n74/KoharuBatch/commit/727629116df85b3e47b9dbb584b178e85f6aacd2))
 
 ## [0.113.0](https://github.com/Endymi0n74/KoharuBatch/compare/v0.112.1..v0.113.0) - 2026-12-30
 
