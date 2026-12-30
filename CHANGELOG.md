@@ -1,3 +1,41 @@
+## [0.113.0](https://github.com/Endymi0n74/KoharuBatch/compare/v0.112.1..v0.113.0) - 2026-12-30
+
+### ⛰️  Features
+
+- *(editor)* Act on every selected page or layer from the right-click menu - ([e0d53c3](https://github.com/Endymi0n74/KoharuBatch/commit/e0d53c3a63b3c3e76d799d82514bb250816130c2))
+- *(llm)* Add Qwen 4 35B A3B Uncensored - ([2fd8830](https://github.com/Endymi0n74/KoharuBatch/commit/2fd88306e2e16c63b092ad9b6a58c7d708eb2d12))
+- *(ocr)* Add PaddleOCR-VL and align recognizers with upstream - ([9fe81c1](https://github.com/Endymi0n74/KoharuBatch/commit/9fe81c12e6a5e9aacdf0209761b4337b724e83f8))
+
+### 🐛 Bug Fixes
+
+- *(agent)* Describe a ref briefly in the edit tool's schema, so the tools fit their budget again - ([4264197](https://github.com/Endymi0n74/KoharuBatch/commit/4264197bd5bcf43655724acbdaf9e041c36786d9))
+- *(app)* Simplify the editor-open check after the startup change - ([4602613](https://github.com/Endymi0n74/KoharuBatch/commit/460261319dba864f0962613cef5079136bf4f3b1))
+- *(desktop)* Show the window once the interface is drawn on it, so it no longer opens black, and keep one starting screen until the open project is read - ([758344c](https://github.com/Endymi0n74/KoharuBatch/commit/758344cd1e42e368a9bd870238bc1317dbfd1cd0))
+- *(desktop)* Keep G-SYNC off for Koharu with a profile in NVIDIA's driver, against flicker on OLED displays - ([af18f7a](https://github.com/Endymi0n74/KoharuBatch/commit/af18f7aff300456ac0b11ca7a0bd30505c08851a))
+- *(hardware)* Run on NVIDIA drivers from CUDA 13.0 - ([3186655](https://github.com/Endymi0n74/KoharuBatch/commit/31866554d0f2eaa7e11806a2019a057792af7a88))
+- *(llm)* Keep the Qwen 4 Uncensored catalog entry with the uncensored models - ([beb46bf](https://github.com/Endymi0n74/KoharuBatch/commit/beb46bf2e85d8ee834a42e79474d4fda11a91d73))
+- *(pipeline)* Box the usage in Asked::Done and drop a needless return, as clippy requires - ([05ee822](https://github.com/Endymi0n74/KoharuBatch/commit/05ee8224ca9a2135f864e3aa5eeb9fa8a389bbdd))
+- *(runtime)* Count a download's bytes as they arrive, and end a cancelled one - ([630a830](https://github.com/Endymi0n74/KoharuBatch/commit/630a8309166f838a9e96892d68e53f34472c0ec9))
+- *(translate)* Report failed pages and cut off overlong answers - ([709dfef](https://github.com/Endymi0n74/KoharuBatch/commit/709dfefe4b5c3cf2be2565937081624a3b55f150))
+
+### 📚 Documentation
+
+- Verify the 29/12 upstream exclusions and sync HANDOFF - ([cea1719](https://github.com/Endymi0n74/KoharuBatch/commit/cea171948bb6aa722ef5e6714acf2d9675a1b1f1))
+- Record that the G-SYNC test profile was removed - ([79fb615](https://github.com/Endymi0n74/KoharuBatch/commit/79fb615bb477901550a67fd7609280bf085cf671))
+- Complete the 29/12/2026 port audit and UI proof notes - ([4dcd849](https://github.com/Endymi0n74/KoharuBatch/commit/4dcd8497074cbe861702b57967ea79927b1af20c))
+- Align CUDA requirements and the processing guide with the port - ([43f11ce](https://github.com/Endymi0n74/KoharuBatch/commit/43f11cefaf9fc1cd92d4af791695aef1d2bbfd43))
+- Record the 29/12/2026 upstream port and its UI proofs - ([d5a14ee](https://github.com/Endymi0n74/KoharuBatch/commit/d5a14eea86efbe9681db7b04e6884d29de4d71a4))
+- List the uncensored local models by size - ([8d603e4](https://github.com/Endymi0n74/KoharuBatch/commit/8d603e4ded6cfe85a914ae795e668a4e3b33f36a))
+- Record the 0.112.1 minisign verification - ([fe88234](https://github.com/Endymi0n74/KoharuBatch/commit/fe8823492c16fb370693bf2e6e9d571b28909127))
+- Install 0.112.1 locally and record its UI verification captures - ([6e5f82c](https://github.com/Endymi0n74/KoharuBatch/commit/6e5f82c2aafd090b159f1531b02d65c96bfa756c))
+- Correct the release record's build time, commit count and limits - ([d38c7f4](https://github.com/Endymi0n74/KoharuBatch/commit/d38c7f498fa6684129e2f3a7c86b1d0310ec8515))
+- Keep the release record's main pointer timeless - ([7a53474](https://github.com/Endymi0n74/KoharuBatch/commit/7a534745b4651ac0866f6dad553e5a918277635b))
+- Record the 0.112.1 release, its CI assets and latest.json, and the clippy follow-up - ([2d37940](https://github.com/Endymi0n74/KoharuBatch/commit/2d37940b79a29b4365c9da3e2853410de5b12f00))
+
+### ⚙️ Miscellaneous Tasks
+
+- Require signed updater versions and remove dead code - ([053d001](https://github.com/Endymi0n74/KoharuBatch/commit/053d00191ddc2ce9b722e2874f347e4722ce2af8))
+
 ## [0.92.0](https://github.com/koharu-rs/koharu/compare/0.91.1..0.92.0) - 2026-11-22
 
 ### ⛰️  Features
