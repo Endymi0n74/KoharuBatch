@@ -2,6 +2,22 @@
 
 > Les sections suivantes décrivent l’historique 0.93.0 à 0.112.1, les décisions de release et le portage amont ; la section « Release 0.113.0 » ci-dessous détaille la dernière publication. Le portage amont `d1eed28e` → `6a19d11d` (section du 29/12) et l’alignement OCR ont été publiés dans la 0.113.0 le 30/12/2026.
 
+Vérifications post-release 0.113.0 et configuration Auto — 30/12/2026
+===================================================================
+
+- Configuration locale du traducteur : `D:\Codex\koharu-data\.koharu\config.toml` n’a plus l’override `model = "koharu/index-translate-9b"` dans `[pipeline.translator]` (sauvegarde `config.toml.bak-pre-auto-translator-20261230`, 1361 octets) ; `target = "fr"`, `instructions = ""`, `vision = false` conservés. L’éditeur n’a pas d’entrée Auto persistante : le défaut intégré `koharu/hy-mt2-7b:Q4_K_M` s’applique dans l’éditeur et le dialogue Batch garde son entrée Auto. Vérifié : TOML valide, `KOHARU_STORE=D:/Codex/koharu/store koharu-batch.exe models` → RTX 3070 8 Go, budget 6,4 GiB, `hy-mt2-7b:Q4_K_M` 6,2 GiB `yes`, `index-translate-9b:Q4_K_M` 7,3 GiB `no`, `auto koharu/hy-mt2-7b:Q4_K_M`. Interface non relancée (écriture d’un profil NVIDIA sous `C:\ProgramData` interdite sans accord).
+- Veille traducteurs (30/12/2026) : rien de plus récent qu’Hy-MT3 dans le catalogue KoharuBatch ; candidats hors catalogue non intégrés (MiniTranslator-2B, PLaMo 3 Translate, Index-Translate-omni, etc.) ; Auto garde Hy-MT2 7B Q4_K_M sur 8 Go.
+- Preuves OCR/traduction 0.113.0 : dossiers locaux non versionnés (sources MangaDex sous droits, `SOURCE.md` indique « ne pas redistribuer » ; journaux et chemins machine) — ne pas les committer dans le dépôt public.
+  - `docs/proof/ui-0.113.0/` : sélecteur OCR vu à l’écran dans Paramètres → Pipeline (Hayai OCR par défaut, PaddleOCR-VL sélectionnable, config restaurée à l’identique).
+  - `docs/proof/ocr-inference-0.113.0/` et `ocr-inference-0.113.0-clean/` : inférence réelle sur page de test ; Hayai propre sur 4/5 blocs de la page avec chevauchement (`...って...` parasite), 5/5 pour PaddleOCR-VL ; sur la page propre sans chevauchement, 4/4 exacts NFKC pour les deux.
+  - `docs/proof/ocr-real-manga-0.113.0/` : planche Wikimedia CC BY-SA 3.0 (540 × 720) ; PaddleOCR-VL 8/8 blocs exacts NFKC (CER 0 %), Hayai OCR 7/8 (CER 0,79 %).
+  - `docs/proof/ocr-hires-real-manga-0.113.0/` : six planches japonaises MangaDex (4 œuvres, 800 × 1133 à 3855 × 5432) ; CER de contenu 0 % pour les deux moteurs sur 35 blocs ; égalité NFKC 33/35 chacun (Hayai perd deux `……`, Paddle rend deux `〜` en `~`) ; l’avantage de Paddle n’est pas confirmé.
+  - `docs/proof/ocr-furigana-sfx-0.113.0/` : planche *MAXED OUT!* ch. 1 p. 5 ; les deux moteurs ignorent les 2 furigana (0/17 kana) ; 1 seule des 3 onomatopées est détectée, lue correctement par les deux ; 8 blocs texte : Hayai 8/8 exacts NFKC, Paddle 6/8 (ponctuation).
+  - `docs/proof/ocr-timing-0.113.0/` : médianes RTX 3070, étape `recognize` à chaud Hayai 277,8 ms contre Paddle 1 145,2 ms (×4,12) ; chargement 260,6 ms contre 953,3 ms.
+  - `docs/proof/ocr-pipeline-timing-0.113.0/` : pipeline complet détection + reconnaissance à chaud Hayai 1 677,6 ms contre Paddle 2 578,7 ms (×1,54) ; à froid 2 146,9 contre 3 847,7 ms (×1,79).
+  - `docs/proof/ocr-translation-0.113.0/` et `ocr-translation-multi-0.113.0/` : même traducteur Hy-MT2 7B Q4_K_M (fr-FR, température 0), six planches, 33 blocs texte traduits par passage ; 18 traductions identiques, 5 écarts de ponctuation, 10 écarts de contenu (Paddle meilleur 2, Hayai 1, 7 équivalents ou imparfaits) ; le contrôle Hayai change 17/35 traductions : Paddle ne traduit pas mieux de façon nette.
+  - `docs/proof/ocr-translation-hymt3-iq2-0.113.0/` : Hy-MT3 7B IQ2 tient sur 8 Go (33/33 couches GPU, 452–531 Mio libres aux pics, aucun OOM) mais ne traduit pas mieux qu’Hy-MT2 7B Q4_K_M (sur 29 blocs divergents : Hy-MT2 mieux 6, IQ2 mieux 2, 21 équivalents ou imparfaits) ; le contexte plus grand consomme le gain de poids.
+
 Release 0.113.0 — 30/12/2026
 =============================
 
