@@ -1,0 +1,63 @@
+{
+  "machine": {
+    "gpu": "NVIDIA GeForce RTX 3070",
+    "vram_total_mib": 8192,
+    "os": "Windows"
+  },
+  "date": "2026-12-29",
+  "notes": [
+    "Pic RAM = WorkingSet64 max echantillonne toutes ~120 ms par PowerShell (Process.PeakWorkingSet64 suivi).",
+    "Pic VRAM = memory.used nvidia-smi max pendant le run; delta = max - base mesuree juste avant le lancement.",
+    "exit_code null = limite du moniteur PowerShell Start-Process (non capture); les JSON de run indiquent outcome=done, failures=[].",
+    "pipeline_* = pipeline complet detect+recognize+inpaint+translate, traducteur koharu/hy-mt3-1.8b:Q4_K_M, cible fr-FR, temperature 0, telechargements deja en cache.",
+    "ocr_* = detect+recognize seuls, sans traduction ni inpaint, pour le texte et la duree OCR pure."
+  ],
+  "ocr_hayai": {
+    "ocr": "hayai-ocr",
+    "stages": ["detect", "recognize"],
+    "report_total_ms": 7213,
+    "monitor_elapsed_ms": 7473,
+    "gpu_base_mib": 1431,
+    "gpu_max_mib": 3549,
+    "gpu_delta_mib": 2118,
+    "ram_peak_mib": 2217.4,
+    "private_peak_mib": 4146.6
+  },
+  "ocr_paddle": {
+    "ocr": "paddle-ocr-vl",
+    "stages": ["detect", "recognize"],
+    "report_total_ms": 9547,
+    "monitor_elapsed_ms": 9903,
+    "gpu_base_mib": 1414,
+    "gpu_max_mib": 4927,
+    "gpu_delta_mib": 3513,
+    "ram_peak_mib": 2632.8,
+    "private_peak_mib": 5962.4
+  },
+  "pipeline_hayai": {
+    "ocr": "hayai-ocr",
+    "stages": ["detect", "recognize", "inpaint", "translate"],
+    "translator": "koharu/hy-mt3-1.8b:Q4_K_M",
+    "target": "fr-FR",
+    "report_total_ms": 18184,
+    "monitor_elapsed_ms": 19026,
+    "gpu_base_mib": 1380,
+    "gpu_max_mib": 7090,
+    "gpu_delta_mib": 5710,
+    "ram_peak_mib": 3358.9,
+    "private_peak_mib": 8153.3
+  },
+  "pipeline_paddle": {
+    "ocr": "paddle-ocr-vl",
+    "stages": ["detect", "recognize", "inpaint", "translate"],
+    "translator": "koharu/hy-mt3-1.8b:Q4_K_M",
+    "target": "fr-FR",
+    "report_total_ms": 30079,
+    "monitor_elapsed_ms": 30745,
+    "gpu_base_mib": 1783,
+    "gpu_max_mib": 7797,
+    "gpu_delta_mib": 6014,
+    "ram_peak_mib": 5090.9,
+    "private_peak_mib": 10132.5
+  }
+}

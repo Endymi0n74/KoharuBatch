@@ -8,7 +8,7 @@ use super::{
     Sampling,
     markup::{self, Markup},
 };
-use crate::TRANSLATION;
+use crate::{OCR, TRANSLATION};
 
 pub(crate) struct Entry {
     pub(crate) id: &'static str,
@@ -1385,6 +1385,25 @@ pub(crate) static MODELS: &[Entry] = &[
             temperature: Some(0.7),
             ..GREEDY
         },
+        languages: None,
+    },
+    // sorryhyun's manga fine-tune, whose source its card names.
+    Entry {
+        id: "paddleocr-vl-1.8-manga",
+        name: "PaddleOCR-VL 1.8 Manga",
+        repository: Repository::model(
+            "mayocream/PaddleOCR-VL-1.8-manga-GGUF",
+            "38104d2df756eb4b6c5846be831dc70ae2322416",
+        ),
+        quantizations: &[Quantization::new(
+            "BF16",
+            "BF16",
+            "PaddleOCR-VL-1.8-manga-BF16.gguf",
+        )],
+        projector: Some("mmproj-PaddleOCR-VL-1.8-manga-BF16.gguf"),
+        markup: None,
+        kind: Some(OCR),
+        sampling: GREEDY,
         languages: None,
     },
 ];

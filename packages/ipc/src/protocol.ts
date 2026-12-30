@@ -82,7 +82,7 @@ export type Balloon = {
 	outline: Path,
 };
 
-export type Blend = "normal" | "multiply" | "screen" | "overlay" | "darken" | "lighten" | "color_dodge" | "color_burn" | "hard_light" | "soft_light" | "difference" | "exclusion" | "hue" | "saturation" | "color" | "luminosity" | 
+export type Blend = "normal" | "multiply" | "screen" | "overlay" | "darken" | "lighten" | "color_dodge" | "color_burn" | "hard_light" | "soft_light" | "difference" | "exclusion" | "hue" | "saturation" | "color" | "luminosity" |
 /**  Containers only: children blend with what is below the container. */
 "pass_through";
 
@@ -119,7 +119,7 @@ export type Bounds = {
 	height: number,
 };
 
-/**  The brush the draw, eraser, and remove tools stroke with. */
+/**  The brush the draw, eraser, remove, and clone stamp tools stroke with. */
 export type Brush = {
 	/**  In page pixels. */
 	diameter: number,
@@ -235,10 +235,11 @@ export type Endpoint = {
 	base_url?: string | null,
 	/**
 	 *  The context window, in tokens, an OpenAI-compatible server runs its
-	 *  models with, which it doesn't say: llama.cpp's server runs every model
-	 *  it serves with one `--ctx-size`, and Zed's OpenAI-compatible provider
-	 *  is told each model's `max_tokens`. A conversation keeps inside it;
-	 *  unset, it grows until the server cuts it off.
+	 *  models with: llama.cpp's server runs every model it serves with one
+	 *  `--ctx-size`, and Zed's OpenAI-compatible provider is told each model's
+	 *  `max_tokens`. A conversation keeps inside it; unset, inside the one the
+	 *  server's `/models` gives, and with neither, it grows until the server
+	 *  cuts it off.
 	 */
 	context_window?: number | null,
 };
@@ -254,19 +255,19 @@ export type ExportFormat = "png" | "psd" | "cbz";
 export type FillRule = "non_zero" | "even_odd";
 
 /**  How a box's text meets the box. */
-export type Fit = 
+export type Fit =
 /**
  *  Text that would overflow shrinks just enough to fit, down to half its
  *  size.
  */
-"shrink" | 
+"shrink" |
 /**  The set size always. */
-"none" | 
+"none" |
 /**
  *  The box keeps its inline size, and its block size follows the text,
  *  growing away from its anchor.
  */
-"grow" | 
+"grow" |
 /**
  *  Text grows or shrinks to the largest size the box holds, as
  *  Publisher's Best Fit fills its text box: it shrinks as `Shrink` does
@@ -294,15 +295,15 @@ export type FontFamily = {
  *  Where a text lays out. Externally tagged, so a merge patch switches
  *  variants by clearing the old one: `{"frame": {"path": {...}, "box": null}}`.
  */
-export type Frame = 
+export type Frame =
 /**  Point text: the line grows as it is typed. */
-"point" | 
+"point" |
 /**  Paragraph text wrapping inside a box, in the text's own coordinates. */
 ({ box: {
 	bounds: Bounds,
 	fit?: Fit,
 	anchor?: Anchor,
-} }) & { path?: never } | 
+} }) & { path?: never } |
 /**  Text filling a closed path, in the text's own coordinates. */
 ({ path: {
 	path: Path,
@@ -344,11 +345,11 @@ export type Image = {
 	transform?: Transform,
 };
 
-export type ImportSource = "files" | 
+export type ImportSource = "files" |
 /**  Every page file directly in a folder. */
-"folder" | 
+"folder" |
 /**  Files and folders dropped on the window. */
-{ paths: string[] } | 
+{ paths: string[] } |
 /**  The clipboard's image; nothing when it holds none. */
 "clipboard";
 
@@ -463,12 +464,11 @@ export type NewLayer = {
 } & Content;
 
 /**  Why a gesture did nothing, for the app to say in the user's language. */
-export type Notice =
-	| "eraser_needs_raster"
-	/**  The clone stamp has no source until an Alt-click sets one. */
-	| "clone_needs_source"
-	/**  The clone stamp paints only a selected raster, clean-up, or block. */
-	| "clone_needs_layer";
+export type Notice = "eraser_needs_raster" |
+/**  The clone stamp has no source until an Alt-click sets one. */
+"clone_needs_source" |
+/**  The clone stamp paints only a selected raster, clean-up, or block. */
+"clone_needs_layer";
 
 export type Offset = {
 	x: number,
@@ -479,45 +479,45 @@ export type Offset = {
  *  One op of an edit. Variants skipped by schemars carry bytes or the rich
  *  editor's spans, which tools never send.
  */
-export type Op = 
+export type Op =
 /**
  *  Add a page at `index`: of `size`, or made from an added file, which
  *  becomes its background and gives it its size.
  */
-{ op: "add_page"; id?: Ref | null; index: number; size?: Size | null; background?: Hash | null } | 
+{ op: "add_page"; id?: Ref | null; index: number; size?: Size | null; background?: Hash | null } |
 /**
  *  Set or clear a page's background. A new file must be an image of the
  *  page's size.
  */
-{ op: "set_background"; page: Ref; background: Background | null } | 
+{ op: "set_background"; page: Ref; background: Background | null } |
 /**  Move a page to `index`, counted after the page is taken out. */
-{ op: "move_page"; page: Ref; index: number } | 
+{ op: "move_page"; page: Ref; index: number } |
 /**  Remove a page with its layers. */
-{ op: "remove_page"; page: Ref } | 
+{ op: "remove_page"; page: Ref } |
 /**
  *  Add a layer under `parent`, or at the top level of `page`, at `index`
  *  among the parent's children, masks included, first drawn first.
  */
-{ op: "add_layer"; id?: Ref | null; page: Ref; parent?: Ref | null; index: number; layer: NewLayer } | 
+{ op: "add_layer"; id?: Ref | null; page: Ref; parent?: Ref | null; index: number; layer: NewLayer } |
 /**
  *  Copy a layer with everything inside it, its pixels, text, and
  *  attributes. The copy goes just above the original unless `index` says
  *  where.
  */
-{ op: "duplicate_layer"; layer: Ref; id?: Ref | null; index?: number | null } | 
+{ op: "duplicate_layer"; layer: Ref; id?: Ref | null; index?: number | null } |
 /**
  *  Move a layer within its page, to `index` counted after it is taken
  *  out.
  */
-{ op: "move_layer"; layer: Ref; parent?: Ref | null; index: number } | 
+{ op: "move_layer"; layer: Ref; parent?: Ref | null; index: number } |
 /**  Remove a layer and everything inside it. */
-{ op: "remove_layer"; layer: Ref } | 
+{ op: "remove_layer"; layer: Ref } |
 /**
  *  Change a layer's values with a JSON Merge Patch (RFC 7396): `null`
  *  clears an optional value, and `{"translation": null}` removes a
  *  block's translation.
  */
-{ op: "update_layer"; layer: Ref; patch: Value } | 
+{ op: "update_layer"; layer: Ref; patch: Value } |
 /**
  *  Transform a layer by an affine in page space, by its kind, as
  *  Photoshop's Free Transform does: a text's or an image's `transform`,
@@ -525,36 +525,36 @@ export type Op =
  *  a panel's or a balloon's `outline`. A raster, a mask, and a block's
  *  `cleanup` or `mask` only move, by whole pixels. A group fails.
  */
-{ op: "transform_layer"; layer: Ref; transform: Transform } | 
+{ op: "transform_layer"; layer: Ref; transform: Transform } |
 /**
  *  Replace a text layer's text, or a block's translation, adding one if
  *  the block has none. Styling on unchanged characters is kept.
  */
-{ op: "set_text"; layer: Ref; text: string } | 
+{ op: "set_text"; layer: Ref; text: string } |
 /**  Replace a text's spans, from the rich editor. */
-{ op: "set_rich_text"; layer: Ref; spans: Span[] } | 
+{ op: "set_rich_text"; layer: Ref; spans: Span[] } |
 /**
  *  Set one attribute of a layer, or remove it when `value` is null.
  *  Attributes are data for tools: provenance goes under `c2pa`, by step.
  */
-{ op: "set_attribute"; layer: Ref; namespace: string; key: string; value?: Value | null } | 
+{ op: "set_attribute"; layer: Ref; namespace: string; key: string; value?: Value | null } |
 /**
  *  Replace pixels of a layer's picture, in its own pixel coordinates:
  *  RGBA8 for a raster or a block's `cleanup`, grey8 for a mask or a
  *  block's `mask`, each named by its own id. A block's parts take the
  *  labels `$label.mask` and `$label.cleanup` from the block's.
  */
-{ op: "write_pixels"; layer: Ref; rect: Rect; pixels: number[] } | 
+{ op: "write_pixels"; layer: Ref; rect: Rect; pixels: number[] } |
 /**  Add an imported file, stored once by its content hash. */
 { op: "add_file"; bytes: number[] };
 
 /**  An opacity, from 0 to 1. */
 export type Opacity = number;
 
-export type Outcome = { kind: "done" } | 
+export type Outcome = { kind: "done" } |
 /**
  *  A failure that isn't one page's alone ends the run; what it finished
- *  stays.
+ *  stays. `reason` is the error alone; whoever shows it names the stage.
  */
 { kind: "failed"; page: PageId; stage: Stage; reason: string } | { kind: "stopped" };
 
@@ -627,13 +627,16 @@ export type PipelineConfig = {
  *  ended. A stage starts when the GPU takes it, or for a hosted translation
  *  when it's sent.
  */
-export type PipelineEvent = 
+export type PipelineEvent =
 /**
  *  The run's first event: the page stages it does, each of which starts
  *  once, and finishes or fails, unless the run ends first.
  */
-{ kind: "queued"; run: RunId; steps: number } | { kind: "started"; run: RunId; page: PageId; stage: Stage } | { kind: "finished"; run: RunId; page: PageId; stage: Stage } | 
-/**  A failure that is the page's alone: the run goes on. */
+{ kind: "queued"; run: RunId; steps: number } | { kind: "started"; run: RunId; page: PageId; stage: Stage } | { kind: "finished"; run: RunId; page: PageId; stage: Stage } |
+/**
+ *  A failure that is the page's alone: the run goes on. `reason` is the
+ *  error alone; whoever shows it names the stage.
+ */
 { kind: "failed"; run: RunId; page: PageId; stage: Stage; reason: string } | { kind: "ended"; run: RunId; outcome: Outcome };
 
 export type Preferences = {
@@ -660,24 +663,24 @@ export type ProjectId = string;
  */
 export type Providers = { [key in string]: Endpoint };
 
-export type Query = 
+export type Query =
 /**
  *  List the pages in order, with their sizes, backgrounds, and how many
  *  of their blocks are translated.
  */
-{ query: "get_project" } | 
+{ query: "get_project" } |
 /**
  *  Get one page with its layers, each holding its children, masks among
  *  them.
  */
-{ query: "get_page"; page: PageId } | 
+{ query: "get_page"; page: PageId } |
 /**  Get one layer with everything inside it. */
-{ query: "get_layer"; layer: LayerId } | 
+{ query: "get_layer"; layer: LayerId } |
 /**
  *  List the texts a reader sees on a page, in reading order: each block
  *  and text layer that shows.
  */
-{ query: "get_story"; page: PageId } | 
+{ query: "get_story"; page: PageId } |
 /**  Get the undo and redo labels. */
 { query: "get_history" };
 
@@ -692,7 +695,7 @@ export type Raster = {
 };
 
 /**  The recognizers, by id in the section and by name. */
-export type Recognizer = "manga-ocr-ar" | "baberu-ocr" | "hayai-ocr";
+export type Recognizer = "hayai-ocr" | "paddle-ocr-vl";
 
 export type RecognizerConfig = {
 	model?: Recognizer,
@@ -810,11 +813,11 @@ export type Stroke = {
  *  What a run works on. It runs every stage it's given on everything it
  *  names, replacing what's there, and never a stage it isn't given.
  */
-export type Target = 
+export type Target =
 /**  Every page. */
-"project" | ({ pages: PageId[] }) & { area?: never; blocks?: never } | 
+"project" | ({ pages: PageId[] }) & { area?: never; blocks?: never } |
 /**  Recognition, inpainting, or translation on blocks. */
-({ blocks: LayerId[] }) & { area?: never; pages?: never } | 
+({ blocks: LayerId[] }) & { area?: never; pages?: never } |
 /**
  *  Inpainting only: a new raster layer limited by a layer mask to the
  *  area, as Photoshop's Generative Fill and Content-Aware Fill write one.
@@ -862,19 +865,19 @@ export type TextStyle = {
 	line_height?: number | null,
 };
 
-export type Tool = "select" | "direct_select" | 
+export type Tool = "select" | "direct_select" |
 /**
  *  Photoshop's Rectangular Marquee: marks a rectangle of the page's
  *  pixels.
  */
-"marquee" | 
+"marquee" |
 /**  Photoshop's Lasso: marks a freehand shape of the page's pixels. */
-"lasso" | 
+"lasso" |
 /**
- *  Photoshop's Magic Wand: marks the page's pixels near the clicked one's
- *  colour.
+ *  Photoshop's Magic Wand: marks the page's pixels near the clicked
+ *  one's colour.
  */
-"magic_wand" | "text" | "draw" | "eraser" | "color_picker" | "remove" | 
+"magic_wand" | "text" | "draw" | "eraser" | "color_picker" | "remove" |
 /**
  *  Photoshop's Clone Stamp: paints the page's pixels from the spot an
  *  Alt-click set.
@@ -963,6 +966,14 @@ export type Vendor = {
 	connected: boolean,
 };
 
+/**  A canvas element's rectangle, in CSS pixels from the window's corner. */
+export type Viewport = {
+	x: number,
+	y: number,
+	width: number,
+	height: number,
+};
+
 /**  The magic wand's options, as Photoshop's and with its defaults. */
 export type Wand = {
 	/**  How far a pixel's colour may be from the clicked one's, 0 to 255. */
@@ -974,14 +985,6 @@ export type Wand = {
 	contiguous: boolean,
 	/**  Whether the edge is soft. */
 	antialias: boolean,
-};
-
-/**  A canvas element's rectangle, in CSS pixels from the window's corner. */
-export type Viewport = {
-	x: number,
-	y: number,
-	width: number,
-	height: number,
 };
 
 export const commands = {
@@ -1004,7 +1007,7 @@ undo: () => runner("undo", (options) => invoke<null>("undo", {  }, options)),
 redo: () => runner("redo", (options) => invoke<null>("redo", {  }, options)),
 /** Goes to the project as it was after `step` steps, as a click in Photoshop's History panel does; 0 is the project as it opened. */
 goTo: (step: number) => runner("go_to", (options) => invoke<null>("go_to", { step }, options)),
-/** The page as it renders, `HEIGHT` pixels tall, as WebP: drawn twice as large and shrunk, as masks' edges are jagged drawn at that size. */
+/** The page as it renders, `HEIGHT` pixels tall, or `WEBP_WIDEST` wide for a page too wide for that, as WebP: drawn twice as large and shrunk, as masks' edges are jagged drawn at that size. */
 getPageThumbnail: (page: PageId) => runner("get_page_thumbnail", (options) => invoke<ArrayBuffer>("get_page_thumbnail", { page }, options)),
 /** Runs `stages` on `target`; each run's events go out as `pipeline`. */
 runPipeline: (target: Target, stages: Stage[]) => runner("run_pipeline", (options) => invoke<RunId>("run_pipeline", { target, stages }, options)),
@@ -1070,9 +1073,9 @@ setZoom: (zoom: number) => runner("set_zoom", (options) => invoke<null>("set_zoo
 select: (layers: LayerId[]) => runner("select", (options) => invoke<null>("select", { layers }, options)),
 /** Moves the selection `dx` and `dy` page pixels with the Move tool, as Photoshop's arrow keys nudge it. */
 nudge: (dx: number, dy: number) => runner("nudge", (options) => invoke<null>("nudge", { dx, dy }, options)),
-/** Fills the area the marquee and the lasso marked with `model` after `prompt`, or the inpainter's own prompt when there's none, as Photoshop's Generative Fill does with the model its bar shows; `None` while no area is marked. The model is this run's only, in the settings' place. */
+/** Fills the area the marquee, the lasso, and the magic wand marked with `model` after `prompt`, or the inpainter's own prompt when there's none, as Photoshop's Generative Fill does with the model its bar shows; `None` while no area is marked. The model is this run's only, in the settings' place. */
 fill: (prompt: string | null, model: Inpainter) => runner("fill", (options) => invoke<RunId | null>("fill", { prompt, model }, options)),
-/** Drops the area the marquee and the lasso marked, as Photoshop's Deselect does. */
+/** Drops the area the marquee, the lasso, and the magic wand marked, as Photoshop's Deselect does. */
 deselect: () => runner("deselect", (options) => invoke<null>("deselect", {  }, options)),
 }
 

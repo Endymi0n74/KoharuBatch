@@ -82,9 +82,8 @@ The detection model finds panels, speech bubbles, text, and sound effects, with 
 
 OCR reads source text from detected regions.
 
-- [manga-ocr-ar-experimental](https://huggingface.co/muscgab/manga-ocr-ar-experimental) (CC BY-NC-SA 4.0)
-- [Baberu OCR](https://huggingface.co/genshiai-daichi/baberu-ocr)
 - [Hayai OCR](https://huggingface.co/JustANormalTinkerer/hayai-ocr-v2.7-supernova)
+- [PaddleOCR-VL 1.8 manga](https://huggingface.co/mayocream/PaddleOCR-VL-1.8-manga-GGUF)
 
 #### Inpainting
 

@@ -1,0 +1,57 @@
+===== hayai total_ms=7213
+p1 couverture JP (furigana)  blocs  6 reconnus  6/ 6 chars  116 | eval  6 exacts  5 CER   3.1%
+    [04] sim=0.88 REF='センターカラー!!「キルアオ」殺し屋学園コメディ大人気御礼!!' OCR='センター!![キルアオ]殺し屋学園コメディ大人気御礼!!'
+p2 crédits FR/EN             blocs  5 reconnus  5/ 5 chars  180 | eval  4 exacts  0 CER   7.6%
+    [02] sim=0.96 REF='CE CHAPITRE, VOUS EST PROPOSÉ PAR BLUE SOLO ET UNNAMED ERA.' OCR='CE CHAPITRE,VOUS EST PROPOSE PAR BLUE SOLD ET UNNAMED ERA.'
+    [03] sim=0.97 REF='BLUE SOLO @bluesoloscans discord.gg/XN3zX9f' OCR='BLUESOLO@bluesoloscansdiscord.gg/XN3ZX9'
+    [04] sim=0.88 REF='@unnamederateam discord.gg/2VQgbB5NxM UNNAMED ERA' OCR='@unnamederateamdiscord-g/2VQBBSN×MUNAMEDERA'
+    [05] sim=0.87 REF='CRÉDITS TRAD CHECK CLEAN EDIT QCHECK' OCR='SCREDITS TRAD CHECK GLEAN EDIT OCHECK'
+p3 dialogue+SFX              blocs 15 reconnus 15/15 chars  406 | eval 15 exacts  9 CER   2.8%
+    [02] sim=0.98 REF="IL EST VRAIMENT ÉNORME... C'EST LE GARDIEN DU CHAMP DE FLEURS." OCR="I lest vrai-ment enorme... C'est le gar dien du champ de fleurs."
+    [04] sim=0.96 REF='AVEC ÇA, ON VA POUVOIR TRANQUILLEMENT GRAVIR LA MONTAGNE !' OCR='AVECGA, ONVAPOUVOIR TRANQUILE-MENTGRAVIR LAMONTAGNE!'
+    [05] sim=0.94 REF='CEUX QUI ONT ÉTÉ BATTUS À MORT VONT POUVOIR REPOSER EN PAIX...' OCR='CEUX QUI ONT ETE BATTUS A MORT VONT POUVOIR REPOSER EN PAIX...'
+    [09] sim=0.95 REF="ÇA M'A JUSTE PRIS SIX HEURES !" OCR="SAM'AJUSTEPRISSIXHEURES!"
+    [12] sim=0.97 REF="JE SUIS BIEN CONTENT DE L'AVOIR CAPTURÉ !" OCR="JE SUIS BIEN CONTENT DE L'AVOIR CAPTURE!"
+    [13] sim=0.91 REF='Beurk, dégueu...' OCR='Beurk,degueu...'
+p4 petits textes             blocs 10 reconnus 10/10 chars  308 | eval 10 exacts  6 CER   2.5%
+    [02] sim=0.96 REF="C'EST QUE C'ÉTAIT LA PREMIÈRE FOIS QUE JE VOYAIS UNE TELLE CRÉATURE." OCR="C'EST QUE C'ETAIT LA PREMIÈRE FOIS QUE JE VOYAIS UNE TELLE CREATURE."
+    [03] sim=0.97 REF="MÊME SANS LA TOUCHER, RIEN QU'EN LA VOYANT..." OCR="MéME Sans La Toucher, Rien Qu'en La Voyant..."
+    [09] sim=0.90 REF="QU'ELLE POUVAIT TRÈS BIEN..." OCR="QU'LLE POUVAIT TRIS BIEN..."
+    [10] sim=0.95 REF='TUER DES ÊTRES HUMAINS.' OCR='TUER DES ÉTRES HUMAINS.'
+p5 action/onomatopées        blocs  9 reconnus  9/ 9 chars  127 | eval  9 exacts  7 CER   5.6%
+    [07] sim=0.88 REF='MAIS... IL EST PASSÉ OÙ... ?' OCR='MAIS... I L EST PASSÉ Ó...?'
+    [09] sim=0.85 REF="T'AS PAS INTÉRÊT À BOUGER." OCR="T'as pas interet a bouger."
+p6 dialogue+petits SFX       blocs  9 reconnus  9/ 9 chars  310 | eval  9 exacts  4 CER   5.9%
+    [03] sim=0.93 REF='OUI ! IL Y EN A PLEINS !' OCR="OUI! I'LL YEN A PLEINS!"
+    [04] sim=0.90 REF='IL Y A TOUTES SORTES DE MAJIKS ICI ! HUM HUM ! HUM HUM !' OCR='ILYATOUUUTESSORTESDEMAJKSIC!HUMHUM!HUMHUM!'
+    [05] sim=0.91 REF='ET ILS SONT TOUS SUPER FORTS ET FOURBES EN PROIE À CHASSER.' OCR='It lissont tous super forts et fourbes en proie a chasser.'
+    [07] sim=0.96 REF='ACTUELLEMENT, IL Y A 3 185 DIFFÉRENTS MAJIKS DE RECENSÉS.' OCR='Actuellement, il y a 3 185 differents majiks de recenses.'
+    [08] sim=0.90 REF='PARMI CEUX-LÀ, 402 ONT ÉTÉ ACQUIS PAR DES SORCIÈRES.' OCR='Parmi Ceux-LA, 402 Ont ETE ACQUIS PAR DES SORCIERES.'
+TOTAL hayai: blocs 54/54 (100.0%) chars 1447 | eval 53 blocs, exacts 31/53 (58.5%), CER contenu 4.32% (50/1158), precision contenu 95.68%, CER avec espaces 6.81%
+spacing edits 93/1365
+===== paddle total_ms=9547
+p1 couverture JP (furigana)  blocs  6 reconnus  6/ 6 chars   75 | eval  6 exacts  3 CER  38.8%
+    [03] sim=0.15 REF='センターカラー!!「あかね噺」阿良川志ぐま独演会クライマックス!!' OCR='「あかね噺」'
+    [04] sim=0.72 REF='センターカラー!!「キルアオ」殺し屋学園コメディ大人気御礼!!' OCR='「キルアオ」殺し屋学園コメディ大人気御礼!!'
+    [05] sim=0.70 REF='センターカラー!!「願いのアストロ」異能×アウトロー譚絶好調御礼!!' OCR='「「願いのアストロ」異能メアウトロー譚絶好調御礼!!'
+p2 crédits FR/EN             blocs  5 reconnus  4/ 5 chars  187 | eval  4 exacts  1 CER   3.2%
+    [02] sim=0.94 REF='CE CHAPITRE, VOUS EST PROPOSÉ PAR BLUE SOLO ET UNNAMED ERA.' OCR='GE CHAPITRE, VOUS EST PROPOSÉ PAR BLUE SOLO ET UNDAED ERA.'
+    [04] sim=0.98 REF='@unnamederateam discord.gg/2VQgbB5NxM UNNAMED ERA' OCR='@unnamederateam discord.gg/2VQgbB5NxM UNDNAMED ERA'
+    [05] sim=0.97 REF='CRÉDITS TRAD CHECK CLEAN EDIT QCHECK' OCR='CREDITS TRAD CHECK CLEAN EDIT QCHECK'
+p3 dialogue+SFX              blocs 15 reconnus 15/15 chars  429 | eval 15 exacts 10 CER   2.2%
+    [02] sim=0.98 REF="IL EST VRAIMENT ÉNORME... C'EST LE GARDIEN DU CHAMP DE FLEURS." OCR="IL EST VRAI- MENT ENORME... C'EST LE GAR- DIEN DU CHAMP DE FLEURS."
+    [04] sim=0.96 REF='AVEC ÇA, ON VA POUVOIR TRANQUILLEMENT GRAVIR LA MONTAGNE !' OCR='AVEC GA, ON VA POLUVOIR TRANQUILLE- MENT GRAVIR LA MONTAGNE!'
+    [05] sim=0.96 REF='CEUX QUI ONT ÉTÉ BATTUS À MORT VONT POUVOIR REPOSER EN PAIX...' OCR='CEUX QUI ONT ÉTÉ BATTUS A MORT VONT POLUVOIR REPOSER EN PAIX...'
+    [09] sim=0.95 REF="ÇA M'A JUSTE PRIS SIX HEURES !" OCR="GA M'A JUSTE PRIS SIX HEURES!"
+    [10] sim=0.98 REF="J'AI BIEN CRU QUE J'ALLAIS HURLER QUAND IL M'A FAIT CACA DESSUS !" OCR="J'AI BEN CRU QUE J'AL LAIS HURLER QUAND IL M'A FAIT CACA DESSUS !"
+p4 petits textes             blocs 10 reconnus 10/10 chars  308 | eval 10 exacts  8 CER   0.8%
+    [09] sim=0.95 REF="QU'ELLE POUVAIT TRÈS BIEN..." OCR="QU'ELLE POUVAIT TRÈS BEN..."
+    [10] sim=0.95 REF='TUER DES ÊTRES HUMAINS.' OCR='TUER DES ÉTRES HUMAINS.'
+p5 action/onomatopées        blocs  9 reconnus  9/ 9 chars  130 | eval  9 exacts  6 CER   5.6%
+    [04] sim=0.25 REF='OOOH ?' OCR='000H?'
+    [06] sim=0.94 REF="OUAH ! C'EST RESSORTI !!" OCR="OLUAH ! C'EST RESSOR TI !!"
+    [09] sim=0.95 REF="T'AS PAS INTÉRÊT À BOUGER." OCR="T'AS PAS INTÉRET À BOUGER."
+p6 dialogue+petits SFX       blocs  9 reconnus  9/ 9 chars  324 | eval  9 exacts  8 CER   1.2%
+    [04] sim=0.92 REF='IL Y A TOUTES SORTES DE MAJIKS ICI ! HUM HUM ! HUM HUM !' OCR='IL Y A TOUILUES SORTES DE MAJIKS ICI! HUM HUM! HUM HUM!'
+TOTAL paddle: blocs 53/54 (98.1%) chars 1453 | eval 53 blocs, exacts 36/53 (67.9%), CER contenu 5.18% (60/1158), precision contenu 94.82%, CER avec espaces 5.13%
+spacing edits 70/1365

@@ -50,6 +50,13 @@ fn main() -> Result<()> {
             out.push_str(&exporter.render_types()?);
             out.push_str(&commands(&exporter, &functions)?);
             out.push_str(&listeners(&exporter, &events)?);
+            let trailing = out.len() - out.trim_end_matches('\n').len();
+            let body = out[..out.len() - trailing]
+                .lines()
+                .map(str::trim_end)
+                .collect::<Vec<_>>()
+                .join("\n");
+            let out = format!("{body}{}", "\n".repeat(trailing));
             Ok(Cow::Owned(out))
         })
         .export_to(&output, &types, IpcFormat)

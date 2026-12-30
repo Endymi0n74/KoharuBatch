@@ -19,16 +19,14 @@ to the code that makes it.
 | Model | Task | Runs on | Upstream |
 |---|---|---|---|
 | Koharu Layout HighRes, an RF-DETR segmenter | text, onomatopoeia, balloons, and panels | libtorch | [RF-DETR], [Koharu Layout] |
-| manga-ocr-ar-experimental | Japanese OCR | libtorch | [manga-ocr-ar] |
-| Baberu OCR, with DINOv2 | Japanese OCR | libtorch | [Baberu OCR] |
 | Hayai OCR v2.7 Supernova, with SigLIP2 | Japanese, Chinese, Korean, and English OCR | libtorch | [Hayai OCR] |
 | LaMa, fine-tuned on manga | inpainting | libtorch | [LaMa], as [IOPaint] runs it |
 | FLUX.3 Image Klein | generation and editing | stable-diffusion.cpp | [FLUX.3 Klein] |
 | Qwen-Image 2.1 Turbo, with Qwen3-VL 8B | generation and editing | stable-diffusion.cpp | [Qwen-Image] |
 
 Weights come from Hugging Face at a pinned commit, downloaded the first time a
-model loads. manga-ocr-ar-experimental is CC BY-NC-SA 4.0, and Qwen-Image 2.1
-Turbo is under the Qwen Research License, for research and evaluation only.
+model loads. Qwen-Image 2.1 Turbo is under the Qwen Research License, for
+research and evaluation only.
 
 ## 2. One lifecycle
 
@@ -66,14 +64,12 @@ a Qwen-Image prompt names.
 Read in November 2026.
 
 - Layout: [RF-DETR], [Koharu Layout]
-- OCR: [manga-ocr-ar], [Baberu OCR], [Hayai OCR]
+- OCR: [Hayai OCR]
 - Inpainting, generation, and editing: [LaMa], [IOPaint], [FLUX.3 Klein],
   [Qwen-Image]
 
 [RF-DETR]: https://github.com/roboflow/rf-detr/tree/4ab7c18729de9d02ffd0495795d0831b5630f01b
 [Koharu Layout]: https://huggingface.co/mayocream/koharu-layout-highres
-[manga-ocr-ar]: https://huggingface.co/muscgab/manga-ocr-ar-experimental
-[Baberu OCR]: https://huggingface.co/genshiai-daichi/baberu-ocr
 [Hayai OCR]: https://huggingface.co/JustANormalTinkerer/hayai-ocr-v2.7-supernova
 [LaMa]: https://github.com/advimman/lama/tree/786f5936b27fb3dacd2b1ad799e4de968ea697e7
 [IOPaint]: https://github.com/Sanster/IOPaint/tree/61a759fb3f332bacdce8b2813f4837495c9b86e0

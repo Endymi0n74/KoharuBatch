@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-29",
+  "machine": "Windows, NVIDIA GeForce RTX 3070 8192 MiB",
+  "library": "C:\\Users\\endymion\\Downloads\\Downloads.zip — Ichi The Witch Scan VF (110 CBZ, non modifié)",
+  "pages": [
+    {"page": 1, "source": "ch1/000.webp", "category": "couverture japonaise WSJ dense + furigana"},
+    {"page": 2, "source": "ch1/001.webp", "category": "crédits/titre français + anglais"},
+    {"page": 3, "source": "ch1/006.webp", "category": "dialogue français + onomatopées japonaises"},
+    {"page": 4, "source": "ch1/017.webp", "category": "narration en petits encadrés"},
+    {"page": 5, "source": "ch1/044.webp", "category": "action + grandes onomatopées japonaises"},
+    {"page": 6, "source": "ch2/010.webp", "category": "dialogue français + petits SFX"}
+  ],
+  "files": {
+    "ocr_hayai.json": "run detect+recognize, Hayai OCR, 6 pages, texte source par bloc et durées d'événements (le champ translator est la config du harnais, non exécutée)",
+    "ocr_paddle.json": "run detect+recognize, PaddleOCR-VL 1.8 Manga, mêmes 6 pages (le champ translator est la config du harnais, non exécutée)",
+    "pipeline_hayai.json": "pipeline complet à chaud detect+recognize+inpaint+translate, Hayai OCR + koharu/hy-mt3-1.8b:Q4_K_M, cible fr-FR, température 0",
+    "pipeline_paddle.json": "pipeline complet à chaud detect+recognize+inpaint+translate, PaddleOCR-VL + koharu/hy-mt3-1.8b:Q4_K_M, cible fr-FR, température 0",
+    "metrics.json": "pics RAM/VRAM mesurés par le moniteur PowerShell (WorkingSet64 et nvidia-smi memory.used)",
+    "accuracy.py": "calcul des CER/exacts à partir des transcriptions de référence et des JSON OCR ; sortie stdout",
+    "accuracy_report.txt": "sortie du script accuracy.py au 29/12/2026",
+    "rapport.md": "synthèse, tableau des mesures, verdict et limites"
+  },
+  "build": "release du 29/12/2026 (cargo build --release -p koharu-batch, harnais temporaire supprimé après mesure)",
+  "defaults_checked": {
+    "rust": "crates/koharu-pipeline/src/stages/recognize/model.rs : Recognizer #[default] HayaiOcr",
+    "cli": "crates/koharu-batch/src/cli.rs:55 : --ocr default_value = hayai-ocr ; smoke CLI sans --ocr : model=Hayai OCR, outcome=done, code 0",
+    "ui": "packages/koharu/components/preferences/PipelinePreferences.tsx:91 fallback hayai-ocr ; packages/koharu/lib/models.ts recognizers = hayai-ocr, paddle-ocr-vl"
+  },
+  "residue_check": {
+    "prune": "koharu-batch prune : the store keeps nothing it could drop",
+    "store_models_after_benchmark": [
+      "JustANormalTinkerer--hayai-ocr-v2.7-supernova",
+      "mayocream--PaddleOCR-VL-1.8-manga-GGUF",
+      "mayocream--koharu-layout-highres",
+      "mayocream--lama-manga",
+      "tencent--Hy-MT2-7B-GGUF",
+      "tencent--Hy-MT3-1.8B-GGUF",
+      "tencent--Hy-MT3-7B-GGUF",
+      "IndexTeam--Index-Translate-9B-GGUF",
+      "LiquidAI--LFM3-1.7B-GGUF",
+      "Qwen--Qwen3-VL-4B-Instruct-GGUF",
+      "Qwen--Qwen3-VL-8B-Instruct-GGUF",
+      "Comfy-Org--Qwen-Image-2.1",
+      "unsloth--Qwen-Image-2.1-Turbo-GGUF",
+      "unsloth--flux-3-image-klein-GGUF",
+      "black-forest-labs--FLUX.2-small-decoder"
+    ],
+    "removed": "aucun poids des moteurs supprimés trouvé (baberu/manga-ocr/dinov2/genshiai/muscgab) ; rien à supprimer ; 131 Mio de fichiers temporaires du banc supprimés sous %TEMP%"
+  }
+}

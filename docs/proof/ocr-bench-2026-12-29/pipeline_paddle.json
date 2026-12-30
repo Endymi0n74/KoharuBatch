@@ -1,0 +1,456 @@
+{
+  "ocr": "paddle-ocr-vl",
+  "translator": "koharu/hy-mt3-1.8b:Q4_K_M",
+  "target": "fr-FR",
+  "stages": [
+    "detect",
+    "recognize",
+    "inpaint",
+    "translate"
+  ],
+  "outcome": "done",
+  "total_ms": 30079.0,
+  "events": [
+    {
+      "page": 2,
+      "stage": "detect",
+      "start_ms": 37.0,
+      "end_ms": 1716.0,
+      "duration_ms": 1679.0
+    },
+    {
+      "page": 1,
+      "stage": "detect",
+      "start_ms": 1656.0,
+      "end_ms": 2164.0,
+      "duration_ms": 508.0
+    },
+    {
+      "page": 3,
+      "stage": "detect",
+      "start_ms": 3139.0,
+      "end_ms": 3755.0,
+      "duration_ms": 616.0
+    },
+    {
+      "page": 1,
+      "stage": "inpaint",
+      "start_ms": 3839.0,
+      "end_ms": 4967.0,
+      "duration_ms": 1128.0
+    },
+    {
+      "page": 2,
+      "stage": "recognize",
+      "start_ms": 2004.0,
+      "end_ms": 5004.0,
+      "duration_ms": 3000.0
+    },
+    {
+      "page": 1,
+      "stage": "recognize",
+      "start_ms": 3138.0,
+      "end_ms": 5228.0,
+      "duration_ms": 2090.0
+    },
+    {
+      "page": 2,
+      "stage": "inpaint",
+      "start_ms": 5004.0,
+      "end_ms": 5242.0,
+      "duration_ms": 238.0
+    },
+    {
+      "page": 3,
+      "stage": "inpaint",
+      "start_ms": 6511.0,
+      "end_ms": 7188.0,
+      "duration_ms": 677.0
+    },
+    {
+      "page": 4,
+      "stage": "detect",
+      "start_ms": 7316.0,
+      "end_ms": 9636.0,
+      "duration_ms": 2320.0
+    },
+    {
+      "page": 4,
+      "stage": "recognize",
+      "start_ms": 9761.0,
+      "end_ms": 15533.0,
+      "duration_ms": 5772.0
+    },
+    {
+      "page": 4,
+      "stage": "inpaint",
+      "start_ms": 15672.0,
+      "end_ms": 15683.0,
+      "duration_ms": 11.0
+    },
+    {
+      "page": 5,
+      "stage": "detect",
+      "start_ms": 15809.0,
+      "end_ms": 17734.0,
+      "duration_ms": 1925.0
+    },
+    {
+      "page": 1,
+      "stage": "translate",
+      "start_ms": 5236.0,
+      "end_ms": 18153.0,
+      "duration_ms": 12917.0
+    },
+    {
+      "page": 2,
+      "stage": "translate",
+      "start_ms": 18153.0,
+      "end_ms": 19892.0,
+      "duration_ms": 1739.0
+    },
+    {
+      "page": 3,
+      "stage": "recognize",
+      "start_ms": 6511.0,
+      "end_ms": 20044.0,
+      "duration_ms": 13533.0
+    },
+    {
+      "page": 5,
+      "stage": "inpaint",
+      "start_ms": 20034.0,
+      "end_ms": 20576.0,
+      "duration_ms": 542.0
+    },
+    {
+      "page": 6,
+      "stage": "detect",
+      "start_ms": 20593.0,
+      "end_ms": 21989.0,
+      "duration_ms": 1396.0
+    },
+    {
+      "page": 3,
+      "stage": "translate",
+      "start_ms": 20560.0,
+      "end_ms": 24085.0,
+      "duration_ms": 3525.0
+    },
+    {
+      "page": 5,
+      "stage": "recognize",
+      "start_ms": 17867.0,
+      "end_ms": 24771.0,
+      "duration_ms": 6904.0
+    },
+    {
+      "page": 6,
+      "stage": "inpaint",
+      "start_ms": 24797.0,
+      "end_ms": 24973.0,
+      "duration_ms": 176.0
+    },
+    {
+      "page": 4,
+      "stage": "translate",
+      "start_ms": 24086.0,
+      "end_ms": 26670.0,
+      "duration_ms": 2584.0
+    },
+    {
+      "page": 5,
+      "stage": "translate",
+      "start_ms": 26670.0,
+      "end_ms": 27871.0,
+      "duration_ms": 1201.0
+    },
+    {
+      "page": 6,
+      "stage": "recognize",
+      "start_ms": 22019.0,
+      "end_ms": 28538.0,
+      "duration_ms": 6519.0
+    },
+    {
+      "page": 6,
+      "stage": "translate",
+      "start_ms": 28538.0,
+      "end_ms": 30079.0,
+      "duration_ms": 1541.0
+    }
+  ],
+  "failures": [],
+  "pages": [
+    {
+      "page": 1,
+      "file": "01_ch1_000_cover_ja.webp",
+      "block_count": 6,
+      "recognized_blocks": 6,
+      "characters": 75,
+      "blocks": [
+        {
+          "source": "人気超絶頂!",
+          "translation": "Le personnage populaire et extraordinaire"
+        },
+        {
+          "source": "冒険は新たなステージへ!",
+          "translation": "L'aventure entre dans une nouvelle étape !"
+        },
+        {
+          "source": "「あかね噺」",
+          "translation": "'Récit Akane'"
+        },
+        {
+          "source": "「キルアオ」殺し屋学園コメディ大人気御礼!!",
+          "translation": "'Kilao' École de tueurs Comédie à succès très populaire ! Merci pour votre soutien!!"
+        },
+        {
+          "source": "「「願いのアストロ」異能メアウトロー譚絶好調御礼!!",
+          "translation": "'« Astro des vœux »' Chapitre à succès racontant les capacités surnaturelles, en pleine forme ! Merci à ceux qui ont apprécié !"
+        },
+        {
+          "source": "新連載",
+          "translation": "Nouvelle série à l'essai"
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "file": "02_ch1_001_credits.webp",
+      "block_count": 5,
+      "recognized_blocks": 4,
+      "characters": 187,
+      "blocks": [
+        {
+          "source": "",
+          "translation": null
+        },
+        {
+          "source": "GE CHAPITRE, VOUS EST PROPOSÉ PAR BLUE SOLO ET UNDAED ERA.",
+          "translation": null
+        },
+        {
+          "source": "BLUE SOLO @bluesoloscans discord.gg/XN3zX9f",
+          "translation": null
+        },
+        {
+          "source": "@unnamederateam discord.gg/2VQgbB5NxM UNDNAMED ERA",
+          "translation": null
+        },
+        {
+          "source": "CREDITS TRAD CHECK CLEAN EDIT QCHECK",
+          "translation": null
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "file": "03_ch1_006_dialogue_sfx.webp",
+      "block_count": 15,
+      "recognized_blocks": 15,
+      "characters": 429,
+      "blocks": [
+        {
+          "source": "OOOH ! TU L'AS ENFIN FAIT !",
+          "translation": null
+        },
+        {
+          "source": "IL EST VRAI- MENT ENORME... C'EST LE GAR- DIEN DU CHAMP DE FLEURS.",
+          "translation": "IL EST VRAIMENT ENORME... C'EST LE GARDIEN DU CHAMP DE FLEURS."
+        },
+        {
+          "source": "ザ",
+          "translation": "ZA"
+        },
+        {
+          "source": "AVEC GA, ON VA POLUVOIR TRANQUILLE- MENT GRAVIR LA MONTAGNE!",
+          "translation": "AVEC GA, ON VA POLUVOIR TRANQUILLEMENT GRAVIR LA MONTAGNE!"
+        },
+        {
+          "source": "CEUX QUI ONT ÉTÉ BATTUS A MORT VONT POLUVOIR REPOSER EN PAIX...",
+          "translation": "CEUX QUI ONT ÉTÉ BATTUS À MORT VONT POLUVOIR REPOSER EN PAIX..."
+        },
+        {
+          "source": "MERCI INFINI- MENT...",
+          "translation": "MERCI INFINIMENT..."
+        },
+        {
+          "source": "ICHI!",
+          "translation": null
+        },
+        {
+          "source": "MAIS NON, C'EST RIEN !",
+          "translation": null
+        },
+        {
+          "source": "GA M'A JUSTE PRIS SIX HEURES!",
+          "translation": null
+        },
+        {
+          "source": "J'AI BEN CRU QUE J'AL LAIS HURLER QUAND IL M'A FAIT CACA DESSUS !",
+          "translation": "J'AI BEN CRU QUE J'ALLAIS HURLER QUAND IL M'A FAIT CACA DESSUS !"
+        },
+        {
+          "source": "ワハハハハ",
+          "translation": "WAHAHAHAHA"
+        },
+        {
+          "source": "JE SUI SBIEN CONTENT DE L'AVOIR CAPTURÉ !",
+          "translation": "JE SUIS SBIEN CONTENT DE L'AVOIR CAPTURÉ !"
+        },
+        {
+          "source": "Beurk, dégueu...",
+          "translation": null
+        },
+        {
+          "source": "HM?",
+          "translation": null
+        },
+        {
+          "source": "ガラララ…",
+          "translation": "GALA GALA..."
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "file": "04_ch1_017_smalltext.webp",
+      "block_count": 10,
+      "recognized_blocks": 10,
+      "characters": 308,
+      "blocks": [
+        {
+          "source": "CE QUE JE SAVAIS...",
+          "translation": null
+        },
+        {
+          "source": "C'EST QUE C'ÉTAIT LA PREMIÈRE FOIS QUE JE VOYAIS UNE TELLE CRÉATURE.",
+          "translation": "C'ÉTAIT QUE C'ÉTAIT LA PREMIÈRE FOIS QUE JE VOYAIS UNE TELLE CRÉATURE."
+        },
+        {
+          "source": "MÊME SANS LA TOUCHER, RIEN QU'EN LA VOYANT...",
+          "translation": null
+        },
+        {
+          "source": "JE POUVAIS DIRE...",
+          "translation": null
+        },
+        {
+          "source": "QU'ELLE ÉTAIT PUISSANTE.",
+          "translation": null
+        },
+        {
+          "source": "ET...",
+          "translation": null
+        },
+        {
+          "source": "IL DORMAIT TRANQUILLEMENT...",
+          "translation": null
+        },
+        {
+          "source": "ET SE SERVAIT D'UN GRAND ARBRE EN GUISE D'OREILLER.",
+          "translation": "ET SE SERVAIIT D'UN GRAND ARBRE EN GUISE D'OREILLER."
+        },
+        {
+          "source": "QU'ELLE POUVAIT TRÈS BEN...",
+          "translation": "QU'ELLE POUVAIT TRÈS BIEN..."
+        },
+        {
+          "source": "TUER DES ÉTRES HUMAINS.",
+          "translation": null
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "file": "05_ch1_044_action_sfx.webp",
+      "block_count": 9,
+      "recognized_blocks": 9,
+      "characters": 130,
+      "blocks": [
+        {
+          "source": "オオ…",
+          "translation": "OOOH…"
+        },
+        {
+          "source": "オキラ",
+          "translation": "OKLA"
+        },
+        {
+          "source": "?",
+          "translation": null
+        },
+        {
+          "source": "000H?",
+          "translation": null
+        },
+        {
+          "source": "C'EST QUOI CES FRIN- GUES?",
+          "translation": "QU'EST-CE QUE CES FRINGUES ?"
+        },
+        {
+          "source": "OLUAH ! C'EST RESSOR TI !!",
+          "translation": "OLUAH ! C'EST RESSORT TI !!"
+        },
+        {
+          "source": "MAIS... IL EST PASSÉ Où...?",
+          "translation": null
+        },
+        {
+          "source": "SALE GAMIN...",
+          "translation": null
+        },
+        {
+          "source": "T'AS PAS INTÉRET À BOUGER.",
+          "translation": "TU AS PAS D'INTÉRÊT À BOUGER."
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "file": "06_ch2_010_dialogue_small_sfx.webp",
+      "block_count": 9,
+      "recognized_blocks": 9,
+      "characters": 324,
+      "blocks": [
+        {
+          "source": "ピコーン",
+          "translation": "PIKÔN"
+        },
+        {
+          "source": "WIGL",
+          "translation": null
+        },
+        {
+          "source": "OUI ! IL YEN A PLEINS !",
+          "translation": "OUI ! IL Y A PLEINS!"
+        },
+        {
+          "source": "IL Y A TOUILUES SORTES DE MAJIKS ICI! HUM HUM! HUM HUM!",
+          "translation": "IL Y A TOUTES SORTES DE MAJIKS ICI ! HUM HUM ! HUM HUM!"
+        },
+        {
+          "source": "ET ILS SONT TOUS SUPER FORTS ET FOURBES EN PROIE À CHASSER.",
+          "translation": "ETILS SONT TOUS SUPER FORTS ET FOURBES EN PROIE À CHASSER."
+        },
+        {
+          "source": "OH!",
+          "translation": null
+        },
+        {
+          "source": "ACTUELLEMENT, IL Y A 3 185 DIFFÉRENTS MAJIKS DE RECENSÉS.",
+          "translation": null
+        },
+        {
+          "source": "PARMI CEUX-LÀ, 402 ONT ÉTÉ ACQUIS par DES SORCIÈRES.",
+          "translation": null
+        },
+        {
+          "source": "MAIS CE MONDE REGORGE ENCORE D'INNOMBRABLES MAJIKS ENCORE INCONNUS.",
+          "translation": null
+        }
+      ]
+    }
+  ]
+}

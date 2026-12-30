@@ -32,6 +32,10 @@ pub const KOHARU: &str = "koharu";
 /// `image` and `embedding`.
 pub const TRANSLATION: &str = "translation";
 
+/// The `details.kind` of a model that only reads the text in an image, for
+/// koharu-pipeline's recognition.
+pub const OCR: &str = "ocr";
+
 /// The model `reference` names, `vendor/model` as rig's `ModelSpec::reference`
 /// writes it, its files fetched first for one of KoharuBatch's own. One of those
 /// may name a quantization after a colon, as Ollama's tags do

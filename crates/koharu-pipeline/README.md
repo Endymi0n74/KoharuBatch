@@ -53,7 +53,7 @@ more. Only a stage knows its models.
 | Stage | Default model | Reads | Writes |
 |---|---|---|---|
 | detect | Koharu Layout HighRes | the scan | panels, balloons with outlines, and blocks in reading order, in place of the ones there; each block's source frame, tilt, direction, and mask |
-| recognize | Manga OCR AR | the scan inside each block's source frame, with other blocks' glyphs blanked | the source's wording and its language |
+| recognize | Hayai OCR | the scan inside each block's source frame, with other blocks' glyphs blanked | the source's wording |
 | inpaint | LaMa | the scan, each block's mask, its balloon, and its panel; for an area, the page as drawn without its lettering | the block's clean-up under its mask; for an area, a new raster limited to it by a layer mask |
 | translate | Index-Translate 9B | the page's sources in reading order, and with vision the scan | each block's translation: wording, language, and placement |
 
@@ -164,6 +164,7 @@ model, the target, or the instructions starts a new one.
   plus the largest working set, and running out never depends on timing. A
   local language model decodes on its own thread beside it, taking turns on the
   GPU with stable-diffusion.cpp's models on CUDA, and with every model on ROCm.
+  So does PaddleOCR-VL, which llama.cpp runs too.
 - **Pages in flight.** Up to three: one reading its input, one on the model,
   and one writing its result.
 - **Order.** A run is a graph of its pages' stages: detection before a page's
@@ -171,7 +172,8 @@ model, the target, or the instructions starts a new one.
   before the next page's. Runs on blocks or an area go first, then runs on
   pages in the order they came, so an interactive run goes ahead at its next
   model call. Recognition takes up to eight pages waiting for the same model at
-  once.
+  once; PaddleOCR-VL, which takes longest, reads them one by one and writes each
+  as it's read.
 - **Failure.** The first failure ends its run, naming the page, the stage, and
   the reason, a panic included. What it finished stays. Stopping is the same
   without the error, for every run, and cuts short a diffusion model's redraw
@@ -186,7 +188,7 @@ is a language CLDR doesn't name in English.
 |---|---|
 | `detector.model` | `koharu-layout-highres` |
 | `detector.text`, `onomatopoeia`, `bubble`, `panel` | the model's own thresholds |
-| `recognizer.model` | `hayai-ocr`, or `manga-ocr-ar` or `baberu-ocr` |
+| `recognizer.model` | `hayai-ocr`, or `paddle-ocr-vl` |
 | `inpainter.model` | `lama`, or `flux3-klein` or `qwen-image` |
 | `inpainter.fill` | `flux3-klein`, or another inpainter, the one Generative Fill's bar picks and keeps, as Photoshop's Generative Fill keeps its own model [Photoshop Generative Fill] |
 | `inpainter.prompt` | asks the model to remove all text and keep everything else, for a run that brings none |
@@ -197,9 +199,8 @@ is a language CLDR doesn't name in English.
 | `translator.reasoning` | the model's own, or `off` or an effort level, one word |
 | `translator.temperature` | the model's catalog default; `0` translates greedily |
 
-Manga OCR AR is CC BY-NC-SA 4.0, so a user who picks it is held to
-non-commercial use. Telea's port keeps OpenCV's BSD-style license, so this
-crate's license is `MIT OR Apache-2.0 AND BSD-3-Clause`.
+Telea's port keeps OpenCV's BSD-style license, so this crate's license is
+`MIT OR Apache-2.0 AND BSD-3-Clause`.
 
 ## Sources
 

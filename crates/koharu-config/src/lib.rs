@@ -368,6 +368,42 @@ mod tests {
         );
     }
 
+    #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Serialize)]
+    #[serde(rename_all = "kebab-case")]
+    enum Recognizer {
+        #[default]
+        HayaiOcr,
+        PaddleOcrVl,
+    }
+
+    #[derive(Debug, Default, Deserialize, PartialEq, Serialize)]
+    #[serde(default)]
+    struct Recognition {
+        model: Recognizer,
+    }
+
+    impl Section for Recognition {
+        const NAME: &'static str = "recognizer";
+    }
+
+    #[test]
+    fn a_removed_recognizer_reads_as_the_default() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("config.toml");
+        for removed in ["manga-ocr-ar", "baberu-ocr"] {
+            fs_err::write(&path, format!("[recognizer]\nmodel = \"{removed}\"\n")).unwrap();
+            assert_eq!(
+                read::<Recognition>(&path).unwrap().model,
+                Recognizer::HayaiOcr
+            );
+        }
+        fs_err::write(&path, "[recognizer]\nmodel = \"paddle-ocr-vl\"\n").unwrap();
+        assert_eq!(
+            read::<Recognition>(&path).unwrap().model,
+            Recognizer::PaddleOcrVl
+        );
+    }
+
     #[derive(Debug, Default, Deserialize, Serialize)]
     struct NoDefaults {
         a: u32,
