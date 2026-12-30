@@ -109,6 +109,8 @@ jobs:
   # before its assets exist. Publish it only after all three builds uploaded
   # their assets and latest.json matches the tag; an interrupted or failed run
   # leaves the draft unpublished and the updater on the previous release.
+  # The platform check lists the 11 updater targets of the matrix above; update
+  # it when the bundle set changes.
   publish:
     needs: release
     runs-on: ubuntu-latest
@@ -120,11 +122,20 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > release.json
-          id=$(python3 -c 'import json; print(json.load(open("release.json"))["id"])')
-          test "$(python3 -c 'import json; print(str(json.load(open("release.json"))["draft"]).lower())')" = true
-          asset=$(python3 -c 'import json; print(next((a["id"] for a in json.load(open("release.json"))["assets"] if a["name"] == "latest.json"), ""))')
-          test -n "$asset"
+          # The releases/tags route returns 404 for drafts; gh release view finds them.
+          id=$(gh release view "$TAG" --json databaseId --jq .databaseId)
+          test -n "$id"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$id" > release.json
+          asset=$(TAG="$TAG" python3 - <<'PY'
+          import json, os
+          release = json.load(open('release.json', encoding='utf-8'))
+          assert release.get('draft') is True, 'release is not a draft'
+          assert release.get('tag_name') == os.environ['TAG'], release.get('tag_name')
+          asset = next((a for a in release['assets'] if a['name'] == 'latest.json'), None)
+          assert asset is not None, 'latest.json is not published'
+          print(asset['id'])
+          PY
+          )
           gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > latest.json
           TAG="$TAG" python3 - <<'PY'
           import json, os
