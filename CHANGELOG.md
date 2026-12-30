@@ -1,3 +1,16 @@
+## [0.113.2](https://github.com/Endymi0n74/KoharuBatch/compare/v0.113.1..v0.113.2) - 2026-12-30
+
+### 🐛 Bug Fixes
+
+- *(release)* Look up the draft release by id before publishing - ([419955c](https://github.com/Endymi0n74/KoharuBatch/commit/419955c671582d91a080ea200b518e6371c15db1))
+- *(release)* Keep releases draft until latest.json is verified - ([200a970](https://github.com/Endymi0n74/KoharuBatch/commit/200a970831b2cff934ce3b1c2a82d54607fc0a4e))
+
+### 📚 Documentation
+
+- Add the 72762911 bullet to the 0.113.1 changelog - ([9b346aa](https://github.com/Endymi0n74/KoharuBatch/commit/9b346aaaa26d32ca0ac86a736aac2d03b32e5f60))
+- Keep 0.113.0 latest while 0.113.1 CI is pending - ([3a4aa76](https://github.com/Endymi0n74/KoharuBatch/commit/3a4aa76fffade697e2fe0f92e94e69388bd7500b))
+- Record the 0.113.1 release and published assets - ([daff65b](https://github.com/Endymi0n74/KoharuBatch/commit/daff65b72357e40d1c71aaee8ca7b5f503d7bebb))
+
 ## [0.113.1](https://github.com/Endymi0n74/KoharuBatch/compare/v0.113.0..v0.113.1) - 2026-12-30
 
 ### 📚 Documentation
